@@ -3,6 +3,7 @@
 // Steps, separated by ";;":
 //   home | level <room-n> [seconds] | screen <function> [arg] | wait <ms> | js <code> | shot <name>
 //   auto <moves>       a careful player makes some moves            finish [seconds]   ... plays until the stars appear
+//   until <js>         ... plays until the expression is true
 //   careless <moves>   taps things nobody asked for                 pinch              zooms in with two fingers
 //   size <w>x<h>x<dpr>[+top+bottom]   another phone                 reload             closes the game and opens it again
 // OUT = folder for the pictures, SAVE = a saved game (JSON), PACE = ms between touches
@@ -88,6 +89,10 @@ export default async function run(page) {
       if (i >= 0) { const at = await spot(i); if (at) await touch(at[0], at[1]); }
       await page.waitForTimeout(pace);
     }
+    if (what === 'until') {                                             // play on until something is true, then stop at once
+      const t0 = Date.now(); let last = 0;
+      while (Date.now() - t0 < 60000 && !(await page.evaluate(rest.join(' ')))) { if (Date.now() - last > pace) { await move(); last = Date.now(); } await page.waitForTimeout(40); }
+    }
     if (what === 'finish') {
       const t0 = Date.now();
       while (Date.now() - t0 < Number(rest[0] || 60) * 1000) {
@@ -107,7 +112,7 @@ export default async function run(page) {
       await page.waitForTimeout(300);
       log.push(await page.evaluate(() => ({ zoom: Number(om.scene.view.z.toFixed(2)) })));
     }
-    if (what === 'shot') { await page.waitForTimeout(250); const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(out, rest[0] + '.png'), Buffer.from(data, 'base64')); }
+    if (what === 'shot') { if (rest[1] !== 'now') await page.waitForTimeout(250); const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(out, rest[0] + '.png'), Buffer.from(data, 'base64')); }
   }
   return { log, missedTaps: missed.length, errors };
 }

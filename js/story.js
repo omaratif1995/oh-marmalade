@@ -92,6 +92,19 @@ export const OOPS = ['Oh, Marmalade!', 'Not again, Marmalade!', 'Marmalade, no!'
 
 export const CHEERS = ['Spotless!', 'What a view!', 'You can see the floor!', 'So tidy!', 'Lovely work!', 'Purrfect.', 'Clean as a whistle!'];
 
+// What Marmalade learns when he gets his fish: [fish eaten, picture, what he does]
+export const TRICKS = [
+  [1, 'wash', 'washes his paw, very elegantly'],
+  [3, 'stretch', 'stretches like a champion'],
+  [6, 'point', 'points at the bowl, just in case'],
+  [10, 'back', 'rolls over'],
+  [15, 'box', 'found a box. Of course'],
+  [21, 'walk', 'walks like a model'],
+  [28, 'thief', 'did NOT take anything'],
+  [36, 'push', 'brings you a present'],
+  [45, 'happy', 'dances for you'],
+];
+
 // Clothes for the cat, earned with stars.
 export const OUTFITS = [
   { id: 'plain', name: 'Just fur', stars: 0 },

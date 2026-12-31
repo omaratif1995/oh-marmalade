@@ -151,13 +151,14 @@ function uncover(pile, i, cheap, lifted, depth = 0) {
 
 // ---------- boxes ----------
 
-// kinds: name, shadow, riddle, peek (all want one class) | color, tag (many classes) | list (certain things, one of each)
+// kinds: name, shadow, riddle, peek (all want one class) | twin (one exact design) | color, tag (many classes) | list (certain things, one of each)
 const ONE_CLASS = new Set(['name', 'shadow', 'riddle', 'peek']);
 
 // 2 = surely fits, 1 = also fine (a box is generous, but never counts on these), 0 = does not fit
 export function fits(box, thing) {
   if (!box || box.need <= 0 || thing.kind !== 'thing') return 0;
   if (ONE_CLASS.has(box.kind)) return thing.cls === box.key ? 2 : 0;
+  if (box.kind === 'twin') return thing.sprite === box.key ? 2 : 0;
   if (box.kind === 'color') return thing.color[box.key] || 0;
   if (box.kind === 'tag') return thing.tags[box.key] || 0;
   if (box.kind === 'list') return box.want.includes(thing.cls) ? 2 : 0;
@@ -174,7 +175,9 @@ export class Game {
     this.rules = rules;
     this.rng = random(seed);
     this.pile = new Pile(things.map((t) => cellsOf(shapes[t.sprite], t.x, t.y, t.rot, t.flip, t.scale)));
-    this.where = things.map(() => 'room');          // room | shelf | box | gone
+    this.where = things.map((t) => (t.late ? 'away' : 'room'));          // room | shelf | box | gone | away (still to come)
+    this.first = things.filter((t) => t.kind === 'thing' && !t.late).length;
+    things.forEach((t, i) => { if (t.late) this.pile.take(i); });
     this.shelf = [];
     this.boxes = new Array(rules.open).fill(null);
     this.recent = [];
@@ -184,7 +187,7 @@ export class Game {
     if (saved) this.restore(saved);
   }
 
-  left() { let n = 0; for (let i = 0; i < this.things.length; i++) if (this.things[i].kind === 'thing' && (this.where[i] === 'room' || this.where[i] === 'shelf')) n++; return n; }
+  left() { let n = 0; for (let i = 0; i < this.things.length; i++) if (this.things[i].kind === 'thing' && this.where[i] !== 'box') n++; return n; }
   room() { return this.rules.slots - this.shelf.length; }
   isOver() { return this.left() === 0; }
   isFull() { return this.shelf.length >= this.rules.slots; }
@@ -195,7 +198,7 @@ export class Game {
     this.boxes.forEach((b, k) => {
       const f = fits(b, this.things[i]);
       if (!f) return;
-      const v = f * 100 - b.need + (b.kind === 'color' || b.kind === 'tag' ? 0 : 50);
+      const v = f * 100 - b.need + (b.kind === 'twin' ? 80 : b.kind === 'color' || b.kind === 'tag' ? 0 : 50);
       if (v > value) { value = v; best = k; }
     });
     return best;
@@ -305,13 +308,33 @@ export class Game {
   // Fill empty places. An empty place can stay empty for a while when a new box could spoil an open one.
   openAll() {
     const events = [];
+    for (let k = 0; k < this.boxes.length; k++) this.retire(k);
+    this.bringMore();
     for (let k = 0; k < this.boxes.length; k++) {
-      this.retire(k);
       if (this.boxes[k]) continue;
       const r = this.open(k);
       if (r.box) events.push({ k, ...r });
     }
     return events;
+  }
+
+  // The second load comes when about half of the first is gone. Never when it would make an open box impossible:
+  // then it simply waits for the next full box. Returns { late: the things that have just arrived, cat } or null.
+  bringMore() {
+    const late = [];
+    this.where.forEach((w, i) => { if (w === 'away') late.push(i); });
+    if (!late.length) return null;
+    const here = this.remaining().length;
+    if (here > this.first * 0.5) return null;
+    const cat = this.things.findIndex((t, i) => t.kind === 'cat' && this.where[i] === 'room');       // he gets up to fetch it
+    if (cat >= 0) { this.pile.take(cat); this.where[cat] = 'gone'; }
+    for (const i of late) { this.pile.put(i); this.where[i] = 'room'; }
+    const items = this.remaining();
+    const fine = this.boxes.every((b) => { if (!b || b.need <= 0) return true; const p = this.plan(b, items); return p && p.all <= this.room(); });
+    if (fine || !here) return { late, cat };
+    for (const i of late.slice().reverse()) { this.pile.take(i); this.where[i] = 'away'; }
+    if (cat >= 0) { this.pile.put(cat); this.where[cat] = 'room'; }
+    return null;
   }
 
   // ---------- the fair dealer ----------
@@ -395,6 +418,10 @@ export class Game {
     const mix = rules.mix;
     const cls = count(items, (t) => [t.cls]), clsSeen = count(handy, (t) => [t.cls]);
     for (const c in clsSeen) for (const kind of ONE_CLASS) if (mix[kind]) offer(kind, c, cls[c], clsSeen[c], mix[kind]);
+    if (mix.twin) {
+      const all = count(items, (t) => [t.sprite]), seen = count(handy, (t) => [t.sprite]);
+      for (const s in seen) if (seen[s] >= 2) options.push({ kind: 'twin', key: Number(s), n: Math.min(seen[s], 3), w: mix.twin * (all[s] === seen[s] ? 1 : 0.7) });
+    }
     for (const [kind, field] of [['color', 'color'], ['tag', 'tags']]) {
       if (!mix[kind]) continue;
       const sure = (t) => Object.keys(t[field]).filter((k) => t[field][k] === 2);
@@ -497,8 +524,8 @@ export class Game {
   }
 
   restore(s) {
-    const names = { r: 'room', s: 'shelf', b: 'box', g: 'gone' };
-    [...s.where].forEach((c, i) => { this.where[i] = names[c]; if (c !== 'r') this.pile.take(i); });
+    const names = { r: 'room', s: 'shelf', b: 'box', g: 'gone', a: 'away' };
+    [...s.where].forEach((c, i) => { this.where[i] = names[c]; if (c === 'r') this.pile.put(i); else this.pile.take(i); });
     this.shelf = s.shelf.slice();
     this.boxes = s.boxes.map((b) => b && { ...b, got: b.got.slice(), want: b.want && b.want.slice() });
     this.recent = s.recent.slice();
@@ -518,7 +545,8 @@ export function makeMess(level, catalog, seed) {
     const pile = new Pile(mess.map((m) => cellsOf(catalog.shapes[m.sprite], m.x, m.y, m.rot, m.flip, m.scale)));
     const n = mess.length;
     let pinned = 0, unseen = 0;
-    for (let i = 0; i < n; i++) if (mess[i].kind === 'thing') { if (!pile.isFree(i)) pinned++; if (!pile.inSight(i)) unseen++; }
+    mess.forEach((m, i) => { if (m.late) pile.take(i); });
+    for (let i = 0; i < n; i++) if (mess[i].kind === 'thing' && !mess[i].late) { if (!pile.isFree(i)) pinned++; if (!pile.inSight(i)) unseen++; }
     const score = Math.abs(pinned / n - level.pinned) + 1.5 * Math.max(0, unseen / n - level.unseen);
     if (score < bestScore) { bestScore = score; best = mess; best.pinned = pinned / n; best.unseen = unseen / n; }
   }
@@ -544,7 +572,7 @@ function tryMess(level, catalog, seed) {
   const L = level.layers.length;
   const parts = [];
   classes.forEach((c, k) => {
-    const sprites = rng.shuffle(catalog.classes[c].sprites.slice());
+    const sprites = rng.shuffle(catalog.classes[c].sprites.slice()).slice(0, level.designs || 4);
     const start = rng();
     for (let j = 0; j < amount[k]; j++) {
       const pos = (j + start) / amount[k] % 1;
@@ -553,8 +581,17 @@ function tryMess(level, catalog, seed) {
       parts.push({ kind: 'thing', cls: c, sprite: sprites[j % sprites.length], layer });
     }
   });
+  if (level.late) {                                             // things that come later: whole little groups, so they can be asked for at once
+    const pick = rng.shuffle(parts.slice());
+    for (const c of rng.shuffle(classes.slice())) {
+      const mine = pick.filter((p) => p.cls === c && !p.late).slice(0, 3);
+      const now = parts.filter((p) => p.late).length;
+      if (now >= level.late) break;
+      if (mine.length >= 2) mine.forEach((p) => { p.late = true; p.layer = L + 2; });
+    }
+  }
   let mass = 0;
-  for (const p of parts) mass += catalog.shapes[p.sprite].area;
+  for (const p of parts) if (!p.late) mass += catalog.shapes[p.sprite].area;
   const scale = Math.min(level.maxScale || 1.5, Math.max(level.minScale || 0.8, Math.sqrt(level.cover * area / mass)));
 
   const placed = [];
@@ -568,7 +605,7 @@ function tryMess(level, catalog, seed) {
     const hw = (Math.abs(w * Math.cos(p.rot)) + Math.abs(h * Math.sin(p.rot))) / 2, hh = (Math.abs(w * Math.sin(p.rot)) + Math.abs(h * Math.cos(p.rot))) / 2;
     let bx = 0, by = 0, far = -1;
     const keep = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v));
-    if (p.layer > 0 && p.kind === 'thing' && rng() < (level.heap || 0)) {               // lay it right on top of something
+    if (p.layer > 0 && p.kind === 'thing' && !p.late && rng() < (level.heap || 0)) {               // lay it right on top of something
       const under = placed.filter((q) => q.kind === 'thing' && q.layer < p.layer && q.cls !== p.cls && (q.load || 0) < (p.layer > 1 ? 2 : 1));
       if (under.length) {
         const q = rng.pick(under), a = rng() * Math.PI * 2, d = rng() * 0.36 * q.r;
@@ -598,12 +635,13 @@ function tryMess(level, catalog, seed) {
     rng.shuffle(now).sort((a, b) => catalog.shapes[b.sprite].area - catalog.shapes[a.sprite].area);
     for (const p of now) place(p, 18);
   }
+  for (const p of rng.shuffle(parts.filter((q) => q.late))) place(p, 18);
   for (const e of level.extras || []) if (!e.under) place(Object.assign({ kind: e.kind, cls: e.cls || e.kind, sprite: e.sprite, layer: L + (e.above || 0), grow: e.grow || 1 }), 10);
 
   placed.sort((a, b) => a.layer - b.layer || a.foot - b.foot);
   return placed.map((p) => {
     const traits = catalog.traits ? catalog.traits(p.sprite, p.cls) : { color: {}, tags: {} };
-    return { kind: p.kind, cls: p.cls, sprite: p.sprite, x: p.x, y: p.y, rot: p.rot, flip: p.flip, scale: p.scale, layer: p.layer, color: traits.color, tags: traits.tags };
+    return { kind: p.kind, cls: p.cls, sprite: p.sprite, x: p.x, y: p.y, rot: p.rot, flip: p.flip, scale: p.scale, layer: p.layer, late: p.late || undefined, color: traits.color, tags: traits.tags };
   });
 }
 

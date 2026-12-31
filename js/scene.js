@@ -256,6 +256,16 @@ export class Scene {
     await Promise.all(waits);
   }
 
+  // a second load pours out of a box that comes in from the side
+  async pour(list, from, onLand) {
+    const { things } = this.game;
+    for (const i of list) this.off.set(i, { y: -3000 });
+    await Promise.all(list.map((i, q) => {
+      const t = things[i], dx = from.x - t.x, dy = from.y - t.y, up = 150 + Math.random() * 90, spin = (Math.random() - 0.5) * 7;
+      return this.tween(640, (k) => { const e = 1 - k; this.set1(i, { x: dx * e, y: dy * e * e - Math.sin(k * Math.PI) * up * e, rot: spin * e, scale: 0.55 + 0.45 * k, lift: 3 * e }); }, q * 55).then(() => { this.set1(i, null); onLand?.(i); });
+    }));
+  }
+
   // ---------- things in the air, drawn above everything ----------
   // from, to: { x, y, size?, rot? } on the screen, size = longest side in pixels
   fly(sprite, from, to, { ms = 460, up = 70, spin = 0, flip = false, delay = 0, trail = false } = {}) {

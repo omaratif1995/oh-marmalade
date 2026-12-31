@@ -292,7 +292,7 @@ def splash():
     a, z = "  <!-- start pictures -->\n", "  <!-- end of start pictures -->\n"
     if a in html:
         html = html[:html.index(a)] + html[html.index(z) + len(z):]
-    html = html.replace('  <link rel="manifest"', a + "\n".join(lines) + "\n" + z + '  <link rel="manifest"', 1)
+    html = html.replace('  <link rel="stylesheet"', a + "\n".join(lines) + "\n" + z + '  <link rel="stylesheet"', 1)
     open(page, "w", encoding="utf-8", newline="\n").write(html)
     print("splash: %d sizes" % len(PHONES))
 

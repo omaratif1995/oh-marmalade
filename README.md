@@ -16,11 +16,18 @@ The cat makes a mess. You tidy up.
 
 ## How it plays
 
-The boxes at the top say what they want: a thing, a colour, a group ("It gives light"), a shadow, a riddle, or a label that fades and
-must be remembered. Find it in the pile and tap it. If something lies on top, move that first: it waits on the shelf, which has six
-places. One thing too many, and Marmalade sweeps the shelf clean.
+The boxes at the top say what they want: a thing, a colour, a group ("It gives light"), a shadow, a riddle, exactly one design, or a
+label that fades and must be remembered. Find it in the pile and tap it. If something lies on top, move that first: it waits on the
+shelf, which has six places. One thing too many, and Marmalade sweeps the shelf clean.
 
 Three stars: the room is tidy, the shelf never came down, and at most three things were moved without need.
+
+No two evenings are the same: he sleeps on the pile, drags in a second box half way through, the lights go out and the finger becomes
+the torch, something runs through the room, and at the end he takes one thing from the shelves and asks which. Every weekday has its
+own kind of mess, from Riddle Monday to Big Sunday. Fish biscuits earned in the game teach him tricks.
+
+**A letter inside the game:** Settings, *Hide a letter for someone*, makes a link that carries a personal letter. It appears after the
+first level. The letter is only inside the link, behind the "#": it is never uploaded.
 
 ## Fair play
 
@@ -40,7 +47,8 @@ out. This one makes three promises:
 | `js/engine.js` | the rules: the pile, the boxes, the fair dealer. No page needed |
 | `js/levels.js` | rooms, difficulty, daily mess |
 | `js/catalog.js` | names, groups and riddles of the 96 kinds of objects |
-| `js/story.js` | keepsakes, titles, outfits |
+| `js/story.js` | keepsakes, titles, outfits, tricks |
+| `js/link.js` | the letter, and the stars that travel along when an iPhone adds the game to its home screen |
 | `js/scene.js`, `js/main.js`, `js/audio.js` | drawing, game flow, sound (all of it made live from notes) |
 | `art/` | how the pictures are made, see `art/README.md` |
 | `tests/` | fairness test, local server, iPhone pictures |

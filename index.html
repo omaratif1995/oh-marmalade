@@ -29,7 +29,10 @@
   <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/430x932-3.jpg">
   <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/440x956-3.jpg">
   <!-- end of start pictures -->
-  <link rel="manifest" href="manifest.webmanifest">
+  <script>
+    // On an iPhone the app keeps the address it was added from, so the stars and a letter can travel with it (js/link.js).
+    if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) { var m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.webmanifest'; document.head.appendChild(m); }
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -37,6 +40,9 @@
   <div id="backdrop"></div>
   <main id="stage">
     <canvas id="scene"></canvas>
+
+    <div id="night" class="away"><i></i></div>
+    <button id="runner" class="away" aria-label="Catch it"><canvas></canvas></button>
 
     <div id="hud" class="away">
       <div class="bar">
@@ -56,6 +62,8 @@
     <div id="bubble" class="away" role="status"><img alt="" src="assets/cat/peek.webp"><p></p></div>
     <div id="shout" aria-live="polite"></div>
     <img id="sweeper" class="away" alt="" src="assets/cat/sweep.webp">
+    <img id="pusher" class="away" alt="" src="assets/cat/push.webp">
+    <div id="curtain" class="away"><img alt="" src="assets/cat/thief.webp"></div>
 
     <section id="home" class="screen away"></section>
     <section id="rooms" class="screen page away"></section>

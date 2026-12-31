@@ -2,7 +2,8 @@
 import { Game, makeMess, hash } from './engine.js';
 import { ROOMS, LEVELS, PLACES, level, daily, free, totalStars, isOpen, nextLevel } from './levels.js';
 import { wordsOf, GROUPS, COLOURS } from './catalog.js';
-import { LETTER, KEEPSAKES, ENDING, OOPS, CHEERS, OUTFITS } from './story.js';
+import { LETTER, KEEPSAKES, ENDING, OOPS, CHEERS, OUTFITS, TRICKS } from './story.js';
+import { readAddress, writeAddress, letterLink, LONGEST } from './link.js';
 import { save, store, forget, protect } from './store.js';
 import { picture, atlas, catalog, loadCatalog, icon, tidyMemory } from './assets.js';
 import { Scene } from './scene.js';
@@ -14,6 +15,7 @@ const $$ = (q, root = document) => [...root.querySelectorAll(q)];
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 const make = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const PAW = '<svg viewBox="0 0 24 24"><ellipse cx="6" cy="10.4" rx="2.1" ry="2.8"/><ellipse cx="10" cy="6.6" rx="2.1" ry="2.9"/><ellipse cx="14.6" cy="6.6" rx="2.1" ry="2.9"/><ellipse cx="18.6" cy="10.4" rx="2.1" ry="2.8"/><path d="M12.3 11.2c3 0 5.6 3 5.6 5.6 0 1.9-1.5 2.8-3 2.8-1.1 0-1.7-.4-2.6-.4s-1.5.4-2.6.4c-1.5 0-3-.9-3-2.8 0-2.6 2.6-5.6 5.600-5.600z"/></svg>';
 const STAR = 'M12 2.4l2.95 6.1 6.65.9-4.85 4.65 1.2 6.65L12 17.45 6.050 20.700l1.200-6.650L2.400 9.400l6.650-.9z';
 const star = (on) => `<svg class="star ${on ? '' : 'off'}" viewBox="0 0 24 24"><path d="${STAR}"/></svg>`;
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
@@ -30,7 +32,7 @@ function show(id) {
 }
 const sheet = (html, cls = '') => {
   const el = $('#sheet');
-  el.classList.toggle('bright', cls === 'win');
+  el.classList.toggle('bright', cls === 'win' || cls === 'ask');
   el.innerHTML = `<div class="card ${cls}">${html}</div>`;
   el.classList.remove('away');
   return el;
@@ -58,12 +60,15 @@ function goHome() {
   const next = nextLevel(save), r = save.resume;
   const name = r ? levelFrom(r.recipe) : next;
   const words = r ? ['Continue', `${roomName(name.room)} · ${name.title}`] : next ? ['Play', `${roomName(next.room)} · ${next.title}`] : ['Play', 'One more mess'];
-  const el = $('#home');
+  const el = $('#home'), hour = new Date().getHours(), asleep = hour >= 22 || hour < 6;
+  el.classList.toggle('night', asleep);
   el.innerHTML = `
     <img class="logo" src="assets/ui/logo.webp" alt="Oh, Marmalade!">
     <button class="count" aria-label="Stars">${star(1)}${totalStars(save)}</button>
     <button class="round gear" aria-label="Settings">${ICONS.gear}</button>
-    <button class="cat" aria-label="Marmalade"><img src="${outfitPic()}" alt=""></button>
+    <button class="cat" aria-label="Marmalade"><img src="${asleep ? 'assets/cat/sleep.webp' : outfitPic()}" alt=""></button>
+    <button class="bowl" aria-label="Fish for Marmalade"><img src="assets/ui/bowl.webp" alt=""><b>${save.treats}</b></button>
+    ${save.letter && !save.letter.read && totalStars(save) ? '<button class="mail" aria-label="A letter for you"><img src="assets/ui/letter.webp" alt=""></button>' : ''}
     <div class="foot">
       <button class="btn play"><span>${words[0]}<small>${words[1]}</small></span></button>
       <div class="row">
@@ -76,10 +81,70 @@ function goHome() {
   tapOn($('.play', el), () => (r ? play(levelFrom(r.recipe), r) : next ? play(next) : askFree()));
   tapOn($('.t-rooms', el), showRooms); tapOn($('.t-daily', el), showDaily); tapOn($('.t-album', el), showAlbum); tapOn($('.t-fits', el), showWardrobe); tapOn($('.count', el), showWardrobe);
   tapOn($('.gear', el), showSettings);
-  $('.cat', el).addEventListener('click', (e) => { wake(); pet(e.clientX, e.clientY); });
+  $('.cat', el).addEventListener('click', (e) => { wake(); if (el.classList.contains('night')) { el.classList.remove('night'); $('.cat img', el).src = outfitPic(); sound.meow(0); return; } pet(e.clientX, e.clientY); });
+  $('.bowl', el).addEventListener('click', () => { wake(); feed(el); });
+  if ($('.mail', el)) tapOn($('.mail', el), () => openLetter(goHome));
   show('home');
   if (!save.seen.letter) letter();
 }
+
+// Fish for the cat: he eats, and learns something new now and then.
+let eating = false;
+async function feed(el) {
+  if (eating) return;
+  if (!save.treats) { sound.pinned(); say('The bowl is empty. He gets fish for three stars, for the mess of the day and when you win his little game.', 4600); return; }
+  eating = true;
+  el.classList.remove('night');
+  save.treats--; save.fed++; store();
+  $('.bowl b', el).textContent = save.treats;
+  const img = $('.cat img', el), box = centre($('.cat', el));
+  const pose = (p) => { img.src = `assets/cat/${p}.webp`; };
+  pose('eat'); sound.purr(); buzz();
+  scene.burst(box.x, box.y - box.h * 0.2, 6, 'heart', { speed: 0.12, size: 7, ms: 1000 });
+  await wait(1900);
+  const known = TRICKS.filter((t) => t[0] <= save.fed), fresh = TRICKS.find((t) => t[0] === save.fed), trick = fresh || any(known);
+  if ($('#home').classList.contains('away')) { eating = false; return; }
+  pose(trick[1]); sound.meow(any([0, 2]));
+  if (fresh) { shout('New trick!', true); sound.star(1); say(`Marmalade ${fresh[2]}.`, 3400); scene.burst(box.x, box.y, 16, 'spark', { speed: 0.26, size: 7, ms: 900 }); }
+  await wait(fresh ? 3200 : 2200);
+  img.src = outfitPic();
+  eating = false;
+}
+
+// A letter from somebody she knows. It came inside the link and is shown as plain text only.
+function openLetter(then) {
+  const el = sheet(`<img alt="" src="assets/ui/letter.webp" style="width:15rem;margin:0 auto 1rem"><h1>A letter for you</h1><p>This one is not from Aunt Clementine.</p><button class="btn"><span>Open it</span></button>`);
+  sound.keepsake();
+  tapOn($('.btn', el), () => readLetter(then));
+}
+function readLetter(then) {
+  hush(true);
+  const el = sheet('<div class="mine"></div><p class="sign"></p><button class="btn"><span>Keep it safe</span></button>', 'letter');
+  $('.mine', el).textContent = save.letter.text;
+  $('.sign', el).textContent = save.letter.from;
+  const c = $('#stage').getBoundingClientRect();
+  for (let k = 0; k < 4; k++) setTimeout(() => scene.burst(c.width * (0.2 + Math.random() * 0.6), c.height * 0.8, 7, 'heart', { speed: 0.3, size: 9, ms: 1700 }), k * 450);
+  sound.win();
+  save.letter.read = true; store(); carry();
+  tapOn($('.btn', el), () => { hush(false); closeSheet(); then?.(); });
+}
+function writeLetter() {
+  const el = sheet(`<h1>Hide a letter in the game</h1><p>Write to somebody you like. It waits in the game and shows up after the first level.</p>
+    <textarea class="pen" maxlength="${LONGEST}" placeholder="Dear …"></textarea><input class="pen" maxlength="40" placeholder="From …" autocomplete="off">
+    <button class="btn go"><span>Make the link</span></button><button class="btn plain no"><span>Back</span></button>
+    <p class="fine">The letter is stored only inside the link you send. It is never uploaded, and nobody without the link can read it.</p>`);
+  tapOn($('.no', el), showSettings);
+  tapOn($('.go', el), async () => {
+    const text = $('textarea', el).value.trim(), from = $('input', el).value.trim();
+    if (!text) { $('textarea', el).focus(); return; }
+    const url = letterLink(text, from), data = { title: 'Oh, Marmalade!', url };
+    if (navigator.share && (!navigator.canShare || navigator.canShare(data))) { try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); $('.go span', el).textContent = 'Copied. Now paste it in a message'; } catch { const box = $('textarea', el); box.value = url; box.select(); $('.go span', el).textContent = 'Copy the text above'; }
+  });
+}
+
+// While the game is played in Safari on an iPhone, the address carries the stars along (see link.js).
+const carry = () => { if (isApple && !standalone()) writeAddress(save); };
 
 let pets = 0;
 function pet(x, y) {
@@ -140,8 +205,9 @@ function showWall(room) {
 async function showAlbum() {
   const el = $('#album');
   const have = new Set(save.keep);
-  el.innerHTML = `<div class="list">${ROOMS.map((r) => `<h2>${r.name}</h2>` + KEEPSAKES[r.id].map(([id, name, note]) => `<div class="memo ${have.has(id) ? '' : 'none'}"><canvas data-k="${id}"></canvas><div><b>${have.has(id) ? name : 'Still under the mess'}</b>${have.has(id) ? `<p>${note}</p>` : ''}</div></div>`).join('')).join('')}</div>${head('Aunt Clementine\'s keepsakes')}`;
+  el.innerHTML = `<div class="list">${save.letter?.read ? '<button class="btn teal b-mine" style="width:100%"><span>A letter for you</span></button>' : ''}${ROOMS.map((r) => `<h2>${r.name}</h2>` + KEEPSAKES[r.id].map(([id, name, note]) => `<div class="memo ${have.has(id) ? '' : 'none'}"><canvas data-k="${id}"></canvas><div><b>${have.has(id) ? name : 'Still under the mess'}</b>${have.has(id) ? `<p>${note}</p>` : ''}</div></div>`).join('')).join('')}</div>${head('Aunt Clementine\'s keepsakes')}`;
   tapOn($('.b-back', el), goHome);
+  if ($('.b-mine', el)) tapOn($('.b-mine', el), () => readLetter());
   show('album');
   await Promise.all([ready, atlas('keep')]);
   $$('canvas', el).forEach((c) => { const s = catalog.classes[c.dataset.k]; if (s) icon(c, s.sprites[0], 64 * scene.u, have.has(c.dataset.k) ? 'full' : 'shadow', '#b89a74'); });
@@ -169,8 +235,10 @@ function showWardrobe() {
 function showDaily() {
   const d = save.daily, done = d.last === dayKey();
   const l = daily(today());
-  const el = sheet(`<h1>Today's mess</h1><p>A new one every day, the same for everybody. Today: <b>${roomName(l.room).toLowerCase()}</b>, ${l.things} things.</p>
-    <p>${d.streak > 1 ? `<b>${d.streak} days in a row!</b>` : done ? 'Done for today. See you tomorrow!' : 'Come back every day to keep your row going.'}</p>
+  const now = today(), monday = new Date(now - ((now.getUTCDay() + 6) % 7) * 86400000);
+  const week = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((c, i) => { const k = dayKey(new Date(monday.getTime() + i * 86400000)); return `<i class="${d.log[k] ? 'done' : ''} ${k === dayKey() ? 'now' : ''}">${d.log[k] ? PAW : c}</i>`; }).join('');
+  const el = sheet(`<h1>${l.title}</h1><p>${l.about}. Today in <b>${roomName(l.room).toLowerCase()}</b>, ${l.things} things. The same mess for everybody.</p><div class="week">${week}</div>
+    <p>${d.streak > 1 ? `<b>${d.streak} days in a row!</b>` : done ? 'Done for today. Tomorrow is different.' : 'Every day of the week has its own kind of mess.'}</p>
     <button class="btn go"><span>${done ? 'Play it again' : 'Tidy up'}</span></button><button class="btn plain no">Later</button>`);
   tapOn($('.go', el), () => { closeSheet(); play(l); });
   tapOn($('.no', el), closeSheet);
@@ -196,16 +264,17 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); inst
 function showSettings() {
   const el = sheet(`<h1>Settings</h1>${toggle('music', 'Music')}${toggle('sound', 'Sounds')}${toggle('nudge', 'Gentle hints when I am stuck')}
     ${standalone() ? '' : '<button class="btn teal inst"><span>Put it on my home screen</span></button>'}
-    <button class="btn plain how"><span>How to play</span></button><button class="btn plain wipe"><span>Start all over</span></button><button class="btn ok"><span>Done</span></button>
+    <button class="btn plain note"><span>Hide a letter for someone</span></button><div class="pair"><button class="btn plain how"><span>How to play</span></button><button class="btn plain wipe"><span>Start over</span></button></div><button class="btn ok"><span>Done</span></button>
     <p class="fine">Oh, Marmalade! ${VERSION}<br>No ads. Nothing to buy. Nothing is sent anywhere.</p>`);
   wireSwitches(el);
-  if ($('.inst', el)) tapOn($('.inst', el), showInstall);
+  if ($('.inst', el)) tapOn($('.inst', el), () => showInstall());
   tapOn($('.how', el), showHow);
+  tapOn($('.note', el), writeLetter);
   tapOn($('.ok', el), closeSheet);
   tapOn($('.wipe', el), () => {
     const s = sheet('<h1>Start all over?</h1><p>All stars, keepsakes and outfits will be gone. This cannot be undone.</p><button class="btn plain no"><span>No, keep everything</span></button><button class="btn yes" style="background:linear-gradient(#f0806c,#e5533d)"><span>Yes, erase it</span></button>');
     tapOn($('.no', s), closeSheet);
-    tapOn($('.yes', s), () => { forget(); closeSheet(); goHome(); });
+    tapOn($('.yes', s), () => { forget(); carry(); closeSheet(); goHome(); });
   });
 }
 
@@ -215,19 +284,19 @@ function showHow() {
     <li><b>2</b>Something on top? Move that first. It waits on your shelf.</li>
     <li><b>3</b>Tap a thing on the shelf to put it back.</li>
     <li><b>4</b>Keep one place free. One thing too many, and Marmalade sweeps it all down.</li>
-    <li><b>5</b>Spread two fingers to look closer.</li></ul>
+    <li><b>5</b>Spread two fingers to look closer. When it is dark, slide your finger to move the light.</li></ul>
     <p class="fine">Fair play: a box only asks for things you can see at least a part of, and only when there is room on the shelf to reach them. Every level can be finished.</p>
     <button class="btn ok"><span>Got it</span></button>`);
   tapOn($('.ok', el), () => (run ? pause() : closeSheet()));
 }
 
-function showInstall() {
+function showInstall(then = null) {
   if (installPrompt) { installPrompt.prompt(); installPrompt = null; return; }
   const steps = isApple
     ? ['Open this page in <b style="all:unset;font-weight:900">Safari</b>', 'Tap <span>the <b style="all:unset;font-weight:900">•••</b> or Share button at the bottom, then <b style="all:unset;font-weight:900">Share</b></span>', '<span>Scroll down to <b style="all:unset;font-weight:900">Add to Home Screen</b></span>', '<span>Leave <b style="all:unset;font-weight:900">Open as Web App</b> on and tap <b style="all:unset;font-weight:900">Add</b></span>']
     : ['Open this page in <b style="all:unset;font-weight:900">Chrome</b>', 'Tap the three dots at the top', '<span>Choose <b style="all:unset;font-weight:900">Add to home screen</b> or <b style="all:unset;font-weight:900">Install app</b></span>'];
-  const el = sheet(`<h1>Put it on your home screen</h1><p>Then it opens like a real app, full screen, also without internet.</p><ul class="steps">${steps.map((s, i) => `<li><b>${i + 1}</b><span>${s}</span></li>`).join('')}</ul><button class="btn ok"><span>Got it</span></button>`);
-  tapOn($('.ok', el), closeSheet);
+  const el = sheet(`<h1>Put it on your home screen</h1><p>Then it opens like a real app, full screen, also without internet. Best do it early: the app keeps its own stars.</p><ul class="steps">${steps.map((s, i) => `<li><b>${i + 1}</b><span>${s}</span></li>`).join('')}</ul><button class="btn ok"><span>${then ? 'Play on' : 'Got it'}</span></button>`);
+  tapOn($('.ok', el), () => { closeSheet(); then?.(); });
 }
 
 // ---------- a level begins ----------
@@ -272,7 +341,7 @@ async function play(l, saved = null) {
   const tries = save.tries[l.id] || 0;
   if (!saved) { save.tries[l.id] = tries + 1; }
   game = new Game(things, catalog.shapes, l.rules, `${l.seed}/${saved ? tries - 1 : tries}`, saved?.game);
-  run = { seconds: saved?.seconds || 0, paws: saved?.paws ?? 2, charge: saved?.charge || 0, pets: 0, idle: 0, locked: true, over: false, ui: l.rules.open, landed: [], slots: new Array(l.rules.slots).fill(-1), keepsake: saved?.keepsake || false, placed: saved?.placed || [], mark, clock: 0 };
+  run = { seconds: saved?.seconds || 0, paws: saved?.paws ?? 2, charge: saved?.charge || 0, pets: 0, idle: 0, locked: true, over: false, ui: l.rules.open, landed: [], slots: new Array(l.rules.slots).fill(-1), keepsake: saved?.keepsake || false, placed: saved?.placed || [], mark, clock: 0, runs: 0, next: 24 + Math.random() * 20 };
   const mine = run;
   backdrop(l.room); music(l.room);
   show(null); closeSheet();
@@ -282,6 +351,7 @@ async function play(l, saved = null) {
   run.placed.forEach((s, q) => { const [x, y, size] = PLACES[l.room][q]; scene.decor.push({ sprite: s, x, y, size, pop: 1 }); });
   scene.decor.sort((a, b) => a.y - b.y);
   if (saved) {
+    if (l.night) nightfall(true);
     game.shelf.forEach((i, s) => putInSlot(i, s));
     $('#hud').classList.remove('away');
     game.boxes.forEach((b, k) => { if (!b) return; if (b.need > 0) showBox(k, b, b.got.length); else { putAway(b); game.retire(k); } });
@@ -292,6 +362,7 @@ async function play(l, saved = null) {
     let n = 0;
     await Promise.all([scene.tumble(() => { if (n++ % 4 === 0) sound.thud(n); }), wait(300).then(() => sound.meow(0))]);
     if (run !== mine) return;
+    if (l.night) { await wait(500); if (run !== mine) return; nightfall(true); }
     $('#hud').classList.remove('away');
     await wait(260);
     if (run !== mine) return;
@@ -308,6 +379,8 @@ function stopRun() {
   scene.flyers.clear();
   $$('.box').forEach((el) => { clearTimeout(el.fade); clearInterval(el.turn); });
   $('#hud').classList.add('away'); $('#bubble').classList.add('away'); $('#b-zoom').classList.add('away');
+  for (const q of ['#pusher', '#sweeper']) { $(q).classList.add('away'); $(q).classList.remove('go'); }
+  nightfall(false); endRunner();
 }
 
 const dimNow = () => 0.34 * (game ? game.left() / game.total : 0);
@@ -337,6 +410,7 @@ function intro() {
     if (i !== undefined) setTimeout(() => run && scene.shine(i, 4), 900);
     return;
   }
+  if (lvl.night) { if (!save.seen.night) { save.seen.night = 1; say('The lights are out! Slide your finger to move the light.', 5600); } return; }
   if (lvl.n === 1 && !save.seen['room-' + lvl.room]) { save.seen['room-' + lvl.room] = 1; say(ROOMS.find((r) => r.id === lvl.room).teaches, 5200); return; }
   if (lvl.cat && !save.seen.cat) { save.seen.cat = 1; say('He fell asleep on things we need. Stroke him until he moves.', 5600); return; }
   if (lvl.blankets && !save.seen.blanket) { save.seen.blanket = 1; say('What is under the blanket? Tap it and see.', 4600); return; }
@@ -362,6 +436,7 @@ function nextBoxes() {
 function labelFor(b) {
   const pick = (cls) => catalog.classes[cls].sprites[0];
   if (b.kind === 'name') return [`<canvas class="pic" data-s="${pick(b.key)}"></canvas><div class="words">${wordsOf[b.key].many}</div>`];
+  if (b.kind === 'twin') return [`<canvas class="pic one" data-s="${b.key}"></canvas><div class="words">Exactly this</div>`];
   if (b.kind === 'shadow') return [`<canvas class="pic" data-s="${pick(b.key)}" data-look="shadow" style="width:4.600rem;height:4.600rem"></canvas>`];
   if (b.kind === 'riddle') return [`<div class="words riddle">${wordsOf[b.key].riddle}</div>`];
   if (b.kind === 'color') return [`<div class="blob" style="background:${COLOURS[b.key][1]}"></div><div class="words">${COLOURS[b.key][0]}</div>`];
@@ -371,6 +446,7 @@ function labelFor(b) {
 }
 
 const BOXTIPS = {
+  twin: 'Look closely! This box wants exactly this design and no other.',
   tag: 'This box wants a group. Everything that fits the words will do.', shadow: 'Only a shadow! Whose shape is it?', riddle: 'A riddle. What could it be?',
   peek: 'Look well! The label fades. Tap the box to see it again.', list: 'Odds and ends: this box wants one of each.',
 };
@@ -428,10 +504,34 @@ async function closeBox(k) {
   putAway(game.retire(k));
   el.className = 'box empty'; el.innerHTML = '';
   if (game.isOver()) { if (!run.over && game.boxes.every((b) => !b)) finish(); return; }
+  const more = game.bringMore();
+  if (more) { await moreMess(more); if (run !== mine) return; }
   nextBoxes();
   shelfMood();
   remember();
   if (game.filled === 1 && !save.seen.box) { save.seen.box = 1; say('Lovely! A full box makes room for the next one.', 3400); }
+}
+
+// Half way through, the cat drags in another box. The engine has made sure that everything stays possible.
+async function moreMess({ late, cat }) {
+  const mine = run, p = $('#pusher');
+  run.locked = true;
+  for (const i of late) scene.off.set(i, { y: -3000 });                  // not to be seen before they fall
+  scene.redraw();
+  if (cat >= 0) { const t = game.things[cat], from = scene.place(cat); scene.fly(t.sprite, from, { x: scene.w + 120 * scene.u, y: from.y - 60 * scene.u, size: from.size, rot: 0.2 }, { ms: 520, up: 60 }); sound.meow(2); await wait(560); if (run !== mine) return; }
+  scene.showAll();
+  p.classList.remove('away'); void p.offsetWidth; p.classList.add('go');
+  sound.meow(0);
+  await wait(620);
+  if (run !== mine) return;
+  shout('Oh, Marmalade!', true); sound.whoosh(); buzz('bad');
+  let n = 0;
+  await scene.pour(late, { x: 268, y: 420 }, () => { if (n++ % 2 === 0) sound.thud(n); });
+  if (run !== mine) return;
+  p.classList.remove('go');
+  setTimeout(() => { if (!p.classList.contains('go')) p.classList.add('away'); }, 560);
+  run.locked = false;
+  if (!save.seen.late) { save.seen.late = 1; say('He found another box and thought you might be bored.', 4200); }
 }
 
 // One thing from every full box goes back to its place in the room. Best is one that is not standing there yet.
@@ -596,6 +696,7 @@ function usePaw() {
   if (run.paws === 0) { sound.pinned(); say('The paw needs a little rest. The ring shows when it is back.', 2600); return; }
   const a = game.advice();
   if (a.type === 'none') return;
+  if (lvl.night && a.i !== undefined && a.type !== 'back') { const q = scene.place(a.i); shineAt(q.x, q.y); }
   run.paws--; run.charge = 0; run.idle = 0;
   drawPaw(); sound.star(0);
   if (a.type === 'back') { const s = run.slots.indexOf(a.i); $$('.slot')[s].classList.add('call'); setTimeout(() => $$('.slot')[s]?.classList.remove('call'), 2600); say('Put this one back first. It is not in the way there.', 3400); return; }
@@ -610,6 +711,7 @@ function usePaw() {
 function second() {
   if (!run || document.hidden || run.over || !$('#sheet').classList.contains('away')) return;
   run.seconds++; run.idle++;
+  if (!run.locked && run.runs < 3 && run.seconds >= run.next && game.left() > 5) release();
   if (run.paws === 0) { run.charge = Math.min(1, run.charge + 1 / 40); if (run.charge >= 1) { run.paws = 1; run.charge = 0; sound.star(0); } drawPaw(); }
   if (save.nudge && run.idle > 0 && run.idle % 24 === 0) {
     const a = game.advice();
@@ -632,7 +734,8 @@ async function finish() {
   const mine = run;
   save.resume = null; store();
   $('#hud').classList.add('away'); $('#b-zoom').classList.add('away'); $('#bubble').classList.add('away');
-  scene.showAll();
+  scene.showAll(); endRunner();
+  if (lvl.night) { nightfall(false); await wait(500); if (run !== mine) return; }
   sound.win(); shout(any(CHEERS), true);
   await wait(900);
   if (run !== mine) return;
@@ -652,7 +755,47 @@ async function finish() {
     beckon();
     return;                                                              // take() goes on when it is tapped
   }
-  if (run.keepsake) showKeepsake(null); else reward();
+  if (run.keepsake) showKeepsake(null); else afterwards();
+}
+
+// ---------- his little game: what did he take? ----------
+const afterwards = () => (lvl.quiz && run.placed.length >= 4 && scene.decor.length >= 4 ? guess() : reward());
+
+async function guess() {
+  const mine = run;
+  run.locked = true;
+  say('Marmalade wants to play! Look well: what is standing around now?', 4400);
+  await wait(4600);
+  if (run !== mine) return;
+  $('#bubble').classList.add('away');
+  const c = $('#curtain'), taken = any(scene.decor), right = taken.sprite;
+  c.classList.remove('away'); void c.offsetWidth; c.classList.add('go'); sound.whoosh();
+  await wait(500);
+  scene.decor = scene.decor.filter((d) => d !== taken); scene.redraw();
+  sound.meow(2);
+  await wait(1300);
+  if (run !== mine) return;
+  c.classList.add('away'); setTimeout(() => c.classList.remove('go'), 400);
+  // two wrong answers: things that were in this level, but have not been standing there
+  const stood = new Set(run.placed.map((s) => catalog.shapes[s].cls)), others = [];
+  for (const k of lvl.classes.filter((k) => !stood.has(k)).sort(() => Math.random() - 0.5)) if (others.length < 2) others.push(any(catalog.classes[k].sprites));
+  for (const s of Object.values(catalog.classes)) { if (others.length >= 2) break; const q = s.sprites[0]; if (catalog.shapes[q].room === catalog.shapes[right].room && !stood.has(catalog.shapes[q].cls) && !others.includes(q)) others.push(q); }
+  const list = [right, ...others].sort(() => Math.random() - 0.5);
+  const el = sheet(`<h1>What did he take?</h1><div class="quiz">${list.map((s) => `<button data-s="${s}"><canvas></canvas>${wordsOf[catalog.shapes[s].cls].one}</button>`).join('')}</div>`, 'ask');
+  $$('.quiz button', el).forEach((b) => icon($('canvas', b), Number(b.dataset.s), 76 * scene.u));
+  let over = false;
+  $$('.quiz button', el).forEach((b) => b.addEventListener('click', async () => {
+    if (over) return;
+    over = true; wake();
+    const good = Number(b.dataset.s) === right;
+    $$('.quiz button', el).forEach((x) => x.classList.add(Number(x.dataset.s) === right ? 'right' : 'wrong'));
+    if (good) { save.treats++; run.fish = (run.fish || 0) + 1; store(); sound.full(); buzz('good'); const at = centre(b); scene.burst(at.x, at.y, 16, 'spark', { speed: 0.26, size: 7, ms: 800 }); shout('Got you, cat!'); } else { sound.mistake(); shout('Clever cat!'); }
+    taken.pop = 0; scene.settleIn(taken);
+    await wait(1700);
+    if (run !== mine) return;
+    closeSheet(); await wait(250);
+    if (run === mine) reward();
+  }));
 }
 
 async function showKeepsake(from) {
@@ -665,7 +808,7 @@ async function showKeepsake(from) {
   store(); hush(true);
   const el = sheet(`<canvas></canvas><h1>${name}</h1><p class="say">${note}</p><button class="btn"><span>Keep it safe</span></button>`, 'found');
   icon($('canvas', el), sprite, 170 * scene.u);
-  tapOn($('.btn', el), () => { closeSheet(); hush(false); reward(); });
+  tapOn($('.btn', el), () => { closeSheet(); hush(false); afterwards(); });
 }
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -683,17 +826,20 @@ function reward() {
     const d = save.daily, key = lvl.key;
     if (d.last !== key) {
       const y = dayKey(new Date(new Date(key + 'T12:00:00Z') - 86400000));
-      d.streak = d.last === y ? d.streak + 1 : 1; d.best = Math.max(d.best, d.streak); d.last = key;
+      d.streak = d.last === y ? d.streak + 1 : 1; d.best = Math.max(d.best, d.streak); d.last = key; d.log[key] = n;
+      for (const k of Object.keys(d.log).sort().slice(0, -40)) delete d.log[k];
+      save.treats += 3; run.fish = (run.fish || 0) + 3;
     }
     row = `<p style="margin-top:1rem"><b>${d.streak} ${d.streak === 1 ? 'day' : 'days in a row'}</b></p>`;
     delete save.best.daily;
   }
+  if (lvl.n && n === 3 && old < 3) { save.treats++; run.fish = (run.fish || 0) + 1; }
   if (lvl.id === 'free') delete save.best.free;
   save.played++;
   const after = totalStars(save);
   const gifts = OUTFITS.filter((o) => o.stars > before && o.stars <= after);
   gifts.forEach((g) => save.newOutfits.push(g.id));
-  store(); protect();
+  store(); protect(); carry();
   const goal = (yes, title, text, d) => `<div class="goal ${yes ? 'yes' : 'no'}">${star(yes).replace('<svg', `<svg style="animation-delay:${d}s"`)}<span>${title}<small>${text}</small></span></div>`;
   const done = lvl.n && !nextLevel(save) && !save.seen.ending;
   const next = lvl.n && !done ? following() : null;
@@ -702,12 +848,15 @@ function reward() {
     ${goal(clean, 'Marmalade kept calm', clean ? 'The shelf never came down' : `The shelf came down ${game.crashes === 1 ? 'once' : game.crashes + ' times'}`, 0.7)}
     ${goal(careful, 'Careful hands', game.mistakes ? `${game.mistakes} ${game.mistakes === 1 ? 'thing' : 'things'} moved without need (3 are fine)` : 'You only moved what you had to', 1.1)}</div>${row}
     ${gifts.map((g) => `<div class="gift"><img alt="" src="assets/cat/fit-${g.id}.webp"><span>New for Marmalade:<br>${g.name}!</span></div>`).join('')}
+    ${run.fish ? `<div class="gift"><img alt="" src="assets/ui/fish.webp" style="height:3.400rem"><span>${run.fish} fish for Marmalade's bowl</span></div>` : ''}
     <button class="btn next"><span>${done ? 'What happened then?' : next ? 'Next' : 'One more mess'}</span></button>
     <div class="pair"><button class="btn plain again"><span>Again</span></button><button class="btn plain home"><span>Home</span></button></div></div>`, 'win');
   scene.party();
   [clean, careful].reduce((d, yes, i) => { setTimeout(() => yes && sound.star(i + 1), d); return d + 400; }, 800); setTimeout(() => sound.star(0), 400);
   const here = lvl;
-  tapOn($('.next', el), () => { closeSheet(); if (done) ending(); else if (next) play(next); else { goHome(); askFree(); } });
+  tapOn($('.next', el), () => { closeSheet(); const on = () => (next ? play(next) : goHome());
+    if (save.letter && !save.letter.read) { openLetter(on); return; }
+    if (isApple && !standalone() && !save.seen.install && save.played >= 2) { save.seen.install = 1; store(); showInstall(on); return; } if (done) ending(); else if (next) play(next); else { goHome(); askFree(); } });
   tapOn($('.again', el), () => { closeSheet(); play(levelFrom(recipe(here))); });
   tapOn($('.home', el), () => { closeSheet(); goHome(); });
 }
@@ -722,7 +871,7 @@ function ending() {
   save.seen.ending = 1; store();
   goHome();
   sound.win(); hush(true);
-  const el = sheet(`<div class="cat" style="height:15rem"><img alt="" style="height:100%;margin:0 auto" src="assets/cat/happy.webp"></div>${ENDING.map((t) => `<p>${t}</p>`).join('')}<button class="btn"><span>Welcome home</span></button>`, 'letter');
+  const el = sheet(`<img class="scene1" alt="" src="assets/rooms/ending.webp">${ENDING.map((t) => `<p>${t}</p>`).join('')}<button class="btn"><span>Welcome home</span></button>`, 'letter');
   scene.party(); sound.meow(0);
   tapOn($('.btn', el), () => { hush(false); closeSheet(); });
 }
@@ -770,7 +919,11 @@ board.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   try { board.setPointerCapture(e.pointerId); } catch { /* a finger that is already gone */ }
   const [x, y] = spot(e);
-  fingers.set(e.pointerId, { x, y, x0: x, y0: y, moved: false });
+  // in the dark a touch outside the light only moves the light
+  const dark = run && lvl?.night && !run.over && Math.hypot(x - torch.x, y - LIFT * scene.u - torch.y) > 118 * scene.u * torch.s;
+  fingers.set(e.pointerId, { x, y, x0: x, y0: y, moved: !!dark });
+  if (run && lvl?.night) shineAt(x, y - LIFT * scene.u);
+  if (dark) return;
   if (fingers.size === 2) {
     const [a, b] = [...fingers.values()];
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: scene.view.z };
@@ -786,6 +939,7 @@ board.addEventListener('pointermove', (e) => {
   const f = fingers.get(e.pointerId);
   if (!f) return;
   const [x, y] = spot(e), dx = x - f.x, dy = y - f.y;
+  if (run && lvl?.night && fingers.size === 1) shineAt(x, y - LIFT * scene.u);
   f.x = x; f.y = y;
   if (!f.moved && Math.hypot(x - f.x0, y - f.y0) > 11 * scene.u) { f.moved = true; if (pressed >= 0) scene.release(pressed); pressed = -1; }
   if (fingers.size === 2 && pinch) {
@@ -810,8 +964,47 @@ function zoomButton() { $('#b-zoom').classList.toggle('away', !run || scene.view
 $('#b-zoom').addEventListener('click', () => { sound.click(); scene.showAll().then?.(zoomButton); $('#b-zoom').classList.add('away'); });
 $('#b-pause').addEventListener('click', () => { wake(); sound.click(); pause(); });
 $('#b-paw').addEventListener('click', () => { wake(); usePaw(); });
-for (const kind of ['gesturestart', 'dblclick', 'contextmenu', 'selectstart']) document.addEventListener(kind, (e) => e.preventDefault());
+for (const kind of ['gesturestart', 'dblclick', 'contextmenu', 'selectstart']) document.addEventListener(kind, (e) => { if (!e.target.closest?.('.pen')) e.preventDefault(); });
 document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('.list, .card')) e.preventDefault(); }, { passive: false });
+
+// ---------- lights out ----------
+const torch = { x: 0, y: 0, s: 1 }, LIFT = 26;                          // the light sits a little above the finger
+function shineAt(x, y) { torch.x = x; torch.y = y; torch.s = 1 + 0.45 * (1 - (game ? game.left() / game.total : 1)); $('#night i').style.transform = `translate3d(${x}px,${y}px,0) scale(${4 * torch.s})`; }
+function nightfall(on) {
+  const el = $('#night');
+  if (!on) { el.classList.add('away'); return; }
+  shineAt(scene.w * 0.5, scene.h * 0.62);
+  el.classList.remove('away');
+  sound.pinned();
+}
+
+// ---------- something runs through the room: catch it ----------
+const RUNNERS = { kitchen: ['apple', 'roll'], living: ['yarn', 'roll'], playroom: ['car', 'drive'], garden: ['butterfly', 'flutter'], beach: ['crab', 'scuttle'], winter: ['owl', 'flutter'] };
+let dash = null;
+function endRunner() { dash?.cancel(); dash = null; $('#runner').classList.add('away'); }
+function release() {
+  const [cls, how] = RUNNERS[lvl.room], el = $('#runner'), c = catalog.classes[cls];
+  run.runs++; run.next = run.seconds + 40 + Math.random() * 35;
+  if (!c || !el.classList.contains('away')) return;
+  const right = how !== 'drive' && Math.random() < 0.5, w = scene.w, y0 = scene.h * (0.5 + Math.random() * 0.25), u = scene.u;
+  el.className = `${how} ${right ? 'right' : ''}`;
+  icon($('canvas', el), any(c.sprites), 66 * u);
+  const steps = Array.from({ length: 13 }, (_, k) => { const t = k / 12, x = (right ? t : 1 - t) * (w + 120 * u) - 60 * u, wave = how === 'flutter' ? Math.sin(t * 11) * 52 : how === 'scuttle' ? Math.sin(t * 16) * 14 : how === 'roll' ? -Math.abs(Math.sin(t * 9)) * 16 : 0; return { transform: `translate3d(${x}px,${y0 + wave * u}px,0)` }; });
+  dash = el.animate(steps, { duration: 6400, easing: 'linear' });
+  dash.onfinish = endRunner;
+  sound.meow(2);
+  if (!save.seen.runner) { save.seen.runner = 1; shout('Catch it!'); }
+}
+$('#runner').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  if (!run || !dash) return;
+  const s = $('#stage').getBoundingClientRect(), x = e.clientX - s.left, y = e.clientY - s.top;
+  endRunner();
+  scene.burst(x, y, 20, 'spark', { speed: 0.3, size: 7, ms: 850 });
+  sound.star(2); buzz('good'); run.idle = 0;
+  if (run.paws < 3) { run.paws++; drawPaw(); shout('Got it! +1 paw'); } else if (game.mistakes > 0) { game.mistakes--; shout('Got it! One slip forgiven'); } else { save.treats++; run.fish = (run.fish || 0) + 1; store(); shout('Got it! +1 fish'); }
+  remember();
+});
 for (const kind of ['pointerdown', 'pointerup', 'touchend', 'click']) document.addEventListener(kind, wake, { capture: true, passive: true });   // an iPhone allows sound only from a tap
 for (const el of [$('#stage'), document.body, document.documentElement]) el.addEventListener('scroll', () => { el.scrollTop = 0; el.scrollLeft = 0; });   // the page itself never moves
 
@@ -837,9 +1030,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 
 const ready = loadCatalog();
 ready.catch(() => window.sorry?.());
+readAddress(save); store();
 const params = new URLSearchParams(location.search);
 Promise.all([picture('rooms/home.webp').then((im) => { $('#home').style.backgroundImage = `url(${im.src})`; }).catch(() => {}), picture('ui/logo.webp').catch(() => {})]).then(() => {
   $('#wait').classList.add('away');
   if (params.has('level')) { const [r, n] = params.get('level').split('-'); save.seen.letter = 1; play(level(r, Number(n))); } else goHome();
 });
-if (params.has('test')) window.om = { get game() { return game; }, get run() { return run; }, get lvl() { return lvl; }, scene, save, take, play, level, daily, free, usePaw, goHome, showAlbum, showWardrobe, showRooms, showWall, finish, reward, store };
+if (params.has('test')) window.om = { get game() { return game; }, get run() { return run; }, get lvl() { return lvl; }, scene, save, take, play, level, daily, free, usePaw, goHome, showAlbum, showWardrobe, showRooms, showWall, finish, reward, store, guess, release, ending, openLetter, writeLetter, showSettings, showDaily };

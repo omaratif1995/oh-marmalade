@@ -4,6 +4,7 @@ const KEY = 'marmalade1';
 const blank = () => ({
   v: 1, stars: {}, best: {}, tries: {}, keep: [], outfit: 'plain', newOutfits: [], seen: {},
   sound: true, music: true, nudge: true, daily: { last: '', streak: 0, best: 0, log: {} }, resume: null, played: 0,
+  treats: 3, fed: 0, letter: null, from: '',
 });
 
 function read() {
@@ -17,9 +18,9 @@ export function store() {
 }
 
 export function forget() {
-  const { sound, music, nudge } = save;
+  const { sound, music, nudge, letter, from } = save;
   for (const k of Object.keys(save)) delete save[k];
-  Object.assign(save, blank(), { sound, music, nudge });
+  Object.assign(save, blank(), { sound, music, nudge, letter, from });
   store();
 }
 

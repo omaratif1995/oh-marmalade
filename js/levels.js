@@ -35,6 +35,19 @@ const MIX = {
   winter: [{ name: 0.8, riddle: 0.5, shadow: 0.4, peek: 0.35, tag: 0.45, color: 0.3, list: 0.3 }],
 };
 
+// What is special about a level, so that no two evenings feel the same (the titles are in story.js):
+// cat = he sleeps on the pile, blankets = things under a blanket, late = he drags in a second load half way,
+// night = the lights are out, twin = boxes that want exactly one design, quiz = "What did he take?" when the room is tidy
+const SPECIAL = {
+  kitchen: [{}, {}, { quiz: 1 }, {}, { cat: 1 }, { cat: 1, quiz: 1 }, { late: 1 }, { cat: 1, late: 1 }],
+  living: [{}, { cat: 1 }, { night: 1, quiz: 1 }, { cat: 1, twin: 1 }, { blankets: 2 }, { late: 1, twin: 1, quiz: 1 }, { blankets: 1, cat: 1 }, { blankets: 2, late: 1 }],
+  playroom: [{ quiz: 1 }, { night: 1 }, { cat: 1, twin: 1 }, { cat: 1, quiz: 1 }, { blankets: 1, twin: 1 }, { cat: 1, late: 1 }, { late: 1, blankets: 1, quiz: 1 }, { cat: 1, blankets: 2, late: 1 }],
+  garden: [{}, { cat: 1, quiz: 1 }, { late: 1 }, { cat: 1, twin: 1 }, { blankets: 1, quiz: 1 }, { night: 1 }, { cat: 1, twin: 1 }, { cat: 1, blankets: 2, late: 1 }],
+  beach: [{ quiz: 1 }, { cat: 1 }, { late: 1 }, { cat: 1, twin: 1, quiz: 1 }, { blankets: 1 }, { night: 1, quiz: 1 }, { cat: 1, blankets: 1, twin: 1 }, { cat: 1, blankets: 2, late: 1 }],
+  winter: [{}, { cat: 1, twin: 1, quiz: 1 }, { late: 1 }, { cat: 1 }, { blankets: 1, twin: 1, quiz: 1 }, { night: 1 }, { late: 1, blankets: 1 }, { cat: 1, blankets: 2, late: 1, twin: 1 }],
+};
+const LATE = 0.24;                                         // share of the things that comes later
+
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // things = how many, hard 0..1 = how high the heaps are, dig = how many things lie in the way of a typical box
@@ -65,7 +78,10 @@ export function level(room, n) {
   const hard = Math.min(1, r * 0.11 + CLIMB[n - 1] * 0.42 + (r > 0 ? 0.08 : 0));
   const out = shape(things, hard, r * 0.1 + CLIMB[n - 1] * (0.95 + r * 0.1));
   const mix = MIX[room];
-  out.rules.mix = mix[Math.min(n - 1, mix.length - 1)];
+  const extra = SPECIAL[room][n - 1];
+  out.rules.mix = { ...mix[Math.min(n - 1, mix.length - 1)] };
+  if (extra.twin) out.rules.mix.twin = 1.1;
+  else if (r > 1) out.rules.mix.twin = 0.2;
   out.classes = Object.keys(KINDS[room]);
   const rng = random(room + n + '/guests');
   const guests = r === 0 ? 0 : n >= 7 ? 3 : n >= 5 ? 2 : 0;       // a few things that belong in another room
@@ -79,9 +95,12 @@ export function level(room, n) {
   out.id = `${room}-${n}`;
   out.room = room; out.n = n; out.title = TITLES[room][n - 1]; out.floor = R.floor;
   out.seed = `marmalade/${room}/${n}`;
-  out.cat = (r === 0 && n >= 6) || (r > 0 && n % 2 === 0);
-  out.blankets = r === 0 ? 0 : n === 5 || n === 7 ? 1 : n === 8 ? 2 : 0;
-  if (r === 1 && n === 5) out.blankets = 2;
+  out.cat = !!extra.cat;
+  out.blankets = extra.blankets || 0;
+  out.night = !!extra.night;
+  out.quiz = !!extra.quiz;
+  out.late = extra.late ? Math.round(things * LATE) : 0;
+  if (extra.twin) out.designs = 3;
   return out;
 }
 
@@ -90,18 +109,29 @@ export const TWINS = { glasses: 'sunglasses', sunglasses: 'glasses', mitten: 'ov
 
 export const allLevels = () => ROOMS.flatMap((r) => Array.from({ length: LEVELS }, (_, i) => level(r.id, i + 1)));
 
-// One new mess every day, the same for everybody. It gets harder towards Sunday.
+// One new mess every day, the same for everybody. Every weekday has its own flavour.
+const WEEK = [
+  ['Riddle Monday', 'The boxes speak in riddles', 48, 0.3, { riddle: 1.3, name: 0.2 }, {}],
+  ['Shadow Tuesday', 'The boxes only show shadows', 52, 0.35, { shadow: 1.3, name: 0.2 }, { cat: true }],
+  ['Colourful Wednesday', 'It is all about colours', 56, 0.4, { color: 1.4, tag: 0.5, name: 0.15 }, { blankets: 1, cat: false }],
+  ['Lights-out Thursday', 'The power is gone. Bring a torch', 46, 0.35, { name: 1, tag: 0.3 }, { night: true, cat: false, blankets: 0 }],
+  ['Twin Friday', 'Look closely: only exact twins count', 60, 0.42, { twin: 1.5, name: 0.25 }, { designs: 2, cat: true }],
+  ['Memory Saturday', 'The labels fade', 62, 0.45, { peek: 1.3, name: 0.2 }, { cat: true }],
+  ['Big Sunday', 'Everything at once', 98, 0.7, null, { cat: true, blankets: 2, late: 24 }],
+];
 export function daily(date) {
   const key = date.toISOString().slice(0, 10);
   const rng = random('daily/' + key);
-  const day = (date.getUTCDay() + 6) % 7;
-  return free(rng.pick(ROOMS).id, 40 + day * 9 + rng.int(-3, 3), 0.25 + day * 0.09, 'daily/' + key, rng, { id: 'daily', title: 'Today\'s mess', key });
+  const [title, about, things, hard, mix, extra] = WEEK[(date.getUTCDay() + 6) % 7];
+  const out = free(rng.pick(ROOMS).id, things + rng.int(-3, 3), hard, 'daily/' + key, rng);
+  if (mix) out.rules.mix = mix;
+  return Object.assign(out, { night: false, late: 0 }, extra, { id: 'daily', title, about, key, quiz: true });
 }
 
 // A mess of any size in any room, for playing on without end.
 export function free(room, things, hard, seed, rng = random(seed), more = {}) {
   const out = shape(things, hard);
-  out.rules.mix = { name: 0.8, riddle: 0.35, shadow: 0.3, peek: hard > 0.4 ? 0.25 : 0, tag: 0.45, color: 0.35, list: 0.25 };
+  out.rules.mix = { name: 0.8, riddle: 0.35, shadow: 0.3, peek: hard > 0.4 ? 0.25 : 0, tag: 0.45, color: 0.35, list: 0.25, twin: 0.35 };
   const from = rng.pick(ROOMS.filter((r) => r.id !== room)).id;
   const own = rng.shuffle(Object.keys(KINDS[room]));
   const take = Math.max(5, out.kinds - 3);
@@ -109,7 +139,9 @@ export function free(room, things, hard, seed, rng = random(seed), more = {}) {
   out.guestRoom = from;
   out.classes = out.classes.concat(rng.shuffle(Object.keys(KINDS[from])).filter((k) => !out.classes.includes(TWINS[k])).slice(0, 3));
   out.kinds = out.classes.length;
-  Object.assign(out, { id: 'free', room, title: 'One more mess', hardness: hard, floor: ROOMS.find((r) => r.id === room).floor, seed, cat: rng() < 0.5, blankets: rng() < 0.4 ? 1 : 0 }, more);
+  Object.assign(out, { id: 'free', room, title: 'One more mess', hardness: hard, floor: ROOMS.find((r) => r.id === room).floor, seed, cat: rng() < 0.5, blankets: rng() < 0.4 ? 1 : 0, quiz: rng() < 0.5 }, more);
+  out.night = things < 80 && rng() < 0.22;
+  out.late = !out.night && rng() < 0.4 ? Math.round(things * LATE) : 0;
   return out;
 }
 

@@ -38,6 +38,24 @@ img { display: block; -webkit-user-drag: none; pointer-events: none; }
 .paw.call { animation: call .7s ease-in-out infinite alternate; }
 @keyframes call { to { transform: scale(1.13) rotate(-6deg); } }
 
+/* ---------- lights out: a dark room with one round light. The small picture is stretched, which costs nothing ---------- */
+#night { position: absolute; inset: 0; overflow: hidden; z-index: 5; pointer-events: none; transition: opacity .8s, visibility .8s; }
+#night.away { opacity: 0; }
+#night i { position: absolute; left: 0; top: 0; width: 50rem; height: 50rem; margin: -25rem 0 0 -25rem; will-change: transform; background: radial-gradient(circle, rgba(255, 214, 130, .16) 0, rgba(255, 196, 96, .1) 1.600rem, rgba(22, 13, 48, .5) 2.600rem, rgba(20, 12, 44, .92) 3.700rem, rgba(20, 12, 44, .955) 5rem); }
+#runner { position: absolute; z-index: 8; left: 0; top: 0; width: 9rem; height: 9rem; margin: -4.500rem 0 0 -4.500rem; display: grid; place-items: center; touch-action: none; }
+#runner canvas { width: 6.600rem; height: 6.600rem; filter: drop-shadow(0 .5rem .3rem rgba(50, 26, 12, .4)); }
+#runner.roll canvas { animation: roll 1.100s linear infinite; } #runner.roll.right canvas { animation-direction: reverse; }
+#runner.flutter canvas { animation: flutter .22s ease-in-out infinite alternate; }
+#runner.drive canvas { animation: bump .32s ease-in-out infinite alternate; }
+#runner.scuttle canvas { animation: scuttle .16s ease-in-out infinite alternate; }
+@keyframes roll { to { transform: rotate(-360deg); } }
+@keyframes flutter { from { transform: scaleX(1) translateY(-.4rem); } to { transform: scaleX(.55) translateY(.4rem); } }
+@keyframes bump { to { transform: translateY(-.35rem) rotate(1.500deg); } }
+@keyframes scuttle { from { transform: rotate(-7deg); } to { transform: rotate(7deg) translateY(-.2rem); } }
+#pusher { position: absolute; z-index: 9; width: 21rem; left: 100%; top: 41%; transition: transform .62s cubic-bezier(.25, 1.200, .4, 1), visibility .5s; } #pusher.go { visibility: visible; transform: translateX(-17.500rem); }
+#curtain { position: absolute; inset: 0; z-index: 48; background: #2b170c; transition: opacity .3s, visibility .3s; } #curtain.away { opacity: 0; }
+#curtain img { position: absolute; width: 19rem; top: 38%; left: 100%; } #curtain.go img { animation: sneak 1.900s linear; } @keyframes sneak { from { transform: translateX(0); } to { transform: translateX(-62rem); } }
+
 /* ---------- boxes ---------- */
 .boxes { display: flex; justify-content: center; gap: .9rem; margin-top: .7rem; height: 9.900rem; }
 .box { position: relative; width: 11.900rem; height: 9.900rem; transition: transform .42s cubic-bezier(.3, 1.45, .5, 1), opacity .3s; pointer-events: auto; }
@@ -53,6 +71,7 @@ img { display: block; -webkit-user-drag: none; pointer-events: none; }
 .box .words.long { font-size: 1.120rem; line-height: 1.1; }
 .box .words.riddle { font-size: 1.120rem; line-height: 1.12; font-style: italic; font-weight: 700; }
 .box .blob { width: 2.500rem; height: 2.100rem; border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%; border: .2rem solid var(--ink); box-shadow: inset .4rem .35rem 0 rgba(255, 255, 255, .35); }
+.box canvas.pic.one { width: 4rem; height: 4rem; }
 .pips { display: flex; gap: .3rem; justify-content: center; }
 .pips i { width: .95rem; height: .95rem; border-radius: 50%; border: .18rem solid var(--ink); background: #ecd9b8; }
 .pips i.on { background: var(--green); animation: pop .3s; }
@@ -115,6 +134,10 @@ img { display: block; -webkit-user-drag: none; pointer-events: none; }
 #home .cat { position: absolute; right: 1.400rem; bottom: calc(var(--safe-bottom) + 21.800rem); width: 15.500rem; pointer-events: auto; transform-origin: 50% 100%; animation: breathe 3.200s ease-in-out infinite; }
 #home .cat img { width: 100%; }
 @keyframes breathe { 50% { transform: scale(1.012, .982); } }
+#home .bowl { position: absolute; left: 1.800rem; bottom: calc(var(--safe-bottom) + 21rem); width: 8.400rem; transition: transform .09s; } #home .bowl:active { transform: scale(.94); } #home .bowl img { width: 100%; filter: drop-shadow(0 .4rem .3rem rgba(40, 60, 20, .4)); }
+#home .bowl b { position: absolute; right: -.4rem; top: -.7rem; min-width: 2.600rem; height: 2.600rem; line-height: 2.200rem; border-radius: 1.400rem; background: var(--gold); border: .2rem solid var(--ink); font-size: 1.400rem; text-align: center; }
+#home.night::before { content: ""; position: absolute; inset: 0 0 19.500rem; background: linear-gradient(rgba(16, 14, 62, .74), rgba(30, 24, 84, .46)); } #home.night .cat { width: 18rem; right: .8rem; }
+#home .mail { position: absolute; left: 2rem; top: calc(var(--safe-top) + 17rem); width: 8rem; animation: call .8s ease-in-out infinite alternate; } #home .mail img { width: 100%; filter: drop-shadow(0 .4rem .4rem rgba(60, 30, 10, .4)); }
 #home .foot { position: absolute; left: -.4rem; right: -.4rem; bottom: -.4rem; padding: 2rem 2rem calc(var(--safe-bottom) + 1.900rem); display: grid; gap: 1.500rem; background: #f7dcb0; background-image: radial-gradient(rgba(214, 150, 80, .2) 14%, transparent 15%), radial-gradient(rgba(214, 150, 80, .2) 14%, transparent 15%); background-size: 3.600rem 3.600rem; background-position: 0 0, 1.800rem 1.800rem; border: .3rem solid var(--ink); border-radius: 3rem 3rem 0 0; }
 #home .play { width: 100%; min-height: 7rem; font-size: 2.800rem; }
 #home .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; }
@@ -184,6 +207,12 @@ img { display: block; -webkit-user-drag: none; pointer-events: none; }
 .gift { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; background: #ffe3a6; border: .2rem solid var(--ink); border-radius: 1.400rem; padding: .6rem 1rem; font-weight: 800; text-align: left; font-size: 1.400rem; } .gift img { height: 6rem; }
 .found canvas { width: 17rem; height: 17rem; margin: -.4rem auto .6rem; display: block; animation: float 2.600s ease-in-out infinite; } @keyframes float { 50% { transform: translateY(-.7rem) rotate(2deg); } }
 .found .say { font-family: var(--hand); font-size: 1.850rem; line-height: 1.420; margin: 1rem 0 .4rem; }
+.quiz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.400rem; } .quiz button { background: #fff; border: .25rem solid var(--ink); border-radius: 1.600rem; box-shadow: 0 .35rem 0 var(--ink); padding: .8rem .2rem; font-weight: 800; font-size: 1.250rem; display: grid; justify-items: center; gap: .3rem; } .quiz button:active { transform: translateY(.25rem); } .quiz canvas { width: 7.600rem; height: 7.600rem; } .quiz .right { background: #cfe8b9; } .quiz .wrong { opacity: .4; }
+.week { display: flex; justify-content: space-between; margin: 1.200rem 0 .2rem; } .week i { width: 3.800rem; height: 3.800rem; border-radius: 50%; border: .2rem dashed rgba(74, 38, 18, .5); display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 1.250rem; } .week i.now { border: .3rem solid var(--orange); } .week i.done { background: var(--gold); border: .2rem solid var(--ink); } .week i svg { width: 2.200rem; height: 2.200rem; fill: var(--ink); }
+.pen { width: 100%; margin-top: 1.200rem; padding: 1.200rem; font-family: var(--hand); font-size: 1.700rem; line-height: 1.400; color: var(--ink); background: #fffdf6; border: .2rem solid var(--ink); border-radius: 1.200rem; -webkit-user-select: text; user-select: text; touch-action: pan-y; resize: none; } textarea.pen { height: 19rem; }
+.mine { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 38rem; overflow-y: auto; touch-action: pan-y; }
+.scene1 { width: calc(100% + 4rem); height: 35rem; object-fit: cover; object-position: 50% 82%; margin: -2.200rem -2rem 1.200rem; border-bottom: .3rem solid var(--ink); }
+.letter .scene1 ~ p { font-size: 1.700rem; line-height: 2.400rem; margin: .4rem 0 .8rem; }
 .switch { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 1.100rem .4rem; font-weight: 800; font-size: 1.700rem; text-align: left; border-bottom: .15rem solid rgba(74, 38, 18, .15); }
 .switch i { flex: none; width: 5.400rem; height: 3.100rem; border-radius: 2rem; border: .25rem solid var(--ink); background: #d8c5a6; position: relative; transition: background .2s; } .switch i::after { content: ""; position: absolute; left: .25rem; top: .25rem; width: 2.100rem; height: 2.100rem; border-radius: 50%; background: #fff; border: .2rem solid var(--ink); transition: transform .2s; }
 .switch.on i { background: var(--green); } .switch.on i::after { transform: translateX(2.200rem); }
