@@ -21,7 +21,7 @@ export function extrasFor(l, catalog) {
 
 export function testLevels(catalog) {
   const list = allLevels();
-  for (let s = 0; s < 3; s++) list.push(Object.assign(free(['kitchen', 'beach', 'winter'][s], [38, 72, 116][s], [0.25, 0.5, 0.85][s], 'test/' + s), { id: 'free-' + s }));
+  for (let s = 0; s < 4; s++) list.push(Object.assign(free(['kitchen', 'beach', 'living', 'winter'][s], [38, 90, 148, 208][s], [0.25, 0.5, 0.85, 0.85][s], 'test/' + s), { id: 'free-' + s }));
   for (let d = 0; d < 7; d++) list.push(Object.assign(daily(new Date(Date.UTC(2027, 0, 4 + d))), { id: 'daily-' + d }));
   const drawn = list.filter((l) => l.classes.every((c) => catalog.classes[c]));
   for (const l of drawn) l.extras = extrasFor(l, catalog);

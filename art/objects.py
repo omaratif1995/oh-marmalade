@@ -1,4 +1,4 @@
-"""Every object in the game: 96 kinds in six rooms, four designs each. One picture per kind is made from this list.
+"""Every object in the game: 114 kinds in six rooms, four designs each. One picture per kind is made from this list.
 
 (id, what the picture shows, four designs, size of the longest side on the screen in points)
 """
@@ -20,6 +20,10 @@ KITCHEN = [
     ("donut", "donuts", "a donut with pink glaze and sprinkles; a donut with dark chocolate glaze; a donut with blue glaze and white stripes; a donut with white glaze and orange sprinkles", 54),
     ("spoon", "wooden cooking spoons lying diagonally", "a wooden spoon with a red painted handle; a wooden spoon with a blue painted handle; a wooden spoon with a green painted handle; a wooden spoon with a heart shaped hole", 84),
     ("eggcup", "egg cups, each with one boiled egg standing in it", "a red egg cup with white dots; a blue egg cup; a yellow egg cup with chicken feet; a green striped egg cup", 54),
+    # the big ones: they lie on the small ones
+    ("stockpot", "big round cooking pots with two side handles and a lid", "a red enamel cooking pot; a blue enamel cooking pot; a green enamel cooking pot; a shiny copper cooking pot", 118),
+    ("shoppingbag", "big paper shopping bags full of groceries, standing upright, with a long bread and green leek leaves sticking out at the top", "a brown paper bag; a red striped paper bag; a blue striped paper bag; a green paper bag", 124),
+    ("stool", "wooden kitchen step stools", "a red painted step stool; a blue painted step stool; a yellow painted step stool; a plain light wooden step stool", 126),
 ]
 
 LIVING = [
@@ -39,6 +43,10 @@ LIVING = [
     ("phone", "old rotary dial telephones", "a red telephone; a blue telephone; a green telephone; a cream coloured telephone", 74),
     ("umbrella", "open umbrellas lying on their side with a curved handle", "a red umbrella; a blue umbrella with white clouds; a yellow umbrella; a rainbow striped umbrella", 108),
     ("key", "big antique keys lying diagonally", "a golden key with a heart shaped handle; a silver key with a round handle; a copper key with a clover shaped handle; a golden key with a red ribbon", 60),
+    # the big ones: they lie on the small ones
+    ("suitcase", "old fashioned travel suitcases standing upright with leather corners and a handle on top", "a brown leather suitcase; a red suitcase; a blue suitcase; a green tartan suitcase", 124),
+    ("gramophone", "old gramophones: a square wooden box with a record on it and one single big flower shaped horn, narrow at the back and wide open at the front", "a gramophone with a golden horn; a gramophone with a red horn; a gramophone with a blue horn; a gramophone with a green horn", 128),
+    ("armchair", "small cosy armchairs with round arms and short wooden legs", "a yellow armchair; a red armchair; a blue armchair; a pink armchair with small flowers", 140),
 ]
 
 PLAYROOM = [
@@ -58,6 +66,10 @@ PLAYROOM = [
     ("guitar", "small ukuleles", "a light wooden ukulele; a red ukulele; a blue ukulele; a green ukulele", 104),
     ("yoyo", "round yo-yo toys seen from the front like a disc with a star in the middle, each with a long white string that ends in a finger loop", "a red yo-yo; a blue yo-yo; a yellow yo-yo; a green yo-yo", 58),
     ("balloon", "shiny balloons on a short string", "a red balloon; a blue balloon; a yellow balloon; a purple balloon", 84),
+    # the big ones: they lie on the small ones
+    ("rockinghorse", "wooden rocking horses on curved runners, side view", "a white rocking horse with a red saddle; a brown rocking horse with a blue saddle; a pink rocking horse with a purple saddle; a yellow rocking horse with a green saddle", 136),
+    ("dollhouse", "wooden doll houses with a pointed roof, small windows and a door", "a pink doll house with a red roof; a blue doll house with a white roof; a yellow doll house with a green roof; a white doll house with a purple roof", 136),
+    ("schoolbag", "children's school backpacks standing upright with two front buckles", "a red school backpack; a blue school backpack with stars; a green school backpack; a purple school backpack", 116),
 ]
 
 GARDEN = [
@@ -77,6 +89,10 @@ GARDEN = [
     ("butterfly", "butterflies with open wings", "a blue butterfly; an orange butterfly; a pink butterfly; a yellow butterfly", 58),
     ("basket", "empty wicker baskets with a handle", "a brown wicker basket; a wicker basket with a red checked cloth; a blue wicker basket; a wicker basket with a green ribbon", 90),
     ("chilli", "chilli peppers", "a red chilli pepper; a green chilli pepper; a yellow chilli pepper; an orange chilli pepper", 58),
+    # the big ones: they lie on the small ones
+    ("wheelbarrow", "garden wheelbarrows with one front wheel and two handles, empty", "a red wheelbarrow; a blue wheelbarrow; a green wheelbarrow; a yellow wheelbarrow", 140),
+    ("ladder", "wooden folding step ladders standing open with four steps", "a plain light wooden ladder; a red painted ladder; a blue painted ladder; a green painted ladder", 146),
+    ("sack", "big standing cloth sacks full of dark garden soil, open at the top, tied with a rope", "a light brown sack with a green leaf printed on it; a white sack with a red flower printed on it; a blue sack with a white leaf printed on it; a yellow sack with a brown seed printed on it", 116),
 ]
 
 BEACH = [
@@ -96,6 +112,10 @@ BEACH = [
     ("bottle", "messages in a bottle: a clear see-through glass bottle lying diagonally with a cork, and a rolled paper letter tied with a ribbon clearly visible inside the glass", "a light green glass bottle with a letter inside; a light blue glass bottle with a letter inside; a clear glass bottle with a letter inside and a red ribbon; a light purple glass bottle with a letter inside", 76),
     ("fish", "cute fish", "an orange fish with white stripes; a blue fish; a yellow fish; a pink fish", 62),
     ("pineapple", "pineapples", "a whole pineapple; half a pineapple with the cut side visible; a pineapple wearing sunglasses; a small round pineapple", 84),
+    # the big ones: they lie on the small ones
+    ("deckchair", "folding beach deck chairs with a wooden frame and striped cloth", "a red and white striped deck chair; a blue and white striped deck chair; a yellow and white striped deck chair; a green and white striped deck chair", 138),
+    ("surfboard", "surfboards lying diagonally, seen from above", "a red surfboard with white stripes; a blue surfboard with a wave pattern; a yellow surfboard with an orange sun; a turquoise surfboard with pink flowers", 146),
+    ("coolbox", "picnic cool boxes with a white lid and a carrying handle", "a red cool box; a blue cool box; a green cool box; an orange cool box", 122),
 ]
 
 WINTER = [
@@ -115,7 +135,13 @@ WINTER = [
     ("sweater", "cosy knitted sweaters laid out flat", "a red sweater with a white reindeer; a blue sweater with white snowflakes; a green sweater with a white zigzag pattern; a yellow sweater with a heart", 78),
     ("sled", "wooden sleds with curved runners", "a red wooden sled; a blue wooden sled; a green wooden sled; a plain wooden sled with a rope", 98),
     ("owl", "cute round owls", "a white snowy owl; a brown owl; a grey owl with a red scarf; a blue owl", 66),
+    # the big ones: they lie on the small ones
+    ("firtree", "small decorated Christmas trees in a pot with a golden star on top", "a green tree with red baubles in a red pot; a green tree with golden baubles in a wooden pot; a snowy white tree with blue baubles in a blue pot; a green tree with colourful baubles in a green pot", 146),
+    ("skis", "pairs of old wooden skis standing crossed together with two ski poles", "a pair of red skis; a pair of blue skis; a pair of yellow skis; a pair of green skis", 146),
+    ("logbasket", "big round baskets full of cut firewood logs", "a brown wicker basket with firewood; a red metal bucket with firewood; a dark grey metal bucket with firewood; a white wicker basket with firewood", 118),
 ]
+
+BIG = 112         # from this size on a thing counts as big: there are only a few of each, and their pictures are kept a little smaller
 
 ROOMS = {"kitchen": KITCHEN, "living": LIVING, "playroom": PLAYROOM, "garden": GARDEN, "beach": BEACH, "winter": WINTER}
 

@@ -1,11 +1,11 @@
 // Runs the game: screens, taps, boxes, shelf, tips, rewards. The rules are in engine.js, the drawing in scene.js.
 import { Game, makeMess, hash } from './engine.js';
-import { ROOMS, LEVELS, PLACES, level, daily, free, totalStars, isOpen, nextLevel } from './levels.js';
+import { ROOMS, LEVELS, WIDE, WIDEST, placesFor, level, daily, free, totalStars, isOpen, nextLevel } from './levels.js';
 import { wordsOf, GROUPS, COLOURS } from './catalog.js';
 import { LETTER, KEEPSAKES, ENDING, OOPS, CHEERS, OUTFITS, TRICKS } from './story.js';
 import { readAddress, writeAddress, letterLink, LONGEST } from './link.js';
 import { save, store, forget, protect } from './store.js';
-import { picture, atlas, catalog, loadCatalog, icon, tidyMemory } from './assets.js';
+import { picture, atlas, catalog, loadCatalog, icon, tidyMemory, onlyRoom } from './assets.js';
 import { Scene } from './scene.js';
 import { wake, sound, music, applyVolume, hush, buzz } from './audio.js';
 import { VERSION } from './version.js';
@@ -187,12 +187,13 @@ function bring(list, el) {
 const POSES = ['sit', 'box', 'walk', 'sleep', 'wash', 'back', 'stretch', 'happy'];
 function showWall(room) {
   const r = ROOMS.findIndex((x) => x.id === room), el = $('#wall');
-  const next = nextLevel(save);
+  const next = nextLevel(save), small = WIDE[room].filter((w) => w < 2).length, lone = small % 2 ? small : 0;      // no gap in the album: the last small one of an odd number is big too
   el.innerHTML = `<div class="list"><div class="photos">${Array.from({ length: LEVELS }, (_, k) => {
     const l = level(room, k + 1), s = save.stars[l.id] || 0, mine = next && next.id === l.id, open = s || mine || k === 0 || save.stars[`${room}-${k}`];
     const x = [12, 78, 40, 64, 30, 88, 20, 56][k], y = [4, 10, 30, 6, 32, 16, 36, 12][k];
-    return `<button class="photo ${open ? '' : 'locked'} ${mine ? 'next' : ''}" data-n="${k + 1}">
-      <div class="view" style="background-image:url(assets/rooms/${room}_small.webp);background-size:${s ? 170 : 260}%;background-position:${x}% ${y}%${s ? '' : ';filter:sepia(.7) brightness(.72)'}">${s ? `<img alt="" src="assets/cat/${POSES[(k + r) % 8]}.webp">` : `<span class="ask">${open ? '' : '?'}</span>`}</div>
+    const big = l.wide >= 2 || k + 1 === lone;                          // a big room gets a big photo
+    return `<button class="photo ${big ? 'big' : ''} ${open ? '' : 'locked'} ${mine ? 'next' : ''}" data-n="${k + 1}">
+      <div class="view" style="background-image:url(assets/rooms/${room}${big ? '_wide' : ''}_small.webp);background-size:${big ? (s ? 100 : 150) : s ? 170 : 260}%;background-position:${big && s ? 50 : x}% ${big ? 14 : y}%${s ? '' : ';filter:sepia(.7) brightness(.72)'}">${s ? `<img alt="" src="assets/cat/${POSES[(k + r) % 8]}.webp">` : `<span class="ask">${open ? '' : '?'}</span>`}</div>
       <h3>${open ? l.title : ''}</h3><div class="stars">${[1, 2, 3].map((q) => star(s >= q)).join('')}</div></button>`;
   }).join('')}</div></div>${head(ROOMS[r].name)}`;
   tapOn($('.b-back', el), showRooms);
@@ -245,8 +246,8 @@ function showDaily() {
 
 function askFree() {
   const open = ROOMS.filter((r, i) => isOpen(save, i));
-  const el = sheet(`<h1>One more mess</h1><p>How big should it be?</p><button class="btn plain" data-s="0">Small, for the tram</button><button class="btn plain" data-s="1">Medium, for the sofa</button><button class="btn plain" data-s="2">Huge. Bring it on.</button><button class="btn teal no">Not now</button>`);
-  $$('[data-s]', el).forEach((b) => tapOn(b, () => { const s = Number(b.dataset.s); closeSheet(); const r = any(open).id; play(free(r, [36, 68, 112][s] + Math.floor(Math.random() * 8), [0.25, 0.5, 0.85][s], 'free/' + Date.now())); }));
+  const el = sheet(`<h1>One more mess</h1><p>How big should it be?</p><button class="btn plain" data-s="0">Small, for the tram</button><button class="btn plain" data-s="1">Medium, for the sofa</button><button class="btn plain" data-s="2">Huge. The whole wide room.</button><button class="btn teal no">Not now</button>`);
+  $$('[data-s]', el).forEach((b) => tapOn(b, () => { const s = Number(b.dataset.s); closeSheet(); const r = any(open).id; play(free(r, Math.min([36, 88, 204][s] + Math.floor(Math.random() * 8), Math.round(WIDEST[r] * 74)), [0.25, 0.5, 0.85][s], 'free/' + Date.now())); }));
   tapOn($('.no', el), closeSheet);
 }
 
@@ -280,10 +281,11 @@ function showSettings() {
 function showHow() {
   const el = sheet(`<h1>How to play</h1><ul class="steps">
     <li><b>1</b>The boxes say what they want. Find it in the mess and tap it.</li>
-    <li><b>2</b>Something on top? Move that first. It waits on your shelf.</li>
+    <li><b>2</b>Something lies on top? Then it is in the shade and cannot be taken yet. Move the top one first. It waits on your shelf.</li>
     <li><b>3</b>Tap a thing on the shelf to put it back.</li>
     <li><b>4</b>Keep one place free. One thing too many, and Marmalade sweeps it all down.</li>
-    <li><b>5</b>Spread two fingers to look closer. When it is dark, slide your finger to move the light.</li></ul>
+    <li><b>5</b>Big rooms are wider than the screen. Swipe to look around. The map at the top shows where things still lie.</li>
+    <li><b>6</b>Spread two fingers to look closer. When it is dark, slide your finger to move the light.</li></ul>
     <p class="fine">Fair play: a box only asks for things you can see at least a part of, and only when there is room on the shelf to reach them. Every level can be finished.</p>
     <button class="btn ok"><span>Got it</span></button>`);
   tapOn($('.ok', el), () => (run ? pause() : closeSheet()));
@@ -325,7 +327,7 @@ async function play(l, saved = null) {
     const homes = new Set(l.classes.map((c) => catalog.shapes[catalog.classes[c].sprites[0]].room));
     tidyMemory([...homes]);
     atlas('keep').then(() => scene.redraw()).catch(() => {});                       // only needed at the end
-    await Promise.all([picture(`rooms/${l.room}.webp`), atlas('extras').catch(() => {}), ...[...homes].map(atlas)]);
+    await Promise.all([picture(`rooms/${l.room}${l.wide > 1 ? '_wide' : ''}.webp`), atlas('extras').catch(() => {}), ...[...homes].map(atlas)]);
   } catch (e) {
     clearTimeout(slow); $('#wait').classList.add('away');
     const el = sheet('<h1>No connection</h1><p>Some pictures could not be loaded. Please try again when you are online.</p><button class="btn"><span>Back</span></button>');
@@ -340,16 +342,18 @@ async function play(l, saved = null) {
   const tries = save.tries[l.id] || 0;
   if (!saved) { save.tries[l.id] = tries + 1; }
   game = new Game(things, catalog.shapes, l.rules, `${l.seed}/${saved ? tries - 1 : tries}`, saved?.game);
-  run = { seconds: saved?.seconds || 0, paws: saved?.paws ?? 2, charge: saved?.charge || 0, pets: 0, idle: 0, locked: true, over: false, ui: l.rules.open, landed: [], slots: new Array(l.rules.slots).fill(-1), keepsake: saved?.keepsake || false, placed: saved?.placed || [], mark, clock: 0, runs: 0, next: 24 + Math.random() * 20 };
+  run = { seconds: saved?.seconds || 0, paws: saved?.paws ?? 2, charge: saved?.charge || 0, pets: 0, idle: 0, locked: true, over: false, ui: l.rules.open, landed: [], slots: new Array(l.rules.slots).fill(-1), keepsake: saved?.keepsake || false, placed: saved?.placed || [], places: placesFor(l), mark, clock: 0, runs: 0, next: 24 + Math.random() * 20 };
   const mine = run;
   backdrop(l.room); music(l.room);
   show(null); closeSheet();
   buildHud();
   scene.set(l, game, l.room);
+  onlyRoom(`rooms/${l.room}${l.wide > 1 ? '_wide' : ''}.webp`);
   scene.dim = dimNow();
-  run.placed.forEach((s, q) => { const [x, y, size] = PLACES[l.room][q]; scene.decor.push({ sprite: s, x, y, size, pop: 1 }); });
+  run.placed.forEach((s, q) => { if (!run.places[q]) return; const [x, y, size] = run.places[q]; scene.decor.push({ sprite: s, x, y, size, pop: 1 }); });
   scene.decor.sort((a, b) => a.y - b.y);
   if (saved) {
+    scene.view.z = scene.rest; scene.view.x = saved.view || 0; scene.fence();
     if (l.night) nightfall(true);
     game.shelf.forEach((i, s) => putInSlot(i, s));
     $('#hud').classList.remove('away');
@@ -363,7 +367,7 @@ async function play(l, saved = null) {
     if (run !== mine) return;
     if (l.night) { await wait(500); if (run !== mine) return; nightfall(true); }
     $('#hud').classList.remove('away');
-    await wait(260);
+    await Promise.all([wait(260), scene.showAll(scene.rest, 520)]);                    // one step back
     if (run !== mine) return;
     nextBoxes();
   }
@@ -377,7 +381,8 @@ function stopRun() {
   game = null;
   scene.flyers.clear();
   $$('.box').forEach((el) => { clearTimeout(el.fade); clearInterval(el.turn); });
-  $('#hud').classList.add('away'); $('#bubble').classList.add('away'); $('#b-zoom').classList.add('away');
+  for (const q of ['#hud', '#bubble', '#b-zoom', '#side', '#swipe']) $(q).classList.add('away');
+  scene.drift = 0;
   for (const q of ['#pusher', '#sweeper']) { $(q).classList.add('away'); $(q).classList.remove('go'); }
   nightfall(false); endRunner();
 }
@@ -386,6 +391,7 @@ const dimNow = () => 0.34 * (game ? game.left() / game.total : 0);
 
 function buildHud() {
   $('#t-name').textContent = lvl.n ? `${roomName(lvl.room)} · ${lvl.n}` : lvl.title;
+  $('#hud').classList.toggle('wide', lvl.wide > 1);
   const boxes = $('#boxes');
   boxes.innerHTML = ''; boxes.classList.toggle('two', lvl.rules.open === 2);
   for (let k = 0; k < lvl.rules.open; k++) boxes.append(make('<div class="box empty"></div>'));
@@ -409,11 +415,53 @@ function intro() {
     if (i !== undefined) setTimeout(() => run && scene.shine(i, 4), 900);
     return;
   }
-  if (lvl.night) { if (!save.seen.night) { save.seen.night = 1; say('The lights are out! Slide your finger to move the light.', 5600); } return; }
-  if (lvl.n === 1 && !save.seen['room-' + lvl.room]) { save.seen['room-' + lvl.room] = 1; say(ROOMS.find((r) => r.id === lvl.room).teaches, 5200); return; }
-  if (lvl.cat && !save.seen.cat) { save.seen.cat = 1; say('He fell asleep on things we need. Stroke him until he moves.', 5600); return; }
-  if (lvl.blankets && !save.seen.blanket) { save.seen.blanket = 1; say('What is under the blanket? Tap it and see.', 4600); return; }
-  if (mix.color > 1 && !save.seen.color) { save.seen.color = 1; say('Now a box can also ask for a colour. Anything of that colour will do.', 5200); }
+  const tip = (id, words, ms = 5200) => {
+    if (save.seen[id]) return false;
+    save.seen[id] = 1; say(words, ms);
+    const mine = run; setTimeout(() => run === mine && !run.over && intro(), ms + 900);                // the next new thing, if there is one
+    return true;
+  };
+  if (scene.wide && !lvl.night && !save.seen.swipe && !run.hinted) { run.hinted = true; const el = $('#swipe'); el.classList.remove('away'); clearTimeout(el.t); el.t = setTimeout(() => el.classList.add('away'), 9500); }
+  if (lvl.night) { tip('night', scene.wide ? 'The lights are out! Slide your finger to move the light. At the edge, the room moves along.' : 'The lights are out! Slide your finger to move the light.', 6200); return; }
+  if (scene.wide && tip('wide', 'The room goes on! <b>Swipe left and right</b> to look around. The map at the top shows where things still lie.', 7000)) return;
+  if (lvl.n === 1 && tip('room-' + lvl.room, ROOMS.find((r) => r.id === lvl.room).teaches)) return;
+  if (lvl.cat && tip('cat', 'He fell asleep on things we need. Stroke him until he moves.', 5600)) return;
+  if (lvl.blankets && tip('blanket', 'What is under the blanket? Tap it and see.', 4600)) return;
+  if (mix.color > 1) tip('color', 'Now a box can also ask for a colour. Anything of that colour will do.');
+}
+
+// ---------- the little map of a wide room: where things still lie, and which part is on the screen ----------
+const dotColour = (t) => { const k = Object.keys(t.color).sort((a, b) => t.color[b] - t.color[a])[0]; return k ? COLOURS[k][1] : '#a9845c'; };
+let mapWidth = 0;
+function drawMap() {
+  if (!run || !scene.wide) return;
+  const c = $('#map canvas'), w = mapWidth = c.clientWidth, h = c.clientHeight, q = Math.min(3, window.devicePixelRatio || 1);
+  if (!w) return;
+  c.width = Math.round(w * q); c.height = Math.round(h * q);
+  const g = c.getContext('2d'), { x0, y0, x1, y1 } = lvl.floor, r = h * 0.085;
+  g.setTransform(q, 0, 0, q, 0, 0);
+  game.things.forEach((t, i) => {
+    if (game.where[i] !== 'room' || t.kind !== 'thing') return;
+    g.fillStyle = dotColour(t);
+    g.beginPath(); g.arc(r + (t.x - x0) / (x1 - x0) * (w - 2 * r), r + (t.y - y0) / (y1 - y0) * (h - 2 * r), r, 0, 7); g.fill();
+  });
+  moveMap();
+}
+function moveMap() {
+  if (!run || !scene.wide) return;
+  const { x, z } = scene.view, all = scene.W * z, i = $('#map i'), w = mapWidth;
+  i.style.width = `${Math.min(1, 393 / all) * w}px`; i.style.transform = `translateX(${Math.max(0, Math.min(1 - 393 / all, -x / all)) * w}px)`;
+}
+scene.onMove = moveMap;
+
+// Something we need lies outside the picture: a paw at the edge shows the way there.
+function pointAside(i) {
+  const way = scene.side(i), el = $('#side');
+  if (!way) return false;
+  el.className = `round ${way < 0 ? 'left' : 'right'}`;
+  clearTimeout(el.t); el.t = setTimeout(() => el.classList.add('away'), 4600);
+  el.onclick = () => { const mine = run; el.classList.add('away'); wake(); sound.click(); scene.lookAt(i).then(() => run === mine && run && scene.shine(i, 3)); };
+  return true;
 }
 
 // ---------- the boxes ----------
@@ -518,24 +566,25 @@ async function moreMess({ late, cat }) {
   for (const i of late) scene.off.set(i, { y: -3000 });                  // not to be seen before they fall
   scene.redraw();
   if (cat >= 0) { const t = game.things[cat], from = scene.place(cat); scene.fly(t.sprite, from, { x: scene.w + 120 * scene.u, y: from.y - 60 * scene.u, size: from.size, rot: 0.2 }, { ms: 520, up: 60 }); sound.meow(2); await wait(560); if (run !== mine) return; }
-  scene.showAll();
+  if (scene.wide) { await scene.goTo(scene.W, null, 195); if (run !== mine) return; } else scene.showAll();
   p.classList.remove('away'); void p.offsetWidth; p.classList.add('go');
   sound.meow(0);
   await wait(620);
   if (run !== mine) return;
   shout('Oh, Marmalade!', true); sound.whoosh(); buzz('bad');
   let n = 0;
-  await scene.pour(late, { x: 268, y: 420 }, () => { if (n++ % 2 === 0) sound.thud(n); });
+  await scene.pour(late, { x: scene.W - 125, y: 420 }, () => { if (n++ % 2 === 0) sound.thud(n); });
   if (run !== mine) return;
   p.classList.remove('go');
   setTimeout(() => { if (!p.classList.contains('go')) p.classList.add('away'); }, 560);
   run.locked = false;
+  drawMap();
   if (!save.seen.late) { save.seen.late = 1; say('He found another box and thought you might be bored.', 4200); }
 }
 
 // One thing from every full box goes back to its place in the room. Best is one that is not standing there yet.
 function putAway(box) {
-  const free = PLACES[lvl.room][run.placed.length];
+  const free = run.places[run.placed.length];
   if (!free) return;
   const there = new Set(run.placed), cls = new Set(run.placed.map((s) => catalog.shapes[s].cls));
   const mine = box.got.map((i) => game.things[i].sprite);
@@ -689,20 +738,25 @@ function drawPaw() {
   $('#paw-ring').style.strokeDashoffset = 122.5 * (1 - (run.paws ? 0 : run.charge));
 }
 
+const onScreen = (i) => scene.side(i) === 0;
 function usePaw() {
   if (!run || run.locked) return;
   $('#b-paw').classList.remove('call');
   if (run.paws === 0) { sound.pinned(); say('The paw needs a little rest. The ring shows when it is back.', 2600); return; }
-  const a = game.advice();
+  const a = game.advice(onScreen);
   if (a.type === 'none') return;
-  if (lvl.night && a.i !== undefined && a.type !== 'back') { const q = scene.place(a.i); shineAt(q.x, q.y); }
   run.paws--; run.charge = 0; run.idle = 0;
   drawPaw(); sound.star(0);
   if (a.type === 'back') { const s = run.slots.indexOf(a.i); $$('.slot')[s].classList.add('call'); setTimeout(() => $$('.slot')[s]?.classList.remove('call'), 2600); say('Put this one back first. It is not in the way there.', 3400); return; }
-  scene.lookAt(a.i);
-  scene.shine(a.i, 4);
-  const p = scene.place(a.i);
-  scene.burst(p.x, p.y, 10, 'spark', { speed: 0.18, size: 6, ms: 900 });
+  const mine = run;
+  $('#side').classList.add('away');
+  scene.lookAt(a.i).then(() => {
+    if (run !== mine || !run || game.where[a.i] !== 'room') return;
+    const p = scene.place(a.i);
+    if (lvl.night) shineAt(p.x, p.y);
+    scene.shine(a.i, 4);
+    scene.burst(p.x, p.y, 10, 'spark', { speed: 0.18, size: 6, ms: 900 });
+  });
   if (a.type === 'lift') say('Move this one first. Something we need is under it.', 3400);
   if (a.type === 'cover') say('Have a look under here.', 3000);
 }
@@ -713,14 +767,15 @@ function second() {
   if (!run.locked && run.runs < 3 && run.seconds >= run.next && game.left() > 5) release();
   if (run.paws === 0) { run.charge = Math.min(1, run.charge + 1 / 40); if (run.charge >= 1) { run.paws = 1; run.charge = 0; sound.star(0); } drawPaw(); }
   if (save.nudge && run.idle > 0 && run.idle % 24 === 0) {
-    const a = game.advice();
-    if (a.type === 'take') scene.shine(a.i, 2); else $('#b-paw').classList.add('call');
+    const a = game.advice(onScreen);
+    if (a.type === 'take') { if (!pointAside(a.i)) scene.shine(a.i, 2); } else $('#b-paw').classList.add('call');
   }
 }
 
 function progress() {
   const p = 1 - game.left() / game.total;
   $('#m-fill').style.width = Math.round(p * 100) + '%';
+  drawMap();
   const from = scene.dim, to = dimNow();
   scene.tween(500, (k) => { scene.dim = from + (to - from) * k; });
 }
@@ -732,22 +787,32 @@ async function finish() {
   clearInterval(run.clock);
   const mine = run;
   save.resume = null; store();
-  $('#hud').classList.add('away'); $('#b-zoom').classList.add('away'); $('#bubble').classList.add('away');
-  scene.showAll(); endRunner();
+  for (const q of ['#hud', '#b-zoom', '#bubble', '#side', '#swipe']) $(q).classList.add('away');
+  scene.showAll(1, 420); endRunner();                                     // closer again: the whole picture without boxes
   if (lvl.night) { nightfall(false); await wait(500); if (run !== mine) return; }
   sound.win(); shout(any(CHEERS), true);
   await wait(900);
   if (run !== mine) return;
+  if (scene.wide) {                                                      // a walk through the tidy room
+    const twinkle = setInterval(() => { const d = any(scene.decor); if (!d) return; const [x, y] = scene.screen(d.x, d.y - d.size / 2); if (x > 0 && x < scene.w) scene.burst(x, y, 3, 'spark', { speed: 0.09, size: 6, ms: 900 }); }, 130);
+    await scene.stroll();
+    clearInterval(twinkle);
+    if (run !== mine) return;
+  }
   // anything soft that is still lying about
   for (let i = game.things.length - 1; i >= 0; i--) {
     if (game.where[i] !== 'room' || (game.things[i].kind !== 'blanket' && game.things[i].kind !== 'cat')) continue;
     run.pets = 3;
+    await scene.lookAt(i);
+    if (run !== mine) return;
     const p = scene.place(i);
     await take(i, p.x, p.y);
     if (run !== mine) return;
   }
   const k = game.things.findIndex((t, i) => t.kind === 'keepsake' && game.where[i] === 'room');
   if (k >= 0) {
+    await scene.lookAt(k);
+    if (run !== mine) return;
     say('One last thing. What is this?', 60000);
     run.locked = false;
     const beckon = () => { if (run === mine && game.where[k] === 'room') { scene.shine(k, 2); setTimeout(beckon, 1700); } };
@@ -758,16 +823,21 @@ async function finish() {
 }
 
 // ---------- his little game: what did he take? ----------
-const afterwards = () => (lvl.quiz && run.placed.length >= 4 && scene.decor.length >= 4 ? guess() : reward());
+// In a wide room it is played where most of the tidy things stand together.
+const around = (d) => scene.decor.filter((e) => Math.abs(e.x - d.x) < 165);
+const showcase = () => scene.decor.slice().sort((a, b) => around(b).length - around(a).length)[0];
+const afterwards = () => (lvl.quiz && scene.decor.length >= 4 && (!scene.wide || around(showcase()).length >= 4) ? guess() : reward());
 
 async function guess() {
   const mine = run;
   run.locked = true;
+  const middle = showcase(), standing = scene.wide ? around(middle) : scene.decor;
+  if (scene.wide) { await scene.goTo(middle.x, null, 195); if (run !== mine) return; }
   say('Marmalade wants to play! Look well: what is standing around now?', 4400);
   await wait(4600);
   if (run !== mine) return;
   $('#bubble').classList.add('away');
-  const c = $('#curtain'), taken = any(scene.decor), right = taken.sprite;
+  const c = $('#curtain'), taken = any(standing), right = taken.sprite;
   c.classList.remove('away'); void c.offsetWidth; c.classList.add('go'); sound.whoosh();
   await wait(500);
   scene.decor = scene.decor.filter((d) => d !== taken); scene.redraw();
@@ -814,7 +884,7 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 function reward() {
   const before = totalStars(save);
-  const clean = game.crashes === 0, careful = game.mistakes <= 3;
+  const slips = Math.max(3, Math.round(game.total / 35)), clean = game.crashes === 0, careful = game.mistakes <= slips;      // a big room forgives a little more
   const n = 1 + clean + careful, old = save.stars[lvl.id] || 0;
   const best = save.best[lvl.id];
   const record = !best || run.seconds < best;
@@ -845,7 +915,7 @@ function reward() {
   const el = sheet(`<div class="cat"><img alt="" src="assets/cat/happy.webp"></div><div class="body"><h1>${any(CHEERS)}</h1>
     <div class="goals">${goal(true, 'Room tidy', `${game.total} things in ${clock(run.seconds)}${record && best ? ', a new record!' : ''}`, 0.3)}
     ${goal(clean, 'Marmalade kept calm', clean ? 'The shelf never came down' : `The shelf came down ${game.crashes === 1 ? 'once' : game.crashes + ' times'}`, 0.7)}
-    ${goal(careful, 'Careful hands', game.mistakes ? `${game.mistakes} ${game.mistakes === 1 ? 'thing' : 'things'} moved without need (3 are fine)` : 'You only moved what you had to', 1.1)}</div>${row}
+    ${goal(careful, 'Careful hands', game.mistakes ? `${game.mistakes} ${game.mistakes === 1 ? 'thing' : 'things'} moved without need (${slips} are fine)` : 'You only moved what you had to', 1.1)}</div>${row}
     ${gifts.map((g) => `<div class="gift"><img alt="" src="assets/cat/fit-${g.id}.webp"><span>New for Marmalade:<br>${g.name}!</span></div>`).join('')}
     ${run.fish ? `<div class="gift"><img alt="" src="assets/ui/fish.webp" style="height:3.400rem"><span>${run.fish} fish for Marmalade's bowl</span></div>` : ''}
     <button class="btn next"><span>${done ? 'What happened then?' : next ? 'Next' : 'One more mess'}</span></button>
@@ -890,7 +960,7 @@ function pause() {
 
 function remember() {
   if (!run || run.over || !game) return;
-  save.resume = { recipe: recipe(lvl), game: game.save(), seconds: run.seconds, paws: run.paws, charge: run.charge, keepsake: run.keepsake, placed: run.placed, mark: run.mark };
+  save.resume = { recipe: recipe(lvl), game: game.save(), seconds: run.seconds, paws: run.paws, charge: run.charge, keepsake: run.keepsake, placed: run.placed, mark: run.mark, view: Math.round(scene.view.x) };
   store();
 }
 
@@ -917,12 +987,12 @@ const spot = (e) => { const s = board.getBoundingClientRect(); return [e.clientX
 board.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   try { board.setPointerCapture(e.pointerId); } catch { /* a finger that is already gone */ }
-  const [x, y] = spot(e);
+  const [x, y] = spot(e), rolling = !!run && !run.locked && scene.grab() > 0.3;                   // a touch stops a room that is still rolling, and does nothing else
   // in the dark a touch outside the light only moves the light
   const dark = run && lvl?.night && !run.over && Math.hypot(x - torch.x, y - LIFT * scene.u - torch.y) > 118 * scene.u * torch.s;
-  fingers.set(e.pointerId, { x, y, x0: x, y0: y, moved: !!dark });
+  fingers.set(e.pointerId, { x, y, x0: x, y0: y, moved: !!dark || rolling, trail: [[e.timeStamp, x, y]] });
   if (run && lvl?.night) shineAt(x, y - LIFT * scene.u);
-  if (dark) return;
+  if (dark || rolling) return;
   if (fingers.size === 2) {
     const [a, b] = [...fingers.values()];
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: scene.view.z };
@@ -938,28 +1008,52 @@ board.addEventListener('pointermove', (e) => {
   const f = fingers.get(e.pointerId);
   if (!f) return;
   const [x, y] = spot(e), dx = x - f.x, dy = y - f.y;
-  if (run && lvl?.night && fingers.size === 1) shineAt(x, y - LIFT * scene.u);
+  const light = run && lvl?.night && fingers.size === 1;
+  if (light) shineAt(x, y - LIFT * scene.u);
+  scene.drift = light && scene.wide && !run.locked ? towardsEdge(x) * 0.36 : 0;      // carry the light to the edge, and the room moves along
+  if (scene.drift) scene.run();
   f.x = x; f.y = y;
+  f.trail.push([e.timeStamp, x, y]);
+  if (f.trail.length > 8) f.trail.shift();
   if (!f.moved && Math.hypot(x - f.x0, y - f.y0) > 11 * scene.u) { f.moved = true; if (pressed >= 0) scene.release(pressed); pressed = -1; }
   if (fingers.size === 2 && pinch) {
+    if (!run || run.locked) return;                                      // the camera is moving by itself just now
     const [a, b] = [...fingers.values()];
-    scene.pan(dx / 2, dy / 2);
+    scene.view.x += dx / 2 / scene.u; scene.view.y += dy / 2 / scene.u;
     scene.zoom(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / Math.max(20, pinch.d), (a.x + b.x) / 2, (a.y + b.y) / 2);
     zoomButton();
-  } else if (f.moved && scene.view.z > 1.01) scene.pan(dx, dy);
+  } else if (f.moved && !light && run && !run.locked && scene.canPan) {
+    scene.drag(dx, dy);
+    if (scene.wide && !$('#swipe').classList.contains('away')) { $('#swipe').classList.add('away'); save.seen.swipe = 1; store(); }
+  }
 });
+const towardsEdge = (x) => { const m = 60 * scene.u, w = scene.w; return x < m ? Math.max(-1, x / m - 1) : x > w - m ? Math.min(1, 1 - (w - x) / m) : 0; };
 const lift = (e) => {
   const f = fingers.get(e.pointerId);
   fingers.delete(e.pointerId);
   if (fingers.size < 2) pinch = null;
+  scene.drift = 0;
   if (pressed >= 0) { scene.release(pressed); pressed = -1; }
   if (f && !f.moved && e.type === 'pointerup') onTap(f.x0, f.y0);
-  if (!fingers.size && scene.view.z < 1.08) { scene.showAll(); zoomButton(); }
+  if (fingers.size) { scene.grab(); return; }                             // one of two fingers is still there
+  const { z } = scene.view;
+  if (z !== scene.rest && normal(z) && run && !run.locked) { scene.raw = null; scene.showAll(); zoomButton(); return; }
+  if (f?.moved && scene.canPan) {                                         // let it roll with the speed of the last tenth of a second
+    const old = f.trail.find((q) => e.timeStamp - q[0] < 110), ms = old ? e.timeStamp - old[0] : 0;
+    if (ms > 8) scene.drop((f.x - old[1]) / ms, (f.y - old[2]) / ms); else scene.drop(0, 0);
+  } else scene.raw = null;
 };
 board.addEventListener('pointerup', lift);
 board.addEventListener('pointercancel', lift);
-board.addEventListener('wheel', (e) => { e.preventDefault(); if (!run) return; const [x, y] = spot(e); scene.zoom(scene.view.z * Math.exp(-e.deltaY * 0.0015), x, y); zoomButton(); }, { passive: false });
-function zoomButton() { $('#b-zoom').classList.toggle('away', !run || scene.view.z < 1.08); }
+board.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (!run || run.locked) return;
+  if (scene.wide && !e.ctrlKey) { scene.grab(); scene.view.x -= (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / scene.u; scene.fence(); return; }
+  const [x, y] = spot(e); scene.zoom(scene.view.z * Math.exp(-e.deltaY * 0.0015), x, y); zoomButton();
+}, { passive: false });
+document.addEventListener('keydown', (e) => { const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (way && run && !run.locked && scene.wide) scene.goTo((393 / 2 + way * 300 - scene.view.x) / scene.view.z, null, 196); });
+const normal = (z) => z / scene.rest > 0.93 && z / scene.rest < 1.08;
+function zoomButton() { const { z } = scene.view, el = $('#b-zoom'); el.classList.toggle('away', !run || normal(z)); el.textContent = scene.wide ? 'Normal size' : 'Show all'; }
 $('#b-zoom').addEventListener('click', () => { sound.click(); scene.showAll().then?.(zoomButton); $('#b-zoom').classList.add('away'); });
 $('#b-pause').addEventListener('click', () => { wake(); sound.click(); pause(); });
 $('#b-paw').addEventListener('click', () => { wake(); usePaw(); });
@@ -1011,7 +1105,7 @@ for (const el of [$('#stage'), document.body, document.documentElement]) el.addE
 
 let sizing = 0;
 for (const ms of [120, 600, 1800]) setTimeout(() => { if (document.body.clientHeight !== scene.h || document.body.clientWidth !== scene.vw) window.dispatchEvent(new Event('resize')); }, ms);
-window.addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(() => { scene.layout(); if (run) { $$('.box canvas').forEach((c) => icon(c, Number(c.dataset.s), parseFloat(getComputedStyle(c).width), c.dataset.look || 'full')); run.slots.forEach((i, s) => { if (i >= 0 && $('canvas', $$('.slot')[s])) icon($('canvas', $$('.slot')[s]), game.things[i].sprite, 44 * scene.u); }); } }, 80); });
+window.addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(() => { scene.layout(); scene.fence(); if (run) { drawMap(); $$('.box canvas').forEach((c) => icon(c, Number(c.dataset.s), parseFloat(getComputedStyle(c).width), c.dataset.look || 'full')); run.slots.forEach((i, s) => { if (i >= 0 && $('canvas', $$('.slot')[s])) icon($('canvas', $$('.slot')[s]), game.things[i].sprite, 44 * scene.u); }); } }, 80); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); else wake(); });
 window.addEventListener('pagehide', remember);
 

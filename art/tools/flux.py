@@ -7,7 +7,8 @@ Nothing leaves this PC. Start the server first (see art/README.md).
 jobs.json = {"style": {"key": "text"}, "jobs": [{"name": "mug", "prompt": "... {key} ...", "seed": 1,
              "size": "1024x1024", "refs": ["other.png"], "cut": true}]}
 Pictures go to art/raw/<name>.png. With "cut" the background remover (BiRefNet, MIT) also writes <name>.mask.png.
-Finished pictures are skipped, so the run can be stopped and started again at any time.
+Finished pictures are skipped, so the run can be stopped and started again at any time. When the picture AI is away for a
+moment (start_ai.py restarts it when memory runs low), this waits and tries the same picture again.
 """
 import argparse, hashlib, json, os, shutil, sys, time, urllib.error, urllib.request
 
@@ -25,6 +26,17 @@ def call(path, data=None):
             return json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
         raise RuntimeError("ComfyUI refused: " + e.read().decode()[:2000])
+
+
+def awake(minutes=6):
+    """Waits until the picture AI answers."""
+    t = time.time()
+    while time.time() - t < minutes * 60:
+        try:
+            return call("/system_stats")
+        except OSError:
+            time.sleep(1.5)
+    raise RuntimeError("the picture AI does not answer")
 
 
 def put(path):
@@ -114,7 +126,14 @@ def main():
         cut = j.get("cut", spec.get("cut", False))
         t = time.time()
         try:
-            res = wait(call("/prompt", {"prompt": graph(text, refs, j.get("seed", 1), w, h, cut)})["prompt_id"])
+            for attempt in range(4):
+                try:
+                    awake()
+                    res = wait(call("/prompt", {"prompt": graph(text, refs, j.get("seed", 1), w, h, cut)})["prompt_id"])
+                    break
+                except OSError:                      # it was stopped in the middle of this picture
+                    if attempt == 3:
+                        raise
             if cut:
                 fetch(res["msave"], dst.replace(".png", ".mask.png"))
             fetch(res["save"], dst)

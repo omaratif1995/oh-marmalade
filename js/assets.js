@@ -35,11 +35,13 @@ export async function loadCatalog() {
 
 export const atlas = (room) => Promise.all([picture(`atlas/${room}.webp`), picture(`atlas/${room}_s.webp`)]);
 
-// Keep only the sheets that are in use, so the phone does not run out of memory.
+// Keep only the sheets and the room that are in use, so the phone does not run out of memory.
+const drop = (name) => { pics[name].src = ''; delete pics[name]; delete waiting[name]; };
 export function tidyMemory(rooms) {
   const wanted = new Set([...rooms, 'extras', 'keep'].flatMap((r) => [`atlas/${r}.webp`, `atlas/${r}_s.webp`]));
-  for (const name of Object.keys(pics)) if (name.startsWith('atlas/') && !wanted.has(name)) { pics[name].src = ''; delete pics[name]; delete waiting[name]; }
+  for (const name of Object.keys(pics)) if (name.startsWith('atlas/') && !wanted.has(name)) drop(name);
 }
+export function onlyRoom(room) { for (const name of Object.keys(pics)) if (name.startsWith('rooms/') && name !== room && name !== 'rooms/home.webp') drop(name); }
 
 // Draw one thing in the middle of a small canvas. look: 'full' | 'shadow'
 export function icon(canvas, sprite, size, look = 'full', tone = '#4a2a16') {

@@ -1,0 +1,66 @@
+{
+ "size": "1728x1344",
+ "style": {
+  "view": "Very wide horizontal panorama background for a mobile game. Front view of one single very long room, camera high up and looking down into the room. One long straight back wall runs across the whole picture from the left edge to the right edge. There are no side walls and no corners. The back wall with the furniture standing against it fills only the upper third of the picture, the floor fills the lower two thirds of the picture down to the bottom edge",
+  "same": "The same place as in the picture, with the same colours, the same wall, the same floor and the same drawing style, but three times as wide",
+  "empty": "The floor is completely empty and clear, calm, with only very faint thin lines. The shelves and table tops are empty. No frame, no border, no people, no animals, no text",
+  "ink": "Cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, warm light, rich warm colours, crisp and highly detailed",
+  "strip": "Extremely wide panorama strip for the background of a mobile game: a straight front view of one very long back wall, seen from slightly above. The wall and the furniture standing in front of it fill the upper three quarters of the picture. The wall is cut off by the top edge, no ceiling is visible. The empty floor fills the lower quarter of the picture down to the bottom edge",
+  "more": "The same place as in the picture, with the same colours, the same wall, the same floor and the same drawing style, but much longer, with more furniture"
+ },
+ "jobs": [
+  {
+   "name": "wide_kitchen",
+   "seed": 301,
+   "refs": [
+    "room_kitchen_b.png"
+   ],
+   "prompt": "{view}. {same}. A long cottage kitchen with a sage green wall. From left to right along the back wall: a tall cream coloured cupboard with open empty shelves, a low cream kitchen counter with a sink, a sunny window with white curtains, two wooden wall shelves, an old fashioned stove, a low cream counter with drawers, a second sunny window with white curtains, a round retro fridge. The floor is made of pale honey coloured wooden planks. {empty}. {ink}."
+  },
+  {
+   "name": "wide_playroom",
+   "seed": 313,
+   "size": "2048x864",
+   "refs": [
+    "room_playroom_a.png"
+   ],
+   "prompt": "{strip}. {more}. A long cheerful playroom with a sky blue wall and colourful bunting flags along the top. From left to right along the wall: a low white bookcase with empty shelves, a round window with white clouds outside, a big wooden toy trunk, a long low white shelf with an empty top, a second round window with white clouds outside, a low yellow bench. The floor is made of pale mint green painted wooden planks. {empty}. {ink}."
+  },
+  {
+   "name": "wide_garden",
+   "seed": 314,
+   "size": "2048x864",
+   "refs": [
+    "room_garden_a.png"
+   ],
+   "prompt": "{strip}. {more}. Inside a long sunny old greenhouse: the back wall is made of glass windows with white frames and green trees outside, with hanging green plants. Along the wall stand three long wooden potting tables with empty tops and one wooden plant shelf with empty boards. The floor is made of big pale warm grey stone tiles. {empty}. {ink}."
+  },
+  {
+   "name": "wide_beach",
+   "seed": 315,
+   "size": "2048x864",
+   "refs": [
+    "room_beach_a.png"
+   ],
+   "prompt": "{strip}. {more}. Inside a long beach hut: the back wall is made of turquoise painted wooden planks with three big open windows with a view of the blue sea and small sails, a fishing net, a red and white life ring, two white wall shelves, and long low white wooden benches with empty tops along the wall. The floor is made of very pale sand coloured wooden planks. {empty}. {ink}."
+  },
+  {
+   "name": "wide_winter",
+   "seed": 316,
+   "size": "2048x864",
+   "refs": [
+    "room_winter_a.png"
+   ],
+   "prompt": "{strip}. {more}. Inside a long log cabin on a winter night: the back wall is made of brown logs with a string of small warm glowing lights. From left to right along the wall: a wooden bench, a window with falling snow and a dark blue sky, a stone fireplace with a warm fire, a wooden shelf with empty boards, a second window with falling snow, a low wooden chest with an empty top. The floor is made of light warm wooden planks. {empty}. {ink}."
+  },
+  {
+   "name": "wide_living_b",
+   "seed": 412,
+   "size": "2048x864",
+   "refs": [
+    "room_living_a.png"
+   ],
+   "prompt": "{strip}. {more}. A long old living room in the evening with dusty rose wallpaper with a very faint pattern. From left to right along the wall: a wooden bookcase with empty shelves, a brick fireplace with a warm fire, a green velvet sofa under a tall window with rain outside, a low wooden sideboard with an empty top under a second tall window with rain outside, a wooden dresser with an empty top. No wall shelf. The floor is one big plain soft cream coloured carpet. {empty}. {ink}."
+  }
+ ]
+}

@@ -1,4 +1,5 @@
-// Proves the fair-play promise with thousands of simulated games. Run: node tests/fair.mjs [games] [level,level]
+// Proves the fair-play promise with thousands of simulated games. Run: node tests/fair.mjs [games] [level,level] [number of the first game]
+// Several rooms at the same time are quicker: start it once for every room.
 //
 // Three players: "careful" plays without mistakes, "human" misses half hidden things and makes mistakes,
 // "careless" taps anything. For every one of them the level must be finishable from every position.
@@ -66,25 +67,25 @@ function play(kind, level, catalog, seed, problems) {
 }
 
 if (!isMainThread) {
-  const { games, from, step, only } = workerData;
+  const { games, from, step, only, first } = workerData;
   const catalog = await testCatalog();
   const out = {};
   const problems = [];
   for (const level of testLevels(catalog).filter((l) => !only.length || only.includes(l.id))) {
     for (const kind of ['careful', 'human', 'careless']) {
       const rows = [];
-      for (let g = from; g < games; g += step) rows.push(play(kind, level, catalog, `t${g}`, problems));
+      for (let g = from; g < games; g += step) rows.push(play(kind, level, catalog, `t${first + g}`, problems));
       out[level.id + '|' + kind] = rows;
     }
   }
   parentPort.postMessage({ out, problems });
 } else {
   const games = Number(process.argv[2] || 24);
-  const only = (process.argv[3] || '').split(',').filter(Boolean);
+  const only = (process.argv[3] || '').split(',').filter(Boolean), first = Number(process.argv[4] || 0);
   const n = Math.max(2, Math.min(4, os.cpus().length - 4));
   const t0 = Date.now();
   const results = await Promise.all(Array.from({ length: n }, (_, from) => new Promise((ok, no) => {
-    const w = new Worker(new URL(import.meta.url), { workerData: { games, from, step: n, only } });
+    const w = new Worker(new URL(import.meta.url), { workerData: { games, from, step: n, only, first } });
     w.on('message', ok); w.on('error', no);
   })));
   const all = {}, problems = [];

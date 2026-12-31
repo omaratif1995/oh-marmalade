@@ -1,17 +1,36 @@
 // The rooms and their levels. Every level is made from these numbers and a fixed seed, so it is the same for everybody.
-import { KINDS } from './catalog.js';
+import { KINDS, BIG } from './catalog.js';
 import { TITLES } from './story.js';
-import { random } from './engine.js';
+import { random, STAGE_W } from './engine.js';
 
-// floor: where things may lie, in points of the 393 x 852 stage
+// start, end = how many things lie about in the first and in the biggest level
 export const ROOMS = [
-  { id: 'kitchen', name: 'The kitchen', floor: { x0: 3, y0: 290, x1: 390, y1: 822 }, start: 18, end: 64, teaches: 'Tap what the boxes ask for.' },
-  { id: 'living', name: 'The living room', floor: { x0: 3, y0: 290, x1: 390, y1: 822 }, start: 32, end: 78, teaches: 'Some boxes now ask for a group, like "It gives light".' },
-  { id: 'playroom', name: 'The playroom', floor: { x0: 3, y0: 290, x1: 390, y1: 822 }, start: 38, end: 88, teaches: 'Some boxes only show a shadow.' },
-  { id: 'garden', name: 'The greenhouse', floor: { x0: 3, y0: 290, x1: 390, y1: 822 }, start: 42, end: 98, teaches: 'Some boxes speak in riddles.' },
-  { id: 'beach', name: 'The beach hut', floor: { x0: 3, y0: 290, x1: 390, y1: 822 }, start: 46, end: 106, teaches: 'Some labels fade. Remember what they said!' },
-  { id: 'winter', name: 'The winter cabin', floor: { x0: 3, y0: 290, x1: 390, y1: 822 }, start: 50, end: 118, teaches: 'Everything you have learned, all mixed up.' },
+  { id: 'kitchen', name: 'The kitchen', start: 18, end: 120, teaches: 'Tap what the boxes ask for.' },
+  { id: 'living', name: 'The living room', start: 40, end: 150, teaches: 'Some boxes now ask for a group, like "It gives light".' },
+  { id: 'playroom', name: 'The playroom', start: 46, end: 168, teaches: 'Some boxes only show a shadow.' },
+  { id: 'garden', name: 'The greenhouse', start: 50, end: 190, teaches: 'Some boxes speak in riddles.' },
+  { id: 'beach', name: 'The beach hut', start: 54, end: 210, teaches: 'Some labels fade. Remember what they said!' },
+  { id: 'winter', name: 'The winter cabin', start: 60, end: 240, teaches: 'Everything you have learned, all mixed up.' },
 ];
+
+// The rooms grow while you play: how wide each level is, in screens. Swipe to look around.
+// WIDEST = how wide the picture of the room is. A narrower level shows the middle of it.
+export const WIDEST = { kitchen: 2, living: 2.5, playroom: 2.5, garden: 3, beach: 3, winter: 3 };
+export const WIDE = {
+  kitchen: [1, 1, 1, 1.5, 1.5, 1.75, 1.75, 2],
+  living: [1, 1.5, 1.5, 1.5, 2, 2, 2, 2.5],
+  playroom: [1, 1.5, 1.75, 1.75, 2, 2.25, 2.25, 2.5],
+  garden: [1, 1.5, 2, 2, 2.25, 2.5, 2.5, 3],
+  beach: [1, 1.75, 2, 2, 2.5, 2.75, 2.5, 3],
+  winter: [1, 2, 2, 2, 2.75, 3, 2.75, 3],
+};
+// In the corners of the widest rooms the floor begins further down: [x in the picture, where the floor begins]
+const CORNERS = { kitchen: [[0, 385], [39, 326], [180, 300], [650, 300], [746, 332], [786, 368]], living: [[0, 379], [145, 310], [852, 301], [938, 335], [982, 330]], beach: [[0, 385], [155, 301], [1014, 295], [1179, 385]] };
+// where things may lie, in points of the stage (852 high, 393 for every screen)
+function floor(room, wide) {
+  const cut = (WIDEST[room] - wide) / 2 * STAGE_W;
+  return { x0: 3, y0: 290, x1: Math.round(STAGE_W * wide) - 3, y1: 822, line: wide > 1 && CORNERS[room] ? CORNERS[room].map(([x, y]) => [x - cut, y]) : null };
+}
 
 // Where things belong when they are tidy: [middle, foot, size]. Every full box puts one thing back.
 export const PLACES = {
@@ -22,6 +41,21 @@ export const PLACES = {
   beach: [[88, 276, 54], [197, 276, 54], [303, 276, 54], [143, 276, 52], [252, 276, 52], [162, 220, 40], [200, 220, 40], [239, 220, 40]],
   winter: [[75, 291, 56], [171, 284, 56], [123, 288, 54], [219, 279, 54], [145, 210, 40], [189, 209, 40], [232, 208, 40], [53, 293, 40]],
 };
+
+// The same for the wide pictures. The middle of the wall comes first, because every level shows it.
+const WALLS = {
+  kitchen: [[375, 206, 50], [330, 206, 50], [500, 200, 46], [572, 206, 50], [420, 206, 48], [622, 206, 50], [248, 55, 38], [395, 155, 34], [490, 55, 38], [355, 155, 34], [207, 55, 38], [530, 55, 38], [215, 98, 32], [740, 107, 46], [62, 172, 38], [66, 212, 38], [72, 255, 38], [82, 292, 40]],
+  living: [[245, 182, 46], [735, 222, 50], [470, 246, 56], [470, 186, 38], [300, 182, 46], [590, 255, 54], [690, 222, 50], [515, 186, 36], [785, 222, 48], [430, 186, 36], [695, 190, 36], [760, 190, 36], [195, 182, 44], [340, 180, 42], [870, 203, 50], [925, 205, 50], [58, 189, 38], [60, 248, 44], [58, 142, 34], [58, 103, 34]],
+  playroom: [[675, 186, 50], [330, 212, 52], [395, 212, 50], [620, 186, 50], [730, 186, 50], [640, 243, 44], [705, 243, 44], [820, 247, 52], [640, 281, 32], [705, 281, 32], [95, 208, 48], [880, 248, 52], [45, 208, 48], [940, 250, 52], [45, 266, 34], [103, 257, 34], [50, 304, 32], [105, 293, 32]],
+  garden: [[560, 212, 52], [680, 212, 52], [450, 212, 52], [620, 212, 50], [505, 212, 50], [735, 212, 50], [535, 183, 38], [650, 183, 38], [370, 211, 52], [835, 219, 50], [310, 211, 52], [900, 147, 38], [950, 104, 36], [250, 211, 52], [965, 219, 50], [190, 211, 52], [950, 147, 38], [130, 211, 50], [1030, 219, 50], [880, 104, 36], [1000, 147, 38], [900, 219, 48], [480, 268, 34], [640, 268, 34], [560, 268, 34]],
+  beach: [[575, 243, 52], [685, 243, 52], [465, 243, 52], [630, 243, 50], [520, 243, 50], [740, 91, 36], [835, 243, 52], [360, 243, 52], [790, 91, 36], [775, 243, 50], [410, 243, 50], [895, 243, 52], [300, 243, 52], [530, 177, 34], [640, 177, 34], [955, 243, 52], [240, 243, 52], [180, 243, 50], [1000, 243, 48], [120, 88, 36], [1060, 92, 36], [70, 85, 36], [1010, 94, 36], [175, 93, 36]],
+  winter: [[620, 153, 40], [545, 262, 46], [715, 262, 46], [415, 230, 50], [795, 243, 50], [570, 153, 40], [670, 153, 40], [850, 243, 50], [360, 233, 50], [905, 243, 50], [305, 236, 50], [520, 153, 38], [720, 153, 38], [462, 227, 46], [240, 244, 50], [1015, 232, 52], [195, 246, 50], [1080, 232, 52], [140, 249, 50], [985, 60, 38], [1030, 60, 38], [1050, 122, 34], [85, 252, 48]],
+};
+export function placesFor(l) {
+  if (l.wide <= 1) return PLACES[l.room];
+  const cut = (WIDEST[l.room] - l.wide) / 2 * STAGE_W, W = l.rules.width;
+  return WALLS[l.room].map(([x, y, size]) => [x - cut, y, size]).filter(([x, , size]) => x > size / 2 + 4 && x < W - size / 2 - 4);
+}
 
 export const LEVELS = 8;                                  // per room
 const CLIMB = [0, 0.16, 0.34, 0.28, 0.52, 0.68, 0.6, 1];   // up, a rest, up again: a hard level is followed by an easier one
@@ -49,51 +83,58 @@ const SPECIAL = {
 const LATE = 0.24;                                         // share of the things that comes later
 
 const lerp = (a, b, t) => a + (b - a) * t;
+const part = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 
-// things = how many, hard 0..1 = how high the heaps are, dig = how many things lie in the way of a typical box
-export function shape(things, hard, dig = lerp(0.2, 1.9, hard)) {
-  const t = Math.min(1, Math.max(0, (things - 18) / 100));
+// things = how many, hard 0..1 = how high the heaps are, dig = how many things lie in the way of a typical box, wide = screens
+export function shape(room, things, hard, dig = lerp(0.2, 1.9, hard), wide = 1) {
+  const t = part(things, 18, 218), full = part(things / wide, 18, 80);
+  const kinds = Math.max(5, Math.min(24, Math.round(things / lerp(3.7, 8.6, t))));
   return {
-    things,
-    kinds: Math.max(5, Math.min(18, Math.round(things / lerp(3.7, 5.6, t)))),
-    counts: t < 0.1 ? [3, 4] : t < 0.5 ? [2, 6] : [3, 9],
-    cover: lerp(0.82, 1.8, t),
-    maxScale: 1.4, minScale: 0.86,
+    things, wide, kinds,
+    counts: [things < 30 ? 3 : 2, Math.max(4, Math.ceil(things / kinds * 1.6))],
+    cover: lerp(0.8, 1.25, full),
+    maxScale: wide > 1 ? 1.25 : 1.4, minScale: 0.86,
     layers: hard < 0.05 ? [0.8, 0.2] : hard < 0.25 ? [0.58, 0.42] : hard < 0.6 ? [0.48, 0.34, 0.18] : [0.42, 0.3, 0.18, 0.1],
     heap: lerp(0, 0.95, Math.min(1, hard * 1.8)),
     pinned: lerp(0.04, 0.62, Math.min(1, hard * 1.3)), unseen: lerp(0, 0.16, hard),
+    floor: floor(room, wide),
     rules: {
+      width: Math.round(STAGE_W * wide),
       slots: 6,
       open: things < 30 ? 2 : 3,
-      need: t < 0.12 ? [2, 3] : t < 0.6 ? [2, 4] : [3, 5],
+      need: things < 30 ? [2, 3] : things < 80 ? [2, 4] : things < 160 ? [3, 5] : [3, 6],
       dig,
       mix: { name: 1 },
     },
   };
 }
 
+// Which kinds lie about: a few big ones, small ones from this room, and some guests that belong in another room.
+function choose(out, room, from, guests, rng) {
+  const own = rng.shuffle(Object.keys(KINDS[room])), big = own.filter((k) => BIG.has(k)), small = own.filter((k) => !BIG.has(k));
+  const few = big.slice(0, out.things < 30 ? 0 : out.things < 45 ? 1 : out.things < 85 ? 2 : 3);
+  guests = Math.max(guests, out.kinds - few.length - small.length);
+  const visitors = guests > 0 ? rng.shuffle(Object.keys(KINDS[from])).filter((k) => !BIG.has(k)).slice(0, guests + 4) : [];
+  const list = few.concat(small.slice(0, Math.max(4, out.kinds - few.length - Math.max(0, guests))));
+  let left = guests;
+  for (const k of visitors) if (left > 0 && !alike(k, list)) { list.push(k); left--; }
+  if (guests > 0) { out.guestRoom = from; out.guests = list.slice(-guests); }
+  out.classes = list; out.kinds = list.length;
+}
+
 export function level(room, n) {
   const r = ROOMS.findIndex((x) => x.id === room), R = ROOMS[r];
   const things = Math.round(lerp(R.start, R.end, CLIMB[n - 1]));
   const hard = Math.min(1, r * 0.11 + CLIMB[n - 1] * 0.42 + (r > 0 ? 0.08 : 0));
-  const out = shape(things, hard, r * 0.1 + CLIMB[n - 1] * (0.95 + r * 0.1));
+  const out = shape(room, things, hard, lerp(0.1 + r * 0.14, 1.35 + r * 0.12, CLIMB[n - 1]), WIDE[room][n - 1]);
   const mix = MIX[room];
   const extra = SPECIAL[room][n - 1];
   out.rules.mix = { ...mix[Math.min(n - 1, mix.length - 1)] };
   if (extra.twin) out.rules.mix.twin = 1.1;
   else if (r > 1) out.rules.mix.twin = 0.2;
-  out.classes = Object.keys(KINDS[room]);
-  const rng = random(room + n + '/guests');
-  const guests = r === 0 ? 0 : n >= 7 ? 3 : n >= 5 ? 2 : 0;       // a few things that belong in another room
-  if (guests) {
-    const from = ROOMS[(r + n) % r].id;
-    out.guestRoom = from;
-    out.guests = rng.shuffle(Object.keys(KINDS[from]).filter((k) => !TWINS[k] || !out.classes.includes(TWINS[k]))).slice(0, guests);
-    out.classes = rng.shuffle(out.classes.slice()).slice(0, Math.max(5, out.kinds - guests)).concat(out.guests);
-    out.kinds = out.classes.length;
-  }
+  choose(out, room, ROOMS[(r + n) % Math.max(1, r)].id, r === 0 ? 0 : n >= 7 ? 3 : n >= 5 ? 2 : 0, random(room + n + '/kinds'));
   out.id = `${room}-${n}`;
-  out.room = room; out.n = n; out.title = TITLES[room][n - 1]; out.floor = R.floor;
+  out.room = room; out.n = n; out.title = TITLES[room][n - 1];
   out.seed = `marmalade/${room}/${n}`;
   out.cat = !!extra.cat;
   out.blankets = extra.blankets || 0;
@@ -105,19 +146,20 @@ export function level(room, n) {
 }
 
 // Never put these in the same level: at a glance they are the same thing.
-export const TWINS = { glasses: 'sunglasses', sunglasses: 'glasses', mitten: 'ovenglove', ovenglove: 'mitten', donut: 'swimring', swimring: 'donut', candle: 'lantern', lantern: 'candle', sunhat: 'woolhat', woolhat: 'sunhat', basket: 'bucket', bucket: 'basket', milk: 'bottle', bottle: 'milk' };
+const PAIRS = 'glasses-sunglasses mitten-ovenglove donut-swimring candle-lantern sunhat-woolhat basket-bucket milk-bottle basket-logbasket stool-ladder shoppingbag-sack suitcase-coolbox flowerpot-firtree'.split(' ').map((p) => p.split('-'));
+const alike = (k, list) => PAIRS.some(([a, b]) => (k === a && list.includes(b)) || (k === b && list.includes(a)));
 
 export const allLevels = () => ROOMS.flatMap((r) => Array.from({ length: LEVELS }, (_, i) => level(r.id, i + 1)));
 
 // One new mess every day, the same for everybody. Every weekday has its own flavour.
 const WEEK = [
-  ['Riddle Monday', 'The boxes speak in riddles', 48, 0.3, { riddle: 1.3, name: 0.2 }, {}],
-  ['Shadow Tuesday', 'The boxes only show shadows', 52, 0.35, { shadow: 1.3, name: 0.2 }, { cat: true }],
-  ['Colourful Wednesday', 'It is all about colours', 56, 0.4, { color: 1.4, tag: 0.5, name: 0.15 }, { blankets: 1, cat: false }],
-  ['Lights-out Thursday', 'The power is gone. Bring a torch', 46, 0.35, { name: 1, tag: 0.3 }, { night: true, cat: false, blankets: 0 }],
-  ['Twin Friday', 'Look closely: only exact twins count', 60, 0.42, { twin: 1.5, name: 0.25 }, { designs: 2, cat: true }],
-  ['Memory Saturday', 'The labels fade', 62, 0.45, { peek: 1.3, name: 0.2 }, { cat: true }],
-  ['Big Sunday', 'Everything at once', 98, 0.7, null, { cat: true, blankets: 2, late: 24 }],
+  ['Riddle Monday', 'The boxes speak in riddles', 62, 0.3, { riddle: 1.3, name: 0.2 }, {}],
+  ['Shadow Tuesday', 'The boxes only show shadows', 74, 0.35, { shadow: 1.3, name: 0.2 }, { cat: true }],
+  ['Colourful Wednesday', 'It is all about colours', 84, 0.4, { color: 1.4, tag: 0.5, name: 0.15 }, { blankets: 1, cat: false }],
+  ['Lights-out Thursday', 'The power is gone. Bring a torch', 62, 0.35, { name: 1, tag: 0.3 }, { night: true, cat: false, blankets: 0 }],
+  ['Twin Friday', 'Look closely: only exact twins count', 84, 0.42, { twin: 1.5, name: 0.25 }, { designs: 2, cat: true }],
+  ['Memory Saturday', 'The labels fade', 92, 0.45, { peek: 1.3, name: 0.2 }, { cat: true }],
+  ['Big Sunday', 'Everything at once, in one very wide room', 160, 0.7, null, { cat: true, blankets: 2, late: 38 }],
 ];
 export function daily(date) {
   const key = date.toISOString().slice(0, 10);
@@ -130,17 +172,12 @@ export function daily(date) {
 
 // A mess of any size in any room, for playing on without end.
 export function free(room, things, hard, seed, rng = random(seed), more = {}) {
-  const out = shape(things, hard);
+  const wide = Math.min(WIDEST[room], Math.max(1, Math.round(things / 27) / 2));
+  const out = shape(room, things, hard, undefined, wide);
   out.rules.mix = { name: 0.8, riddle: 0.35, shadow: 0.3, peek: hard > 0.4 ? 0.25 : 0, tag: 0.45, color: 0.35, list: 0.25, twin: 0.35 };
-  const from = rng.pick(ROOMS.filter((r) => r.id !== room)).id;
-  const own = rng.shuffle(Object.keys(KINDS[room]));
-  const take = Math.max(5, out.kinds - 3);
-  out.classes = own.slice(0, take);
-  out.guestRoom = from;
-  out.classes = out.classes.concat(rng.shuffle(Object.keys(KINDS[from])).filter((k) => !out.classes.includes(TWINS[k])).slice(0, 3));
-  out.kinds = out.classes.length;
-  Object.assign(out, { id: 'free', room, title: 'One more mess', hardness: hard, floor: ROOMS.find((r) => r.id === room).floor, seed, cat: rng() < 0.5, blankets: rng() < 0.4 ? 1 : 0, quiz: rng() < 0.5 }, more);
-  out.night = things < 80 && rng() < 0.22;
+  choose(out, room, rng.pick(ROOMS.filter((r) => r.id !== room)).id, 3, rng);
+  Object.assign(out, { id: 'free', room, title: 'One more mess', hardness: hard, seed, cat: rng() < 0.5, blankets: rng() < 0.4 ? 1 : 0, quiz: rng() < 0.5 }, more);
+  out.night = things < 90 && rng() < 0.22;
   out.late = !out.night && rng() < 0.4 ? Math.round(things * LATE) : 0;
   return out;
 }

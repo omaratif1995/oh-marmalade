@@ -1,6 +1,6 @@
 """Rooms, cat pictures, keepsakes, boxes, logo and icons for the game.
 
-  <ComfyUI python> -s art/tools/build_ui.py [rooms] [cat] [extras] [ui] [logo] [icons]      (no words = everything)
+  <ComfyUI python> -s art/tools/build_ui.py [rooms] [wide] [cat] [extras] [ui] [logo] [icons]      (no words = everything)
 """
 import json, math, os, sys
 import numpy as np
@@ -86,6 +86,53 @@ def rooms():
         w = 360
         small = im.resize((w, round(w * im.height / im.width)), Image.LANCZOS)
         save(small, "rooms/%s_small.webp" % room, 74)
+
+
+# The wide rooms. The picture AI draws a long wall with a strip of floor; the game needs a short wall and a lot of floor.
+# So the wall and the furniture stay as they are, and below the line where the furniture ends the floor is pulled down to the
+# bottom edge. [picture, width in screens, picture points per screen point, floor line: x, y in the picture ...]
+WIDE = {
+    "kitchen": ["wide_kitchen", 2, 2.057, [(0, 1165), (135, 948), (415, 924), (520, 894), (1380, 893), (1405, 910), (1590, 960), (1728, 1080)]],
+    "living": ["wide_living_b", 2.5, 1.875, [(0, 800), (103, 752), (375, 622), (430, 608), (560, 617), (780, 578), (1090, 580), (1285, 613), (1400, 596), (1620, 594), (1700, 604), (1862, 668), (1965, 656), (2048, 690)]],
+    "playroom": ["wide_playroom", 2.5, 1.875, [(0, 738), (140, 736), (362, 722), (1700, 722), (2048, 724)]],
+    "garden": ["wide_garden", 3, 1.72, [(0, 658), (2048, 658)]],
+    "beach": ["wide_beach", 3, 1.70, [(0, 748), (285, 594), (770, 593), (1280, 593), (1745, 580), (2048, 750)]],
+    "winter": ["wide_winter", 3, 1.72, [(0, 656), (105, 640), (1335, 640), (1720, 648), (2048, 652)]],
+}
+LINE = 360        # how far below the top of the picture the floor begins, in screen points (the picture is 912 high)
+
+
+def wide(sharp=2.3):
+    for room, (name, screens, px, line) in WIDE.items():
+        if not os.path.exists(raw(name)):
+            print(name, "not drawn yet")
+            continue
+        src = np.asarray(Image.open(raw(name)).convert("RGB")).astype(np.float32)
+        SH, SW = src.shape[:2]
+        W, H = round(393 * screens * sharp), round(912 * sharp)
+        xs = SW / 2 + ((np.arange(W) + 0.5) / sharp - 393 * screens / 2) * px
+        edge = np.interp(xs, *np.array(line, float).T)                       # the floor line under every column, in the picture
+        edge = nd.gaussian_filter1d(edge, 8 * sharp, mode="nearest")
+        mid = float(np.median(edge))
+        start = LINE + (edge - mid) / px                                      # ... and on the screen
+        y = (np.arange(H) + 0.5)[:, None] / sharp
+        wall = edge + (y - start) * px
+        t = np.clip((y - start) / (912 - start), 0, 1)
+        ground = edge + 2 + (SH - 3 - edge) * t
+        ys = np.where(y < start, wall, ground)
+        at = np.array([np.clip(ys, 0, SH - 1), np.broadcast_to(np.clip(xs, 0, SW - 1), ys.shape)])
+        p = np.dstack([nd.map_coordinates(src[..., c], at, order=3, mode="nearest") for c in range(3)]).clip(0, 255) / 255
+        soft = np.dstack([nd.gaussian_filter(p[..., c], 1.5) for c in range(3)])
+        p = (p + (p - soft) * 0.75).clip(0, 1)                                # it was made a little larger: sharpen the lines again
+        k = (np.clip((y - start - 4) / 70, 0, 1) * 0.24)[..., None]           # the floor is a stage: lighter and calmer than the things on it
+        grey = p.mean(2, keepdims=True)
+        p = p * (1 - k) + (0.45 * grey + 0.55 * p) * k * 0.55 + np.array([1.0, 0.965, 0.90]) * k * 0.45
+        im = Image.fromarray((p.clip(0, 1) * 255).round().astype(np.uint8))
+        save(im, "rooms/%s_wide.webp" % room, 78)
+        save(im.resize((760, round(760 * H / W)), Image.LANCZOS), "rooms/%s_wide_small.webp" % room, 74)
+        half = 393 * screens / 2
+        pts = [(round((x - SW / 2) / px + half), round(LINE - 60 + (v - mid) / px)) for x, v in line]
+        print("   floor line in screen points:", [q for q in pts if -40 < q[0] < 2 * half + 40])
 
 
 def cat():
@@ -316,6 +363,6 @@ def share():
 
 
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["rooms", "cat", "extras", "ui", "logo", "icons", "splash", "share"]
+    what = sys.argv[1:] or ["rooms", "wide", "cat", "extras", "ui", "logo", "icons", "splash", "share"]
     for w in what:
         globals()[w]()

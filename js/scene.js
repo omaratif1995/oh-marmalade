@@ -1,5 +1,6 @@
 // Draws the room and the pile, finds what a finger touches, and moves things about.
-// Positions are in stage points: the room is 393 wide and 852 high and stands on the bottom edge of the screen.
+// Positions are in stage points: one screen is 393 wide and 852 high, and the room stands on the bottom edge of the screen.
+// A room can be wider than the screen. view says which part of it is shown: a swipe moves it, two fingers make it bigger or smaller.
 import { pics, catalog } from './assets.js';
 import { STAGE_W, STAGE_H } from './engine.js';
 
@@ -10,12 +11,48 @@ export const ease = {
   bounce: (t) => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375; return n * (t -= 2.625 / d) * t + 0.984375; },
 };
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HIGH = 912;                            // how high the pictures of the rooms are, in points
+const BACK = 0.82;                           // a wide room is seen from a little further away, so the wall shows below the shelf
+const SHADE = 0.4;                           // how dark a thing is while something lies on it
+const between = (v, a, b) => Math.max(a, Math.min(b, v));
+// pulled over the edge, the room gives way less and less
+const give = (d) => 64 * (1 - 1 / (d * 0.55 / 64 + 1));
+const rubber = (v, a, b) => (v < a ? a - give(a - v) : v > b ? b + give(v - b) : v);
+
+// the colour at the top of a room, for what is above it
+const tops = new WeakMap();
+function ceiling(im) {
+  if (!tops.has(im)) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+    const c = cv.getContext('2d');
+    c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, 0, im.naturalWidth, 12, 0, 0, 1, 1);
+    const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
+    tops.set(im, `rgb(${r},${g},${b})`);
+  }
+  return tops.get(im);
+}
+
+// a flat dark copy of a sheet, a quarter of its size: it is laid over the things that have something on top of them
+const darks = {};
+function darkOf(room) {
+  const im = pics[`atlas/${room}.webp`];
+  if (darks[room]?.im === im) return darks[room].cv;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(im.naturalWidth / 4); cv.height = Math.round(im.naturalHeight / 4);
+  const c = cv.getContext('2d');
+  c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, 0, cv.width, cv.height);
+  c.globalCompositeOperation = 'source-in'; c.fillStyle = '#2a1440'; c.fillRect(0, 0, cv.width, cv.height);
+  for (const r of Object.keys(darks)) if (!pics[`atlas/${r}.webp`]) delete darks[r];
+  darks[room] = { im, cv };
+  return cv;
+}
 
 export class Scene {
   constructor(stage, back, front) {
     this.stage = stage; this.back = back; this.front = front;
     this.c = back.getContext('2d'); this.f = front.getContext('2d');
-    this.view = { z: 1, x: 0, y: 0 };
+    this.view = { z: 1, x: 0, y: 0 }; this.W = STAGE_W; this.lit = new Float32Array(0); this.flat = false;
+    this.glide = null; this.raw = null; this.cam = null; this.drift = 0; this.onMove = null;
     this.tweens = new Set(); this.flyers = new Set(); this.bits = [];
     this.off = new Map();                    // small movements of single things: { x, y, rot, scale, glow }
     this.hidden = new Set();                 // things that are flying and not drawn in the pile
@@ -45,38 +82,89 @@ export class Scene {
   }
 
   set(level, game, room) {
-    this.game = game; this.level = level; this.room = room;
-    this.view = { z: 1, x: 0, y: 0 };
+    this.game = game; this.level = level; this.room = room; this.W = game ? game.width : STAGE_W;
+    this.view = { z: 1, x: 0, y: 0 }; this.glide = this.raw = this.cam = null; this.drift = 0;
+    this.lit = new Float32Array(game ? game.things.length : 0).fill(1); this.flat = false;
     this.off.clear(); this.hidden.clear(); this.tweens.clear(); this.flyers.clear(); this.bits = []; this.decor = [];
-    this.redraw();
+    this.moved();
   }
 
   // stage point -> place on the screen inside the stage element
   screen(x, y) { const { z, x: px, y: py } = this.view; return [(x * z + px) * this.u, (y * z + py) * this.u + this.oy]; }
   point(sx, sy) { const { z, x: px, y: py } = this.view; return [(sx / this.u - px) / z, ((sy - this.oy) / this.u - py) / z]; }
 
+  // ---------- looking around ----------
+  get wide() { return this.W > STAGE_W + 1; }
+  get rest() { return this.wide ? BACK : 1; }                                       // the normal size while playing
+  get smallest() { return this.wide ? 0.66 : 1; }
+  get canPan() { return this.view.z > 1.01 || this.W * this.view.z > STAGE_W + 1; }
+  limits() {
+    const { z } = this.view, y = STAGE_H * (1 - z);                                 // small rooms stand on the bottom edge
+    return { x0: Math.min(0, STAGE_W - this.W * z), x1: 0, y0: y, y1: Math.max(0, y) };
+  }
+  moved() { this.redraw(); this.onMove?.(); }
+  fence() {
+    const v = this.view, l = this.limits();
+    v.x = between(v.x, l.x0, l.x1); v.y = between(v.y, l.y0, l.y1);
+    this.moved();
+  }
   zoom(z, sx, sy) {
     const [x, y] = this.point(sx, sy);
-    z = Math.max(1, Math.min(2.8, z));
-    this.view.z = z;
+    this.glide = this.cam = null;
+    this.view.z = z = between(z, this.smallest, 2.8);
     this.view.x = sx / this.u - x * z; this.view.y = (sy - this.oy) / this.u - y * z;
     this.fence();
   }
-  pan(dx, dy) { this.view.x += dx / this.u; this.view.y += dy / this.u; this.fence(); }
-  fence() {
-    const v = this.view;
-    v.x = Math.min(0, Math.max(STAGE_W * (1 - v.z), v.x));
-    v.y = Math.min(0, Math.max(STAGE_H * (1 - v.z), v.y));
-    this.redraw();
+  // a finger takes hold of the room. Returns how fast it was still moving.
+  grab() { const g = this.glide, fast = g ? Math.hypot(g.x, g.y) : 0; this.glide = this.cam = null; this.raw = { x: this.view.x, y: this.view.y }; return fast; }
+  drag(dx, dy) {
+    const v = this.view, l = this.limits(), r = (this.raw ||= { x: v.x, y: v.y });
+    r.x += dx / this.u; r.y += dy / this.u;
+    v.x = rubber(r.x, l.x0, l.x1); v.y = rubber(r.y, l.y0, l.y1);
+    this.moved();
   }
-  showAll() { const { z, x, y } = { ...this.view }; if (z === 1) return; this.tween(280, (k) => { const e = ease.out(k); this.view.z = z + (1 - z) * e; this.view.x = x * (1 - e); this.view.y = y * (1 - e); }); }
-  // make sure a thing is on the screen when the player has zoomed in
-  lookAt(i) {
-    if (this.view.z <= 1.01) return;
-    const t = this.game.things[i], v = this.view;
-    const goal = { x: STAGE_W / 2 - t.x * v.z, y: 560 - t.y * v.z }, from = { x: v.x, y: v.y };
-    goal.x = Math.min(0, Math.max(STAGE_W * (1 - v.z), goal.x)); goal.y = Math.min(0, Math.max(STAGE_H * (1 - v.z), goal.y));
-    this.tween(320, (k) => { const e = ease.out(k); v.x = from.x + (goal.x - from.x) * e; v.y = from.y + (goal.y - from.y) * e; });
+  // the finger lets go: the room rolls on, or springs back from the edge. Speeds in pixels per millisecond.
+  drop(vx, vy) {
+    const v = this.view, l = this.limits(), x = between(v.x, l.x0, l.x1), y = between(v.y, l.y0, l.y1);
+    this.raw = null;
+    if (x !== v.x || y !== v.y) { this.fly2(x, y, 260); return; }
+    if (Math.hypot(vx, vy) > 0.15) { this.glide = { x: between(vx / this.u, -3.2, 3.2), y: between(vy / this.u, -3.2, 3.2) }; this.run(); }
+  }
+  roll(dt) {
+    const v = this.view, l = this.limits();
+    if (this.drift) { v.x = between(v.x - this.drift * dt, l.x0, l.x1); this.moved(); return; }
+    const g = this.glide, x = v.x + g.x * dt, y = v.y + g.y * dt, slow = Math.exp(-dt / 330);
+    v.x = between(x, l.x0, l.x1); v.y = between(y, l.y0, l.y1);
+    g.x = v.x === x ? g.x * slow : 0; g.y = v.y === y ? g.y * slow : 0;
+    if (Math.abs(g.x) + Math.abs(g.y) < 0.015) this.glide = null;
+    this.moved();
+  }
+  // the camera moves by itself, until a finger takes over
+  camera(ms, step, delay = 0) { const me = (this.cam = {}); this.glide = null; return this.tween(ms, (k) => { if (this.cam === me) { step(k); this.moved(); } }, delay, true); }
+  fly2(x, y, ms = 420, z = this.view.z) { const v = this.view, a = { ...v }; return this.camera(ms, (k) => { const e = ease.inOut(k); v.z = a.z + (z - a.z) * e; v.x = a.x + (x - a.x) * e; v.y = a.y + (y - a.y) * e; }); }
+  // back to the normal size (or to size z), without losing the place
+  showAll(z = this.rest, ms = 300) {
+    const v = this.view, mid = (STAGE_W / 2 - v.x) / v.z;
+    if (Math.abs(v.z - z) < 0.001) return Promise.resolve();
+    return this.fly2(between(STAGE_W / 2 - mid * z, Math.min(0, STAGE_W - this.W * z), 0), STAGE_H * (1 - z), ms, z);
+  }
+  // -1 = further left, 1 = further right, 0 = on the screen
+  side(i) { const sx = this.game.things[i].x * this.view.z + this.view.x; return sx < 18 ? -1 : sx > STAGE_W - 18 ? 1 : 0; }
+  // bring a place into the middle, but only when it is not well in sight
+  goTo(x, y = null, margin = 70) {
+    const v = this.view, l = this.limits(), sx = x * v.z + v.x, sy = y === null ? 560 : y * v.z + v.y;
+    const okX = sx > margin && sx < STAGE_W - margin, okY = v.z <= 1.01 || (sy > 330 && sy < 800);
+    const nx = okX ? v.x : between(STAGE_W / 2 - x * v.z, l.x0, l.x1), ny = okY ? v.y : between(560 - y * v.z, l.y0, l.y1);
+    const far = Math.hypot(nx - v.x, ny - v.y);
+    return far < 1 ? Promise.resolve() : this.fly2(nx, ny, between(240 + far * 0.55, 300, 900));
+  }
+  lookAt(i) { const t = this.game.things[i]; return this.goTo(t.x, t.y); }
+  // walk along the whole wall, from the nearer end to the other one
+  async stroll() {
+    if (!this.wide) return;
+    const lo = STAGE_W - this.W, near = this.view.x < (STAGE_W - this.W * this.view.z) / 2 ? lo : 0;
+    await this.fly2(near, 0, between(Math.abs(this.view.x - near) * 1.1, 60, 420), 1);
+    await this.fly2(lo - near, 0, 500 + 480 * this.W / STAGE_W, 1);
   }
 
   // ---------- what is under the finger ----------
@@ -116,40 +204,59 @@ export class Scene {
       this.dirty = true;
       if (k >= 1) { this.tweens.delete(t); t.done?.(); }
     }
-    if (this.dirty) { this.dirty = false; this.draw(); }
+    if (this.glide || this.drift) this.roll(dt);
+    const fading = this.light(dt);
+    if (this.dirty || fading) { this.dirty = false; this.draw(); }
     const busy = this.flyers.size || this.bits.length;
     if (busy || this.frontUsed) this.drawFront(dt);
     this.frontUsed = !!busy;
-    if (this.tweens.size || busy || this.frontUsed || this.dirty) requestAnimationFrame((t) => this.frame(t));
+    if (this.tweens.size || busy || fading || this.glide || this.drift || this.frontUsed || this.dirty) requestAnimationFrame((t) => this.frame(t));
     else this.running = false;
   }
-  tween(ms, step, delay = 0) {
-    return new Promise((done) => { this.tweens.add({ time: -delay, ms: calm ? Math.min(ms, 160) : ms, step, done }); this.run(); });
+  tween(ms, step, delay = 0, camera = false) {
+    return new Promise((done) => { this.tweens.add({ time: -delay, ms: calm ? Math.min(ms, 160) : ms, step, done, camera }); this.run(); });
+  }
+
+  // What can be taken is bright. What has something on top of it lies in the shade, and lights up when it comes free.
+  light(dt) {
+    const { game, lit } = this;
+    if (!game || this.flat) return false;
+    let busy = false;
+    for (let i = 0; i < lit.length; i++) {
+      if (game.where[i] !== 'room') continue;
+      const goal = game.pile.isFree(i) ? 1 : 0;
+      if (lit[i] === goal) continue;
+      lit[i] = between(lit[i] + (goal ? dt : -dt) / 240, 0, 1);
+      busy = true;
+    }
+    return busy;
   }
 
   // ---------- drawing ----------
   draw() {
-    const { c, dpr, u, view, game, room } = this;
+    const { c, dpr, u, view, game, room, W } = this;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1;
     const k = u * dpr * view.z, X = view.x * u * dpr, Y = (view.y * u + this.oy) * dpr;
-    const im = room && pics[`rooms/${room}.webp`];
+    const im = room && pics[`rooms/${room}${this.wide ? '_wide' : ''}.webp`];
+    c.fillStyle = im ? ceiling(im) : '#e9c79a'; c.fillRect(0, 0, this.back.width, this.back.height);
     if (im) {
-      const h = STAGE_W * im.naturalHeight / im.naturalWidth;
+      const h = this.wide ? HIGH : STAGE_W * im.naturalHeight / im.naturalWidth, full = im.naturalWidth / im.naturalHeight * h;
+      const top = STAGE_H - h, left = (W - full) / 2;                            // it stands on the bottom edge; a level shows the middle of it
       c.setTransform(k, 0, 0, k, X, Y);
-      const top = STAGE_H - h;                                                   // the picture stands on the bottom edge
-      if (Y + top * k > 0) { c.fillStyle = '#7a5a40'; c.fillRect(0, -400, STAGE_W, 400 + top + 1); }
       c.imageSmoothingQuality = 'high';
-      c.drawImage(im, 0, top, STAGE_W, h);
+      c.drawImage(im, left, top, full, h);
       for (const d of this.decor) this.standing(c, d, k, X, Y);
       c.setTransform(k, 0, 0, k, X, Y);
-      if (this.dim > 0.004) { c.fillStyle = `rgba(38,26,54,${this.dim})`; c.fillRect(-2, top - 2, STAGE_W + 4, h + 4); }
-    } else { c.fillStyle = '#e9c79a'; c.fillRect(0, 0, this.back.width, this.back.height); }
+      if (this.dim > 0.004) { c.fillStyle = `rgba(38,26,54,${this.dim})`; c.fillRect(left - 100, top - 600, full + 200, h + 600); }
+    }
     if (!game) return;
     const { things, where } = game;
     for (let i = 0; i < things.length; i++) {
       if (where[i] !== 'room' || this.hidden.has(i)) continue;
-      this.thing(c, things[i], this.off.get(i), k, X, Y);
+      const t = things[i], o = this.off.get(i), x = X + (t.x + (o?.x || 0)) * k;
+      if (x < -110 * k || x > this.back.width + 110 * k) continue;               // not on the screen
+      this.thing(c, t, o, k, X, Y, this.flat ? 0 : (1 - this.lit[i]) * SHADE);
     }
   }
 
@@ -158,7 +265,7 @@ export class Scene {
     if (!im) return;
     const z = d.size / Math.max(s.w, s.h) * d.pop * k, x = X + d.x * k, y = Y + (d.y - s.h * d.size / Math.max(s.w, s.h) / 2) * k;
     if (sh) {
-      const [sx, sy, sw, shh, pad] = s.shadow, q = 4 / catalog.px;
+      const [sx, sy, sw, shh, pad] = s.shadow, q = 4 / s.px;
       c.globalAlpha = 0.5;
       c.setTransform(z, 0, 0, z, x + 1.2 * k, y + 2 * k);
       c.drawImage(sh, sx, sy, sw, shh, -s.w / 2 - pad * q, -s.h / 2 - pad * q, sw * q, shh * q);
@@ -175,7 +282,7 @@ export class Scene {
     this.tween(420, (t) => { d.pop = Math.max(0.01, ease.back(t)); });
   }
 
-  thing(c, t, o, k, X, Y) {
+  thing(c, t, o, k, X, Y, shade = 0) {
     const s = catalog.shapes[t.sprite];
     const im = pics[`atlas/${s.room}.webp`], sh = pics[`atlas/${s.room}_s.webp`];
     if (!im) return;
@@ -184,7 +291,7 @@ export class Scene {
     const lift = 1 + (o?.lift || 0);
     if (o?.alpha !== undefined) c.globalAlpha = o.alpha;
     if (sh) {                                                                    // the soft shadow it throws on whatever lies below
-      const [sx, sy, sw, shh, pad] = s.shadow, q = 4 / catalog.px;               // shadow pictures are a quarter of the size
+      const [sx, sy, sw, shh, pad] = s.shadow, q = 4 / s.px;                     // shadow pictures are a quarter of the size
       c.globalAlpha *= 0.62;
       c.setTransform(cos * f, sin * f, -sin, cos, X + (x + 1.6 * lift) * k, Y + (y + 4.2 * lift) * k);
       c.drawImage(sh, sx, sy, sw, shh, -s.w / 2 - pad * q, -s.h / 2 - pad * q, sw * q, shh * q);
@@ -194,6 +301,7 @@ export class Scene {
     const [ax, ay, aw, ah] = s.at;
     if (o?.glow) this.glow(c, s, o.glow);
     c.drawImage(im, ax, ay, aw, ah, -s.w / 2, -s.h / 2, s.w, s.h);
+    if (shade > 0.01) { c.globalAlpha = shade; c.drawImage(darkOf(s.room), ax / 4, ay / 4, aw / 4, ah / 4, -s.w / 2, -s.h / 2, s.w, s.h); }
     c.globalAlpha = 1;
   }
 
@@ -212,7 +320,7 @@ export class Scene {
       if (this.rims.size > 24) this.rims.clear();
       this.rims.set(s, rim);
     }
-    const old = c.globalAlpha, q = 1 / catalog.px;
+    const old = c.globalAlpha, q = 1 / s.px;
     c.globalAlpha = old * g.a;
     c.drawImage(rim.cv, -s.w / 2 - rim.m * q, -s.h / 2 - rim.m * q, rim.cv.width * q, rim.cv.height * q);
     c.globalAlpha = old;
@@ -242,18 +350,21 @@ export class Scene {
     this.set1(i, null);
   }
 
-  // the mess tumbles in at the start of a level
+  // The mess tumbles in at the start of a level. In a wide room the camera walks from the far end to the near one while it falls.
   async tumble(onLand) {
-    const { things, where } = this.game;
-    const waits = [];
-    const per = Math.min(16, 900 / things.length);
+    const { things, where, W } = Object.assign({ W: this.W }, { things: this.game.things, where: this.game.where });
+    const waits = [], n = things.length, walk = this.wide ? 750 + 430 * W / STAGE_W : 0, per = Math.min(16, (this.wide ? 420 : 900) / n);
+    this.flat = true;                                                              // no shade while everything is in the air
+    if (walk) { const lo = STAGE_W - W; this.view.x = lo; waits.push(this.camera(walk, (k) => { this.view.x = lo * (1 - ease.inOut(k)); }, 420)); }
     things.forEach((t, i) => {
       if (where[i] !== 'room') return;
-      const delay = i * per + Math.random() * 90, spin = (Math.random() - 0.5) * 2.4, from = -(t.y + 160 + Math.random() * 120);
+      const delay = i * per + (1 - t.x / W) * walk * 0.86 + Math.random() * 90, spin = (Math.random() - 0.5) * 2.4, from = -(t.y + 160 + Math.random() * 120);
       this.off.set(i, { y: -2000 });
       waits.push(this.tween(620, (k) => { const e = ease.bounce(k); this.set1(i, { y: from * (1 - e), rot: spin * (1 - Math.min(1, k * 1.5)), lift: 3 * (1 - e) }); }, delay).then(() => { this.set1(i, null); onLand?.(i); }));
     });
     await Promise.all(waits);
+    this.flat = false;
+    this.run();
   }
 
   // a second load pours out of a box that comes in from the side

@@ -5,13 +5,13 @@
 //   2. It can be filled with the free places left on the shelf, whatever the player does with the other boxes.
 //   3. Things on the shelf can always go back to where they lay. So every level can be finished from every position.
 
-export const STAGE_W = 393;
+export const STAGE_W = 393;                  // one screen. A room can be wider than that: rules.width
 export const STAGE_H = 852;
 export const CELL = 3;                       // the room is a grid of 3 x 3 point cells
-const GW = Math.ceil(STAGE_W / CELL);
 const GH = Math.ceil(STAGE_H / CELL);
+const columns = (width) => Math.ceil(width / CELL);
 
-export const FREE = 0.52;                    // share of a thing that must be uncovered before it can be picked up
+export const FREE = 0.86;                    // share that must be uncovered before a thing can be picked up: only a touching corner is forgiven
 export const SIGHT = 0.14;                   // share that must be uncovered before a box may ask for it
 export const SIGHT_CELLS = 16;               // ... and at least this many cells, so it is never just a sliver
 
@@ -46,7 +46,8 @@ export function random(seed) {
 // ---------- which cells a thing covers ----------
 
 // shape = { w, h: size in stage points, mw, mh: mask size, mask: Uint8Array of 0/1 }
-export function cellsOf(shape, x, y, rot = 0, flip = false, scale = 1) {
+export function cellsOf(shape, x, y, rot = 0, flip = false, scale = 1, width = STAGE_W) {
+  const GW = columns(width);
   const w = shape.w * scale, h = shape.h * scale;
   const cos = Math.cos(rot), sin = Math.sin(rot);
   const ex = (Math.abs(w * cos) + Math.abs(h * sin)) / 2, ey = (Math.abs(w * sin) + Math.abs(h * cos)) / 2;
@@ -72,7 +73,8 @@ export function cellsOf(shape, x, y, rot = 0, flip = false, scale = 1) {
 
 // Things are numbered from the bottom of the pile to the top, so a higher number always lies above a lower one.
 export class Pile {
-  constructor(cells) {
+  constructor(cells, width = STAGE_W) {
+    const GW = this.gw = columns(width);
     this.cells = cells;
     this.n = cells.length;
     this.here = new Uint8Array(this.n).fill(1);
@@ -127,7 +129,7 @@ export class Pile {
   }
   at(x, y) {
     const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL);
-    return gx < 0 || gy < 0 || gx >= GW || gy >= GH ? -1 : this.top[gy * GW + gx];
+    return gx < 0 || gy < 0 || gx >= this.gw || gy >= GH ? -1 : this.top[gy * this.gw + gx];
   }
 }
 
@@ -169,12 +171,13 @@ export function fits(box, thing) {
 
 export class Game {
   // things: from the bottom of the pile to the top: { kind, cls, sprite, x, y, rot, flip, scale, color:{}, tags:{} }
-  // rules: { slots, open, need:[lo,hi], dig: how many things lie in the way of a typical box, mix:{name:1,...} }
+  // rules: { width, slots, open, need:[lo,hi], dig: how many things lie in the way of a typical box, mix:{name:1,...} }
   constructor(things, shapes, rules, seed, saved = null) {
     this.things = things;
     this.rules = rules;
     this.rng = random(seed);
-    this.pile = new Pile(things.map((t) => cellsOf(shapes[t.sprite], t.x, t.y, t.rot, t.flip, t.scale)));
+    this.width = rules.width || STAGE_W;
+    this.pile = new Pile(things.map((t) => cellsOf(shapes[t.sprite], t.x, t.y, t.rot, t.flip, t.scale, this.width)), this.width);
     this.where = things.map((t) => (t.late ? 'away' : 'room'));          // room | shelf | box | gone | away (still to come)
     this.first = things.filter((t) => t.kind === 'thing' && !t.late).length;
     things.forEach((t, i) => { if (t.late) this.pile.take(i); });
@@ -370,9 +373,9 @@ export class Game {
     while (need > 0) {
       pool = pool.filter((i) => pile.here[i] && suits(i));
       if (!pool.length) { ok = false; break; }
-      let best = -1, bestCost = 1e9, bestLift = null;
-      for (const i of pool) {
-        if (pile.isFree(i)) { best = i; bestCost = 0; bestLift = []; break; }
+      let best = pool.findIndex((i) => pile.isFree(i)), bestCost = 1e9, bestLift = [];
+      if (best >= 0) best = pool[best];
+      else for (const i of pool.sort((a, b) => pile.share(b) - pile.share(a)).slice(0, 7)) {          // the ones that lie most in the open are the cheapest
         const l = [];
         const can = uncover(pile, i, cheap, l);
         for (let k = l.length - 1; k >= 0; k--) pile.put(l[k]);
@@ -491,11 +494,12 @@ export class Game {
 
   // ---------- the helping paw: what would a careful player do now? ----------
 
-  advice() {
+  // near(i) = true for things that are on the screen: they are shown first
+  advice(near = null) {
     const items = this.remaining();
     const ready = items.filter((i) => this.where[i] === 'room' && this.pile.isFree(i) && this.boxFor(i) >= 0);
     if (ready.length) {
-      ready.sort((a, b) => this.pile.seen[b] - this.pile.seen[a]);
+      ready.sort((a, b) => (near ? near(b) - near(a) : 0) || this.pile.seen[b] - this.pile.seen[a]);
       return { type: 'take', i: ready[0], count: ready.length };
     }
     let best = null;
@@ -540,9 +544,10 @@ export class Game {
 // catalog: { classes: { id: { sprites:[index], size } }, shapes:[...], traits(sprite) -> {color,tags} }
 export function makeMess(level, catalog, seed) {
   let best = null, bestScore = 1e9;
+  const width = level.rules.width || STAGE_W;
   for (let t = 0; t < 5; t++) {
     const mess = tryMess(level, catalog, seed + '/' + t);
-    const pile = new Pile(mess.map((m) => cellsOf(catalog.shapes[m.sprite], m.x, m.y, m.rot, m.flip, m.scale)));
+    const pile = new Pile(mess.map((m) => cellsOf(catalog.shapes[m.sprite], m.x, m.y, m.rot, m.flip, m.scale, width)), width);
     const n = mess.length;
     let pinned = 0, unseen = 0;
     mess.forEach((m, i) => { if (m.late) pile.take(i); });
@@ -553,31 +558,39 @@ export function makeMess(level, catalog, seed) {
   return best;
 }
 
+// where the floor begins at this place of a room with corners
+function floorAt(line, x) {
+  for (let k = 1; k < line.length; k++) if (x <= line[k][0]) { const [a, ya] = line[k - 1], [b, yb] = line[k]; return ya + (yb - ya) * Math.max(0, x - a) / (b - a); }
+  return line[line.length - 1][1];
+}
+
 function tryMess(level, catalog, seed) {
   const rng = random(seed);
   // how many of each class
   const classes = rng.shuffle(level.classes.slice()).slice(0, level.kinds);
   const [lo, hi] = level.counts;
-  const amount = classes.map(() => lo);
-  let left = level.things - lo * classes.length;
+  const most = classes.map((c) => (catalog.classes[c].big ? 2 + Math.round((level.wide || 1) / 1.5) : hi));      // only a few of the big ones
+  const amount = classes.map((c, k) => Math.min(lo, most[k]));
+  let left = level.things - amount.reduce((a, b) => a + b, 0);
   while (left > 0) {
-    const open = amount.map((a, k) => (a < hi ? k : -1)).filter((k) => k >= 0);
+    const open = amount.map((a, k) => (a < most[k] ? k : -1)).filter((k) => k >= 0);
     if (!open.length) break;
     amount[rng.pick(open)]++; left--;
   }
-  const { x0, y0, x1, y1 } = level.floor;
+  const { x0, y0, x1, y1, line } = level.floor;
   const area = (x1 - x0) * (y1 - y0);
 
-  // every class is spread over all layers of the pile, so no class lies only at the bottom
+  // every class is spread over all layers of the pile, so no class lies only at the bottom. Big things never lie right at the bottom.
   const L = level.layers.length;
   const parts = [];
   classes.forEach((c, k) => {
     const sprites = rng.shuffle(catalog.classes[c].sprites.slice()).slice(0, level.designs || 4);
-    const start = rng();
+    const start = rng(), big = catalog.classes[c].big;
     for (let j = 0; j < amount[k]; j++) {
       const pos = (j + start) / amount[k] % 1;
       let layer = 0, sum = 0;
       for (let q = 0; q < L; q++) { sum += level.layers[q]; if (pos < sum) { layer = q; break; } layer = q; }
+      if (big && L > 1 && layer === 0) layer = 1;
       parts.push({ kind: 'thing', cls: c, sprite: sprites[j % sprites.length], layer });
     }
   });
@@ -591,7 +604,7 @@ function tryMess(level, catalog, seed) {
     }
   }
   let mass = 0;
-  for (const p of parts) if (!p.late) mass += catalog.shapes[p.sprite].area;
+  for (const p of parts) mass += catalog.shapes[p.sprite].area * (p.late ? 0.5 : 1);
   const scale = Math.min(level.maxScale || 1.5, Math.max(level.minScale || 0.8, Math.sqrt(level.cover * area / mass)));
 
   const placed = [];
@@ -605,16 +618,18 @@ function tryMess(level, catalog, seed) {
     const hw = (Math.abs(w * Math.cos(p.rot)) + Math.abs(h * Math.sin(p.rot))) / 2, hh = (Math.abs(w * Math.sin(p.rot)) + Math.abs(h * Math.cos(p.rot))) / 2;
     let bx = 0, by = 0, far = -1;
     const keep = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v));
+    const from = p.late ? Math.max(x0, x1 - 1.25 * STAGE_W) : x0;                                  // a second load is poured out at the right end
+    const down = (x, y) => (line ? keep(Math.max(y, floorAt(line, x - hw * 0.6) - hh + 16, floorAt(line, x + hw * 0.6) - hh + 16), y0 + hh, y1 - hh) : y);      // not on the wall in the corners
     if (p.layer > 0 && p.kind === 'thing' && !p.late && rng() < (level.heap || 0)) {               // lay it right on top of something
       const under = placed.filter((q) => q.kind === 'thing' && q.layer < p.layer && q.cls !== p.cls && (q.load || 0) < (p.layer > 1 ? 2 : 1));
       if (under.length) {
         const q = rng.pick(under), a = rng() * Math.PI * 2, d = rng() * 0.36 * q.r;
         q.load = (q.load || 0) + 1;
-        bx = keep(q.x + Math.cos(a) * d, x0 + hw, x1 - hw); by = keep(q.y + Math.sin(a) * d * 0.8, y0 + hh, y1 - hh); far = 9;
+        bx = keep(q.x + Math.cos(a) * d, x0 + hw, x1 - hw); by = down(bx, keep(q.y + Math.sin(a) * d * 0.8, y0 + hh, y1 - hh)); far = 9;
       }
     }
     for (let t = 0; t < tries && far < 9; t++) {
-      const x = x0 + hw + rng() * Math.max(1, x1 - x0 - 2 * hw), y = y0 + hh + rng() * Math.max(1, y1 - y0 - hh * 2);      // nothing may hide behind the shelf
+      const x = from + hw + rng() * Math.max(1, x1 - from - 2 * hw), y = down(x, y0 + hh + rng() * Math.max(1, y1 - y0 - hh * 2));      // nothing may hide behind the shelf
       let d = 1e9;
       for (const q of placed) {
         const same = q.layer === p.layer;

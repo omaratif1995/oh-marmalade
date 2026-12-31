@@ -5,7 +5,7 @@ The cat makes a mess. You tidy up.
 
 **Play:** https://omaratif1995.github.io/oh-marmalade/
 
-- 48 levels in six rooms, a new mess every day, and as many extra messes as you like
+- 48 levels in six rooms that grow from one screen to three, a new mess every day, and as many extra messes as you like
 - No ads, nothing to buy, no account. Nothing leaves the phone
 - Works without internet once it has been opened
 
@@ -17,10 +17,14 @@ The cat makes a mess. You tidy up.
 ## How it plays
 
 The boxes at the top say what they want: a thing, a colour, a group ("It gives light"), a shadow, a riddle, exactly one design, or a
-label that fades and must be remembered. Find it in the pile and tap it. If something lies on top, move that first: it waits on the
-shelf, which has six places. One thing too many, and Marmalade sweeps the shelf clean.
+label that fades and must be remembered. Find it in the pile and tap it. A thing with something on top of it lies in the shade and
+cannot be taken: move the top one first. It waits on the shelf, which has six places. One thing too many, and Marmalade sweeps the
+shelf clean.
 
-Three stars: the room is tidy, the shelf never came down, and at most three things were moved without need.
+**The rooms grow.** The first levels fit on one screen. Then the same room turns out to be wider than the screen: swipe to look around,
+pinch to step back or come closer. The last room is three screens wide and holds 240 things. A little map shows where things still lie.
+
+Three stars: the room is tidy, the shelf never came down, and at most three things were moved without need (a few more in big rooms).
 
 No two evenings are the same: he sleeps on the pile, drags in a second box half way through, the lights go out and the finger becomes
 the torch, something runs through the room, and at the end he takes one thing from the shelves and asks which. Every weekday has its
@@ -34,7 +38,7 @@ first level. The letter is only inside the link, behind the "#": it is never upl
 Many games of this kind ask for things that lie hidden at the bottom of the pile, so the shelf fills up and an advert is the only way
 out. This one makes three promises:
 
-1. When a box opens, everything it asks for is at least partly in sight.
+1. When a box opens, everything it asks for is at least partly in sight, somewhere in the room.
 2. It can be filled with the free places left on the shelf.
 3. Things on the shelf can always go back where they lay. So every level can be finished from every position.
 
@@ -45,8 +49,8 @@ out. This one makes three promises:
 | | |
 |---|---|
 | `js/engine.js` | the rules: the pile, the boxes, the fair dealer. No page needed |
-| `js/levels.js` | rooms, difficulty, daily mess |
-| `js/catalog.js` | names, groups and riddles of the 96 kinds of objects |
+| `js/levels.js` | rooms, how wide and how full every level is, difficulty, daily mess |
+| `js/catalog.js` | names, groups and riddles of the 114 kinds of objects |
 | `js/story.js` | keepsakes, titles, outfits, tricks |
 | `js/link.js` | the letter, and the stars that travel along when an iPhone adds the game to its home screen |
 | `js/scene.js`, `js/main.js`, `js/audio.js` | drawing, game flow, sound (all of it made live from notes) |

@@ -20,6 +20,9 @@ export const KINDS = {
     donut: ['Donut', 'Donuts', 'Sweet, and missing its middle'],
     spoon: ['Wooden spoon', 'Wooden spoons', 'It stirs all day and never gets dizzy'],
     eggcup: ['Egg cup', 'Egg cups', 'A tiny throne for breakfast'],
+    stockpot: ['Big pot', 'Big pots', 'Soup for twenty, or for one very hungry cat'],
+    shoppingbag: ['Shopping bag', 'Shopping bags', 'Goes out empty and comes home full'],
+    stool: ['Stool', 'Stools', 'It makes everybody a little taller'],
   },
   living: {
     book: ['Book', 'Books', 'Full of leaves, but not a tree'],
@@ -38,6 +41,9 @@ export const KINDS = {
     phone: ['Telephone', 'Telephones', 'It has a ring, but no finger'],
     umbrella: ['Umbrella', 'Umbrellas', 'Goes up when the rain comes down'],
     key: ['Key', 'Keys', 'It has teeth, but never bites'],
+    suitcase: ['Suitcase', 'Suitcases', 'It sees the world and never buys a ticket'],
+    gramophone: ['Gramophone', 'Gramophones', 'A golden flower that sings old songs'],
+    armchair: ['Armchair', 'Armchairs', 'It has arms and legs, but it only wants to be sat on'],
   },
   playroom: {
     teddy: ['Teddy bear', 'Teddy bears', 'Always stuffed, never hungry'],
@@ -56,6 +62,9 @@ export const KINDS = {
     guitar: ['Ukulele', 'Ukuleles', 'Four strings and a holiday mood'],
     yoyo: ['Yo-yo', 'Yo-yos', 'It goes down, changes its mind, comes back up'],
     balloon: ['Balloon', 'Balloons', 'Full of air and afraid of needles'],
+    rockinghorse: ['Rocking horse', 'Rocking horses', 'Gallops all day and never leaves the room'],
+    dollhouse: ['Doll house', 'Doll houses', 'A whole house, and nobody pays the rent'],
+    schoolbag: ['School bag', 'School bags', 'Carries books, snacks and forgotten homework'],
   },
   garden: {
     wateringcan: ['Watering can', 'Watering cans', 'A rain cloud with a handle'],
@@ -74,6 +83,9 @@ export const KINDS = {
     butterfly: ['Butterfly', 'Butterflies', 'It used to be a caterpillar'],
     basket: ['Basket', 'Baskets', 'Never put all your eggs in it'],
     chilli: ['Chilli', 'Chillies', 'Small, shiny, and it bites back'],
+    wheelbarrow: ['Wheelbarrow', 'Wheelbarrows', 'One wheel, two handles, and you are the engine'],
+    ladder: ['Ladder', 'Ladders', 'Full of steps, but it never walks'],
+    sack: ['Sack of soil', 'Sacks of soil', 'Breakfast, lunch and dinner for plants'],
   },
   beach: {
     shell: ['Seashell', 'Seashells', 'Hold it to your ear and hear the sea'],
@@ -92,6 +104,9 @@ export const KINDS = {
     bottle: ['Bottle post', 'Bottle post', 'A letter that travels by sea'],
     fish: ['Fish', 'Fish', 'Always wet, and never minds'],
     pineapple: ['Pineapple', 'Pineapples', 'It wears a crown and rules the fruit bowl'],
+    deckchair: ['Deck chair', 'Deck chairs', 'Hard to open, impossible to leave'],
+    surfboard: ['Surfboard', 'Surfboards', 'It lies on the water, and you stand on it'],
+    coolbox: ['Cool box', 'Cool boxes', 'A little winter for a summer day'],
   },
   winter: {
     mitten: ['Mitten', 'Mittens', 'A glove where the fingers share a room'],
@@ -110,6 +125,9 @@ export const KINDS = {
     sweater: ['Sweater', 'Sweaters', 'It was a ball of wool once'],
     sled: ['Sled', 'Sleds', 'Loves going down, hates going up'],
     owl: ['Owl', 'Owls', 'Wide awake when you are asleep'],
+    firtree: ['Christmas tree', 'Christmas trees', 'It wears its best jewellery once a year'],
+    skis: ['Skis', 'Skis', 'Two long shoes in a hurry to get downhill'],
+    logbasket: ['Firewood', 'Firewood', 'It warms you twice: when you chop it and when it burns'],
   },
 };
 
@@ -118,30 +136,31 @@ export const GROUPS = {
   eat: ['You can eat it', 'cupcake croissant cheese lemon apple donut carrot tomato chilli icecream melon pineapple candycane gingerbread', 'jam eggcup pumpkin mushroom milk fish'],
   sweet: ['Something sweet', 'cupcake donut icecream candycane gingerbread jam', 'croissant melon pineapple apple'],
   breakfast: ['For breakfast', 'croissant eggcup milk jam toaster mug', 'apple cheese teapot pan spoon donut cupcake lemon'],
-  cook: ['For cooking', 'rollingpin pan spoon ovenglove', 'toaster teapot chilli eggcup'],
+  cook: ['For cooking', 'rollingpin pan spoon ovenglove stockpot', 'toaster teapot chilli eggcup'],
   drink: ['It holds a drink', 'mug teapot milk thermos', 'bottle wateringcan bucket'],
   wear: ['You can wear it', 'glasses slippers headphones crown boots sunhat sunglasses flipflops mitten woolhat scarf skate socks sweater', 'ovenglove mask swimring'],
   twos: ['Comes in twos', 'slippers boots flipflops socks', 'glasses sunglasses headphones skate mitten'],
-  music: ['It makes music', 'radio drum guitar bell', 'headphones phone clock'],
+  music: ['It makes music', 'radio drum guitar bell gramophone', 'headphones phone clock'],
   light: ['It gives light', 'candle lamp lantern', 'camera'],
-  wheels: ['It has wheels', 'car train', ''],
+  wheels: ['It has wheels', 'car train wheelbarrow', ''],
   fly: ['It can fly', 'kite rocket butterfly balloon owl', 'duck'],
   alive: ['It is alive', 'snail butterfly crab fish owl starfish', 'cactus flowerpot shell mushroom duck'],
-  grow: ['It grows', 'carrot tomato pumpkin chilli mushroom flowerpot apple lemon cactus pineapple melon', 'pinecone'],
-  sea: ['It belongs to the sea', 'shell starfish anchor crab fish boat', 'bottle mask swimring duck bucket'],
-  warm: ['Keeps you warm', 'mitten woolhat scarf socks sweater slippers', 'thermos ovenglove teapot mug candle skate cushion yarn boots'],
-  soft: ['Soft and cosy', 'cushion teddy yarn scarf socks slippers mitten woolhat sweater', 'owl ovenglove'],
+  grow: ['It grows', 'carrot tomato pumpkin chilli mushroom flowerpot apple lemon cactus pineapple melon', 'pinecone firtree'],
+  sea: ['It belongs to the sea', 'shell starfish anchor crab fish boat', 'bottle mask swimring duck bucket surfboard'],
+  warm: ['Keeps you warm', 'mitten woolhat scarf socks sweater slippers', 'thermos ovenglove teapot mug candle skate cushion yarn boots logbasket armchair'],
+  soft: ['Soft and cosy', 'cushion teddy yarn scarf socks slippers mitten woolhat sweater armchair', 'owl ovenglove'],
   power: ['It needs electricity', 'toaster lamp radio', 'headphones phone robot camera clock'],
   see: ['It helps you see', 'glasses sunglasses lamp lantern candle', 'mask camera'],
-  play: ['Made for playing', 'teddy car robot ball kite train duck dice top rocket yoyo', 'drum balloon crown guitar pencil swimring sled bucket boat snowglobe'],
-  face: ['It has a face', 'teddy robot duck gnome snail crab fish owl snowman gingerbread', 'clock butterfly slippers swimring boots starfish'],
+  play: ['Made for playing', 'teddy car robot ball kite train duck dice top rocket yoyo rockinghorse dollhouse', 'drum balloon crown guitar pencil swimring sled bucket boat snowglobe surfboard'],
+  face: ['It has a face', 'teddy robot duck gnome snail crab fish owl snowman gingerbread', 'clock butterfly slippers swimring boots starfish rockinghorse'],
   round: ['Round things', 'ball yarn tomato donut yoyo apple', 'lemon pumpkin cheese balloon snowglobe swimring pan clock drum cactus dice shell top'],
   rings: ['It rings or dings', 'clock phone bell', 'toaster radio train duck'],
-  handle: ['It has a handle', 'mug teapot pan umbrella wateringcan trowel basket bucket lantern spoon rollingpin', 'thermos radio candle sled guitar mask camera'],
-  wood: ['Made of wood', 'rollingpin spoon birdhouse sled guitar pencil top', 'frame radio basket yoyo boat drum pinecone'],
-  gardener: ['For the gardener', 'wateringcan trowel flowerpot boots', 'gnome basket sunhat birdhouse lantern'],
-  sun: ['For a sunny day', 'sunglasses sunhat sunscreen icecream flipflops', 'umbrella bucket swimring melon kite ball mask pineapple'],
-  snow: ['For a snowy day', 'sled skate mitten woolhat scarf', 'snowman socks thermos boots sweater'],
+  handle: ['It has a handle', 'mug teapot pan umbrella wateringcan trowel basket bucket lantern spoon rollingpin stockpot suitcase coolbox wheelbarrow', 'thermos radio candle sled guitar mask camera shoppingbag schoolbag logbasket'],
+  wood: ['Made of wood', 'rollingpin spoon birdhouse sled guitar pencil top stool ladder rockinghorse', 'frame radio basket yoyo boat drum pinecone dollhouse skis gramophone deckchair logbasket firtree suitcase armchair'],
+  gardener: ['For the gardener', 'wateringcan trowel flowerpot boots wheelbarrow sack', 'gnome basket sunhat birdhouse lantern ladder'],
+  sun: ['For a sunny day', 'sunglasses sunhat sunscreen icecream flipflops deckchair', 'umbrella bucket swimring melon kite ball mask pineapple surfboard coolbox'],
+  carry: ['For carrying things', 'suitcase schoolbag shoppingbag basket bucket coolbox wheelbarrow', 'sack logbasket'],
+  snow: ['For a snowy day', 'sled skate mitten woolhat scarf skis', 'snowman socks thermos boots sweater firtree logbasket'],
 };
 
 export const COLOURS = {
@@ -159,10 +178,15 @@ export const homeOf = {};
 export const wordsOf = {};
 for (const [room, kinds] of Object.entries(KINDS)) for (const [k, w] of Object.entries(kinds)) { homeOf[k] = room; wordsOf[k] = { one: w[0], many: w[1], riddle: w[2] }; }
 
+// The big ones. There are only a few of each in a level, and they lie on the small ones.
+export const BIG = new Set('stockpot shoppingbag stool suitcase gramophone armchair rockinghorse dollhouse schoolbag wheelbarrow ladder sack deckchair surfboard coolbox firtree skis logbasket'.split(' '));
+
 // Lying things may be turned further than standing ones. Things that would look odd in a mirror stay as they are.
 const TILT = { pan: 1.2, spoon: 1.2, rollingpin: 1.0, key: 1.2, pencil: 1.2, trowel: 1.1, starfish: 1.5, dice: 0.8, ball: 1.4, lemon: 1.0, apple: 0.5, book: 0.8, cushion: 0.7, donut: 0.9, kite: 0.7, glasses: 0.5, sunglasses: 0.5,
   carrot: 1.2, chilli: 1.4, butterfly: 0.9, shell: 0.9, fish: 0.6, melon: 0.6, bottle: 1.0, candycane: 1.0, gingerbread: 0.7, mitten: 0.8, socks: 0.6, sweater: 0.6, pinecone: 1.0, anchor: 0.7, swimring: 0.7, guitar: 0.9, umbrella: 0.4, yoyo: 0.6,
-  flowerpot: 0.16, candle: 0.14, lamp: 0.22, lantern: 0.22, cactus: 0.18, mug: 0.3, teapot: 0.25, eggcup: 0.18, icecream: 0.6 };
+  flowerpot: 0.16, candle: 0.14, lamp: 0.22, lantern: 0.22, cactus: 0.18, mug: 0.3, teapot: 0.25, eggcup: 0.18, icecream: 0.6,
+  stockpot: 0.2, shoppingbag: 0.16, stool: 0.2, suitcase: 0.25, gramophone: 0.16, armchair: 0.14, rockinghorse: 0.16, dollhouse: 0.12, schoolbag: 0.25, wheelbarrow: 0.18, ladder: 0.3, sack: 0.16, deckchair: 0.2, surfboard: 0.9, coolbox: 0.22,
+  firtree: 0.16, skis: 0.3, logbasket: 0.16 };
 
 function unpack(text, count) {
   const raw = typeof atob === 'function' ? atob(text) : Buffer.from(text, 'base64').toString('binary');
@@ -176,10 +200,10 @@ export function buildCatalog(data) {
   data.sprites.forEach((s, i) => {
     const [mw, mh, bits] = s.m;
     const mask = unpack(bits, mw * mh);
-    const w = s.at[2] / data.px, h = s.at[3] / data.px;
+    const px = s.px || data.px, w = s.at[2] / px, h = s.at[3] / px;             // picture points per screen point
     let on = 0; for (const m of mask) on += m;
-    shapes.push({ w, h, mw, mh, mask, area: w * h * on / (mw * mh), cls: s.c, room: s.a, at: s.at, shadow: s.s });
-    (classes[s.c] ||= { sprites: [], tilt: TILT[s.c] ?? 0.3 }).sprites.push(i);
+    shapes.push({ w, h, px, mw, mh, mask, area: w * h * on / (mw * mh), cls: s.c, room: s.a, at: s.at, shadow: s.s });
+    (classes[s.c] ||= { sprites: [], tilt: TILT[s.c] ?? 0.3, big: BIG.has(s.c) }).sprites.push(i);
     const color = {};
     for (const [c, v] of Object.entries(s.col)) if (COLOURS[c]) color[c] = v;
     traits.push({ color, tags: tagsOf[s.c] || {} });

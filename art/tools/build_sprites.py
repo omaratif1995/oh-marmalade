@@ -15,9 +15,10 @@ ART = os.path.dirname(HERE)
 ROOT = os.path.dirname(ART)
 RAW = os.path.join(ART, "raw")
 sys.path.insert(0, ART)
-from objects import ROOMS
+from objects import ROOMS, BIG
 
 PX = 4.0          # picture points per screen point
+PX_BIG = 3.0      # ... for the big things
 MASK = 2.4        # screen points per outline cell
 SHEET_W = 2048
 SH = 4            # shadows are kept at a quarter of the size
@@ -94,8 +95,9 @@ def scale(img, w, h):
     return (g.clip(0, 1) * 255).round().astype(np.uint8)
 
 
-# single designs that came out wrong: an orange among the carrots, a table among the sleds, a doll among the gingerbread men
-SKIP = {("carrot", 3), ("sled", 3), ("gingerbread", 3)}
+# single designs that came out wrong: an orange among the carrots, a table among the sleds, a doll among the gingerbread men, a deck
+# chair with a pole too many
+SKIP = {("carrot", 3), ("sled", 3), ("gingerbread", 3), ("deckchair", 3)}
 
 NAMES = ["red", "orange", "yellow", "green", "blue", "purple", "pink", "brown", "white", "black"]
 
@@ -181,16 +183,17 @@ def main():
             four, bad = cut(kind)
             notes += bad
             longest = max(max(p.shape[:2]) for p in four if p is not None) if any(p is not None for p in four) else 1
+            px = PX_BIG if size >= BIG else PX
             for v, p in enumerate(four):
                 if p is None or (kind, v) in SKIP:
                     continue
                 own = max(p.shape[:2])
-                k = size * PX / (longest * 0.5 + own * 0.5)                # keep small differences inside a kind, not big ones
+                k = size * px / (longest * 0.5 + own * 0.5)                # keep small differences inside a kind, not big ones
                 w, h = max(8, round(p.shape[1] * k)), max(8, round(p.shape[0] * k))
                 img = scale(p, w, h)
                 share = colours(img)
-                mw, mh, on, bits = outline(img, w / PX, h / PX)
-                items.append({"img": img, "c": kind, "v": v, "w": w, "h": h, "m": [mw, mh, bits], "col": tags(share), "share": share})
+                mw, mh, on, bits = outline(img, w / px, h / px)
+                items.append({"img": img, "c": kind, "v": v, "w": w, "h": h, "m": [mw, mh, bits], "col": tags(share), "share": share, "px": px})
         if not items:
             print(room, "nothing to do", notes)
             continue
@@ -214,7 +217,7 @@ def main():
         s[..., 3] = (dark.clip(0, 1) * 255).round()
         Image.fromarray(s).save(os.path.join(ROOT, "assets", "atlas", room + "_s.webp"), quality=60, alpha_quality=70, method=6)
         data["sprites"] = [q for q in data["sprites"] if q["a"] != room] + [
-            {"c": t["c"], "v": t["v"], "a": room, "at": t["at"], "s": t["sat"], "m": t["m"], "col": t["col"]} for t in items]
+            {"c": t["c"], "v": t["v"], "a": room, "at": t["at"], "s": t["sat"], "m": t["m"], "col": t["col"], **({} if t["px"] == PX else {"px": t["px"]})} for t in items]
         # the check picture
         cols, cell = 8, 176
         rows = (len(items) + cols - 1) // cols
