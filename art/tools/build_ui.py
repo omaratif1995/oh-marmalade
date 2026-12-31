@@ -197,6 +197,8 @@ def extras():
             blanket = j["name"] == "blanket"
             size = 150 if blanket else 58
             kind, group = ("blanket", "extras") if blanket else (j["names"][v], "keep")
+            better = None if blanket else b.fixed(kind)
+            p = p if better is None else better
             groups[group] = [g for g in groups[group] if (g[0], g[1]) != (kind, v if blanket else 0)]      # a later try replaces an earlier one
             groups[group].append((kind, v if blanket else 0, p, size))
     groups["extras"].append(("cat", 0, cutout("cat_sleep_b", solid=True), 140))
@@ -266,7 +268,7 @@ def ui():
             continue
         k = 260 / max(p.shape[:2])
         save(Image.fromarray(b.scale(p, round(p.shape[1] * k), round(p.shape[0] * k))), "ui/%s.webp" % name, 88)
-    im = Image.open(raw("ending_b")).convert("RGB")
+    im = Image.open(raw("ending_right")).convert("RGB")                             # comes from repair.py
     save(im.resize((900, round(900 * im.height / im.width)), Image.LANCZOS), "rooms/ending.webp", 82)
     im = Image.open(raw("home_b")).convert("RGB")
     im = im.crop((6, 420, im.width, im.height))                                       # a thin line on the left, and more sky than needed

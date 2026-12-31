@@ -1,6 +1,6 @@
 // Made by tools_make_sw.py from sw.template.js. Do not edit sw.js by hand.
 // Keeps the game on the phone, so it opens at once and works without internet.
-const VERSION = '8772c7c144';
+const VERSION = '891da05f27';
 const CODE_CACHE = `marmalade-code-${VERSION}`;
 const MEDIA_CACHE = 'marmalade-media';
 const CODE = [
@@ -27,24 +27,24 @@ const CODE = [
  "./js/version.js"
 ];
 const MEDIA = {
- "./assets/atlas/beach.webp": "d27efac2",
- "./assets/atlas/beach_s.webp": "f7ed9574",
+ "./assets/atlas/beach.webp": "ece56166",
+ "./assets/atlas/beach_s.webp": "60a7dbf3",
  "./assets/atlas/extras.webp": "cd2a6a1c",
  "./assets/atlas/extras_s.webp": "13fad22e",
- "./assets/atlas/garden.webp": "473484df",
- "./assets/atlas/garden_s.webp": "404e6410",
- "./assets/atlas/keep.webp": "aa7255b4",
- "./assets/atlas/keep_s.webp": "af0a40ea",
- "./assets/atlas/kitchen.webp": "5d9d4b18",
- "./assets/atlas/kitchen_s.webp": "899979f1",
- "./assets/atlas/living.webp": "b6fd494a",
- "./assets/atlas/living_s.webp": "2ba8e2d9",
- "./assets/atlas/party.webp": "4ce65174",
- "./assets/atlas/party_s.webp": "3fd4354d",
- "./assets/atlas/playroom.webp": "73f50526",
- "./assets/atlas/playroom_s.webp": "da2da44d",
- "./assets/atlas/winter.webp": "5e8bd459",
- "./assets/atlas/winter_s.webp": "2a32e93a",
+ "./assets/atlas/garden.webp": "7dfb3614",
+ "./assets/atlas/garden_s.webp": "579a55ca",
+ "./assets/atlas/keep.webp": "2c3e196c",
+ "./assets/atlas/keep_s.webp": "74aafa9b",
+ "./assets/atlas/kitchen.webp": "4600e8a9",
+ "./assets/atlas/kitchen_s.webp": "f1ef7bbc",
+ "./assets/atlas/living.webp": "d6f14b04",
+ "./assets/atlas/living_s.webp": "04dbe309",
+ "./assets/atlas/party.webp": "463f74da",
+ "./assets/atlas/party_s.webp": "a773ca27",
+ "./assets/atlas/playroom.webp": "ded7d4fd",
+ "./assets/atlas/playroom_s.webp": "04b61ad6",
+ "./assets/atlas/winter.webp": "7227636f",
+ "./assets/atlas/winter_s.webp": "66c9f269",
  "./assets/cat/back.webp": "e0bfbd69",
  "./assets/cat/box.webp": "3c83f0f9",
  "./assets/cat/crouch.webp": "3b48d02a",
@@ -99,7 +99,7 @@ const MEDIA = {
  "./assets/rooms/beach_small.webp": "b2d0eae1",
  "./assets/rooms/beach_wide.webp": "7d55acaf",
  "./assets/rooms/beach_wide_small.webp": "8c784e28",
- "./assets/rooms/ending.webp": "994639a0",
+ "./assets/rooms/ending.webp": "1f3b4bf9",
  "./assets/rooms/garden.webp": "9646fd1b",
  "./assets/rooms/garden_small.webp": "dca867b9",
  "./assets/rooms/garden_wide.webp": "e8f8b7bf",

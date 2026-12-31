@@ -1,0 +1,136 @@
+{
+ "jobs": [
+  {
+   "name": "new_eggcup",
+   "seed": 101,
+   "cut": true,
+   "prompt": "Sprite sheet of egg cups, in every egg cup stands one plain whole boiled egg. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a red egg cup with white dots, top right a blue egg cup, bottom left a yellow egg cup with a small painted flower, bottom right a green striped egg cup. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_slippers",
+   "seed": 101,
+   "cut": true,
+   "prompt": "Sprite sheet of pairs of cozy slippers, every pair is two equal slippers standing side by side. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left two pink bunny slippers, both with bunny ears, top right two blue fluffy slippers, bottom left two red tartan slippers, bottom right two green frog slippers, both with two round frog eyes. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_umbrella",
+   "seed": 101,
+   "cut": true,
+   "prompt": "Sprite sheet of open umbrellas lying on their side, each a simple smooth round dome of cloth with one thin straight wooden stick and one curved wooden handle. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a red umbrella, top right a blue umbrella with a pattern of small white clouds printed on the cloth, bottom left a yellow umbrella, bottom right a rainbow striped umbrella. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_gramophone",
+   "seed": 101,
+   "cut": true,
+   "prompt": "Sprite sheet of old gramophones: a square wooden box with a black record on it, a curved metal tube rises from the back of the box and holds one single big flower shaped horn, the narrow end of the horn is firmly fixed to this tube. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a gramophone with a golden horn, top right a gramophone with a red horn, bottom left a gramophone with a blue horn, bottom right a gramophone with a green horn. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_robot",
+   "seed": 101,
+   "cut": true,
+   "prompt": "Sprite sheet of old tin toy robots seen from the front, each with a square box head with two round dial eyes and a small lamp on top, a big square body with a round gauge, exactly two arms at the sides and exactly two legs with big square feet. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a red tin robot, top right a blue tin robot, bottom left a yellow tin robot, bottom right a purple tin robot. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_flipflops",
+   "seed": 101,
+   "cut": true,
+   "prompt": "Sprite sheet of pairs of flip-flops, every pair is two equal flip-flops lying side by side. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left two pink flip-flops, both with a small flower on the strap, top right two blue flip-flops, bottom left two yellow flip-flops, bottom right two green flip-flops. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_mitten",
+   "seed": 101,
+   "cut": true,
+   "prompt": "Sprite sheet of single knitted mittens with a big white snowflake, every mitten has one big rounded part for the fingers and exactly one thumb, the thumb is on the right side only. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a red mitten, top right a blue mitten, bottom left a green mitten, bottom right a purple mitten. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_candycane",
+   "seed": 101,
+   "cut": true,
+   "prompt": "Sprite sheet of classic Christmas candy canes, each one shaped like a walking stick: one long straight striped stick with one single rounded hook at the upper end, the hook bends only to the left side, like an upside down letter J. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a red and white striped candy cane, top right a green and white striped candy cane, bottom left a pink and white striped candy cane, bottom right a blue and white striped candy cane. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_fix",
+   "seed": 101,
+   "cut": true,
+   "names": [
+    "g_clover",
+    "fix_watch",
+    "p_medal",
+    "w_mouse"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, on a plain flat uniform light grey background, no ground shadow, no letters. The four objects: top left one green lucky clover with a short stem and exactly four big heart shaped leaves that form a cross like a plus sign, one leaf up, one leaf down, one leaf left, one leaf right, top right a golden pocket watch with a chain and a completely empty plain cream face without numbers and without hands, bottom left a round bronze medal with a completely plain empty middle on a red ribbon, bottom right a small grey knitted toy mouse with two round ears and one long thin tail behind it, seen from the side. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "ending_empty",
+   "seed": 97,
+   "size": "896x1344",
+   "refs": [
+    "ending_b.png"
+   ],
+   "prompt": "Exactly the same picture with the same open orange door, the same view of the sea with the sailing boat, the same happy orange cat with both front paws raised and two hind feet, the same brown suitcase, the same mat and the same drawing style. Only two things are different: all boots are gone, there are no boots at all, the mat on the left side and on the right side of the cat is completely empty. And the tail of the cat is completely hidden behind its body, no tail is visible, neither on the left side nor on the right side. No text."
+  },
+  {
+   "name": "new_slippers2",
+   "seed": 111,
+   "cut": true,
+   "prompt": "Sprite sheet of pairs of cozy slippers, every pair is two equal slippers standing side by side. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left two plain green felt slippers with a white pompom on both, top right two grey mouse slippers, both with two round ears, bottom left two yellow slippers with a small red heart on both, bottom right two purple velvet slippers. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_fondue",
+   "seed": 111,
+   "cut": true,
+   "prompt": "Sprite sheet of cheese fondue pots with melted yellow cheese, in every pot stands one long fork with its metal prongs down in the cheese and its brown wooden handle sticking out at the upper right, no bread on the handle. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a red pot, top right a blue pot, bottom left a green pot, bottom right an orange pot. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_suitcase",
+   "seed": 121,
+   "cut": true,
+   "refs": [
+    "ref_suitcase.png"
+   ],
+   "prompt": "Sprite sheet of old travel suitcases. Exactly four separate suitcases arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other. Every suitcase has exactly the same shape and the same view as the suitcase in the picture: wide, low and flat like real hand luggage, with leather corners, two metal clasps and one handle in the middle of the top. No stickers. Top left a brown leather suitcase, top right a red suitcase, bottom left a blue suitcase, bottom right a green tartan suitcase. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed, on a plain flat uniform light grey background, no ground shadow, no text."
+  },
+  {
+   "name": "new_birdhouse",
+   "seed": 121,
+   "cut": true,
+   "prompt": "Sprite sheet of small wooden birdhouses, each with one plain pitched roof with two sloping sides, exactly one round hole in the front wall and one short wooden perch below the hole. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a birdhouse with a red roof, top right a birdhouse with a blue roof, bottom left a birdhouse with a yellow roof, bottom right a birdhouse with a green roof. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_ladybird",
+   "seed": 121,
+   "cut": true,
+   "prompt": "Sprite sheet of cute ladybirds seen from the side, each with a round spotted shell, one black head with two big white friendly eyes and two short antennae on the left, and six short black legs below. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a red ladybird with black dots, top right a yellow ladybird with black dots, bottom left an orange ladybird with black dots, bottom right a pink ladybird with dark purple dots. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_krapfen",
+   "seed": 121,
+   "cut": true,
+   "prompt": "Sprite sheet of Berliner doughnuts, round balls of golden dough without any hole, the icing lies on the top half and runs down in soft drops. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a Berliner with powdered sugar on top and a dot of red jam, top right a Berliner with dark chocolate icing, bottom left a Berliner with pink icing and colourful sprinkles in the middle of the icing, bottom right a Berliner with white icing and one cherry on top. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_pretzel",
+   "seed": 121,
+   "cut": true,
+   "prompt": "Sprite sheet of soft pretzels, each one a single thick rope of dough twisted into the classic pretzel knot with exactly three holes, two holes above and one hole below, seen from the front. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a golden brown pretzel with white salt crystals, top right a pretzel with white icing and chopped almonds, bottom left a dark chocolate pretzel, bottom right a pretzel with pink icing and colourful sprinkles. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_luckypig",
+   "seed": 121,
+   "cut": true,
+   "prompt": "Sprite sheet of lucky pigs standing on four short legs, round body, small curly tail, two ears, two eyes and one big round pink snout with two nostrils that is clearly visible. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a pink pig with a green four leaf clover behind its ear, top right a pink pig with a small black top hat, bottom left a golden pig, bottom right a pink pig with a red bow on its head. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_photo",
+   "seed": 121,
+   "cut": true,
+   "names": [
+    "s_ticket",
+    "",
+    "",
+    ""
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, on a plain flat uniform light grey background, no ground shadow, no text. Four silver picture frames, upright, each one with a wide shiny silver rim and one photograph inside. The photograph shows a terrace at night with a stone balustrade, golden fireworks in the dark blue sky, and two people dancing close together in the middle, seen from far away as simple dark silhouettes, a man in a suit and a woman in a long dress. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  }
+ ]
+}

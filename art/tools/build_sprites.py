@@ -99,6 +99,26 @@ def scale(img, w, h):
 # chair with a pole too many
 SKIP = {("carrot", 3), ("sled", 3), ("gingerbread", 3), ("deckchair", 3)}
 
+# sheets that were drawn a second time, because things on the first one were wrong (art/tools/again.json)
+AGAIN = {k: "new_" + k for k in ("eggcup", "slippers", "umbrella", "suitcase", "gramophone", "robot", "flipflops", "mitten", "candycane", "birdhouse", "fondue", "krapfen", "pretzel", "ladybird", "luckypig")}
+
+
+def fixed(name, v=0):
+    """A single picture that was put right by hand (repair.py), or nothing."""
+    path = os.path.join(RAW, "fixed", "%s%d.png" % (name, v))
+    return np.array(Image.open(path).convert("RGBA")) if os.path.exists(path) else None
+
+
+def things(kind):
+    """The four designs of one kind, as they go into the game."""
+    four, notes = cut(AGAIN.get(kind, kind))
+    better = [fixed(kind, v) for v in range(4)]
+    return [p if q is None else q for p, q in zip(four, better)], notes
+
+
+# a rainbow has every colour: it may lie in each of these boxes, but no box ever needs it
+RAINBOW = {("umbrella", 3): {"red": 1, "orange": 1, "yellow": 1, "green": 1, "blue": 1, "purple": 1, "pink": 1}}
+
 NAMES = ["red", "orange", "yellow", "green", "blue", "purple", "pink", "brown", "white", "black"]
 
 
@@ -186,7 +206,7 @@ def main():
             if not os.path.exists(os.path.join(RAW, kind + ".mask.png")):
                 notes.append(kind + " not drawn yet")
                 continue
-            four, bad = cut(kind)
+            four, bad = things(kind)
             notes += bad
             longest = max(max(p.shape[:2]) for p in four if p is not None) if any(p is not None for p in four) else 1
             px = PX_BIG if size >= BIG else PX
@@ -199,7 +219,7 @@ def main():
                 img = scale(p, w, h)
                 share = colours(img)
                 mw, mh, on, bits = outline(img, w / px, h / px)
-                items.append({"img": img, "c": kind, "v": v, "w": w, "h": h, "m": [mw, mh, bits], "col": tags(share), "share": share, "px": px})
+                items.append({"img": img, "c": kind, "v": v, "w": w, "h": h, "m": [mw, mh, bits], "col": RAINBOW.get((kind, v)) or tags(share), "share": share, "px": px})
         if not items:
             print(room, "nothing to do", notes)
             continue
