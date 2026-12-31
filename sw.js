@@ -1,6 +1,6 @@
 // Made by tools_make_sw.py from sw.template.js. Do not edit sw.js by hand.
 // Keeps the game on the phone, so it opens at once and works without internet.
-const VERSION = '24cf4ed16e';
+const VERSION = '8772c7c144';
 const CODE_CACHE = `marmalade-code-${VERSION}`;
 const MEDIA_CACHE = 'marmalade-media';
 const CODE = [
@@ -45,7 +45,7 @@ const MEDIA = {
  "./assets/atlas/playroom_s.webp": "da2da44d",
  "./assets/atlas/winter.webp": "5e8bd459",
  "./assets/atlas/winter_s.webp": "2a32e93a",
- "./assets/cat/back.webp": "e0b829a3",
+ "./assets/cat/back.webp": "e0bfbd69",
  "./assets/cat/box.webp": "3c83f0f9",
  "./assets/cat/crouch.webp": "3b48d02a",
  "./assets/cat/dance1.webp": "d213be82",
@@ -65,7 +65,7 @@ const MEDIA = {
  "./assets/cat/fit-wizard.webp": "b9f7ba7c",
  "./assets/cat/hang.webp": "69498f78",
  "./assets/cat/happy.webp": "d5f45b47",
- "./assets/cat/lids.webp": "54ed20c7",
+ "./assets/cat/lids.webp": "61d86718",
  "./assets/cat/loaf.webp": "fb7162c7",
  "./assets/cat/lookup.webp": "4bd419bd",
  "./assets/cat/lounge.webp": "589b1ea9",
@@ -75,7 +75,7 @@ const MEDIA = {
  "./assets/cat/pounce.webp": "a7337d52",
  "./assets/cat/push.webp": "da858d88",
  "./assets/cat/run.webp": "998f20eb",
- "./assets/cat/scratch.webp": "31d0829f",
+ "./assets/cat/scratch.webp": "dfc3eb37",
  "./assets/cat/shock.webp": "dc7d6bcc",
  "./assets/cat/sit.webp": "a1980ed6",
  "./assets/cat/sky.webp": "be74181c",
@@ -85,7 +85,7 @@ const MEDIA = {
  "./assets/cat/stretch.webp": "20d4024b",
  "./assets/cat/sweep.webp": "8ad376ee",
  "./assets/cat/thief.webp": "29505d51",
- "./assets/cat/toast.webp": "4be1f7a6",
+ "./assets/cat/toast.webp": "83b6d63a",
  "./assets/cat/turn.webp": "3b52c5a7",
  "./assets/cat/walk.webp": "f3523158",
  "./assets/cat/wash.webp": "3a5d45b6",

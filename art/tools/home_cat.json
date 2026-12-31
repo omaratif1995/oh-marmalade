@@ -83,12 +83,12 @@
   },
   {
    "name": "cat_scratch",
-   "seed": 41,
+   "seed": 71,
    "cut": true,
    "refs": [
-    "cat_ref.png"
+    "cat_point.png"
    ],
-   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting and scratching itself behind the ear with one raised hind paw, head tilted, eyes squeezed shut, funny relaxed face, exactly one head, two ears, two front legs, two hind legs and one striped tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+   "prompt": "The same picture of the same chubby orange marmalade tabby cat, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting in the same place with the same body, the same standing front leg on the right side and the same two hind feet, but the raised front paw on the left side no longer points: it is bent up and washes behind its ear on the left side of the head. Head slightly tilted, eyes closed, relaxed. The cat has exactly two front legs, one at its ear and one standing on the ground, and exactly two hind feet, and one tail. Full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
   },
   {
    "name": "cat_hang",

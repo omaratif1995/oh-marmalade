@@ -453,7 +453,7 @@ def fireworks_share():
     im = Image.fromarray((p.clip(0, 1) * 255).round().astype(np.uint8)).convert("RGBA")
     c = Image.open(os.path.join(OUT, "cat", "toast.webp")).convert("RGBA")
     c = c.resize((round(c.width * 430 / c.height), 430), Image.LANCZOS)
-    im.alpha_composite(c, (820, 180))
+    im.alpha_composite(c, (806, 180))
     h = Image.open(os.path.join(OUT, "ui", "happy.webp")).convert("RGBA")
     h = h.resize((720, round(720 * h.height / h.width)), Image.LANCZOS)
     im.alpha_composite(h, (54, 330))

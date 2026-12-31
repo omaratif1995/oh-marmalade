@@ -189,7 +189,7 @@ img { display: block; -webkit-user-drag: none; pointer-events: none; }
 .photo:nth-child(4n+1) { transform: rotate(-2deg); } .photo:nth-child(4n+2) { transform: rotate(1.400deg); } .photo:nth-child(4n+3) { transform: rotate(1.800deg); } .photo:nth-child(4n) { transform: rotate(-1.300deg); }
 .photo::before { content: ""; position: absolute; left: 50%; top: -1rem; width: 5.400rem; height: 1.900rem; margin-left: -2.700rem; background: rgba(255, 214, 120, .82); transform: rotate(-3deg); box-shadow: 0 .1rem .2rem rgba(74, 38, 18, .2); }
 .photo .view { position: relative; height: 12.500rem; border: .15rem solid rgba(74, 38, 18, .6); overflow: hidden; background: #d8c3a2 center / cover; }
-.photo .view img { position: absolute; left: 50%; bottom: -.2rem; height: 7.400rem; transform: translateX(-50%); }
+.photo .view img { position: absolute; left: 50%; bottom: -.2rem; height: 7.400rem; max-width: 84%; object-fit: contain; object-position: bottom; transform: translateX(-50%); }
 .photo .view .ask { position: absolute; inset: 0; display: grid; place-items: center; font-size: 5rem; font-weight: 900; color: rgba(255, 255, 255, .8); }
 .photo h3 { font-family: var(--hand); font-size: 1.420rem; line-height: 1.150; min-height: 3.300rem; display: grid; place-items: center; margin-top: .4rem; font-weight: 700; }
 .photo .stars { display: flex; justify-content: center; }

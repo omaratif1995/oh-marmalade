@@ -37,13 +37,22 @@
    "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting upright with its back to the viewer, seen exactly from behind, looking up at the sky, only the back of the head with two ears and the striped back visible, the tail lies curled on the right side, wearing a small red cone shaped paper party hat with white dots on the head, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
   },
   {
-   "name": "cat_toast",
-   "seed": 42,
+   "name": "toast_paw",
+   "seed": 92,
    "cut": true,
    "refs": [
-    "cat_ref.png"
+    "cat_point.png"
    ],
-   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting upright facing the viewer, happy smile, wearing a red cone shaped paper party hat with white dots, holding up one champagne glass full of white milk in one raised front paw, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+   "prompt": "Exactly the same picture of the same chubby orange marmalade tabby cat, same face, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting in the same pose with the same body, the same one standing front leg on the right side and the same two hind feet. Only two things are different: the raised front paw on the left side does not point, it holds up one tall champagne glass full of white milk, and the cat wears a small red cone shaped paper party hat with white dots on its head between the ears. Calm little smile, half closed green eyes. The cat has exactly two front legs, one holding the glass and one standing on the ground, and exactly two hind feet, and one single tail lying on the ground on the right side. Full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "toast_tail",
+   "seed": 91,
+   "cut": true,
+   "refs": [
+    "cat_point.png"
+   ],
+   "prompt": "Exactly the same picture of the same chubby orange marmalade tabby cat, same face, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting in the same pose with the same body, the same one standing front leg on the right side and the same two hind feet. Only two things are different: the raised front paw on the left side does not point, it holds up one tall champagne glass full of white milk, and the cat wears a small red cone shaped paper party hat with white dots on its head between the ears. Calm little smile, half closed green eyes. The cat has exactly two front legs, one holding the glass and one standing on the ground, and exactly two hind feet, and one single tail lying on the ground on the right side. Full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
   },
   {
    "name": "fit_party",

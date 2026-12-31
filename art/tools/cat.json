@@ -55,13 +55,13 @@
    "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting, shocked, eyes wide open with tiny pupils, mouth open, fur standing up, ears back, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
   },
   {
-   "name": "cat_back",
-   "seed": 41,
+   "name": "back_three",
+   "seed": 82,
    "cut": true,
    "refs": [
     "cat_ref.png"
    ],
-   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now lying on its back with the belly up and all four paws in the air, looking at the viewer upside down, playful, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+   "prompt": "The same chubby orange marmalade tabby cat, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading as in the picture, now lying on its back on the floor, seen from the side, belly up, head on the left side, face turned to the viewer with a playful smile and open eyes. All four paws are in the air above its belly: two bent front paws above the chest and two bent hind paws further right. Exactly four legs, one single striped tail on the floor on the right side. Full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
   },
   {
    "name": "cat_box",

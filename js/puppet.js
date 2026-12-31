@@ -26,7 +26,7 @@ export const RIGS = {
   wash: front(0.435, 0.915, 0.27, { eyes: null, tail: [[0.86, 0.12], [0.93, 0.1], [0.99, 0.08]] }),
   yawn: front(0.435, 0.945, 0.27, { eyes: null, tail: [[0.85, 0.13], [0.92, 0.11], [0.99, 0.11]] }),
   eat: front(0.435, 0.965, 0.27, { eyes: null, tail: [[0.84, 0.14], [0.92, 0.12], [0.99, 0.13]] }),
-  scratch: front(0.41, 0.885, 0.255, { eyes: null, arms: [[0.72, 0.52, 0.73, 0.9, 0.12]], tail: [[0.79, 0.33], [0.9, 0.42], [0.96, 0.53]] }),
+  scratch: front(0.418, 0.797, 0.2295, { eyes: null, arms: [[0.16, 0.5, 0.11, 0.84, 0.08]], tail: [[0.79, 0.2], [0.9, 0.3], [0.96, 0.47]] }),
   lookup: front(0.435, 0.957, 0.262, { wide: true, tail: [[0.85, 0.13], [0.92, 0.11], [0.99, 0.11]] }),
   shock: front(0.4275, 0.948, 0.265, { wide: true, tail: [[0.86, 0.14], [0.93, 0.12], [0.99, 0.11]] }),
   peek: front(0.4915, 0.874, 0.293, { wide: true }), box: front(0.5, 0.793, 0.231),
@@ -34,12 +34,12 @@ export const RIGS = {
   wave: front(0.475, 0.79, 0.24, { arms: [[0.21, 0.46, 0.08, 0.72, 0.13], [0.74, 0.46, 0.84, 0.68, 0.13]], tail: [[0.8, 0.28], [0.88, 0.38], [0.96, 0.48]] }),
   dance1: front(0.4525, 0.865, 0.225, { eyes: null, arms: [[0.2, 0.58, 0.08, 0.97, 0.13]], tail: [[0.72, 0.27], [0.85, 0.33], [0.97, 0.52]] }),
   point: front(0.529, 0.77, 0.212, { wide: true, arms: [[0.32, 0.5, 0.03, 0.68, 0.12]], tail: [[0.87, 0.12], [0.93, 0.1], [0.99, 0.09]] }),
-  toast: front(0.48, 0.864, 0.251, { arms: [[0.2, 0.45, 0.09, 0.95, 0.13]], tail: [[0.83, 0.12], [0.9, 0.1], [0.99, 0.1]] }),
+  toast: front(0.491, 0.745, 0.2195, { arms: [[0.27, 0.48, 0.08, 0.68, 0.07]], hold: [0, 0.44, 0.165, 0.88], tail: [[0.81, 0.1], [0.92, 0.12], [0.97, 0.24]] }),
   hang: front(0.4625, 1.385, 0.315, { wide: true, ears: null, tail: [[0.76, 0.26], [0.85, 0.14], [0.95, 0.05]], thick: 0.11 }),
   // from behind
   turn: { a: 0.42, k: 1.02, head: [0.42, 1, 0.36, 0.23], neck: [0.42, 0.79], ears: [[0.2, 1.14, 0.13, 1.29], [0.65, 1.14, 0.71, 1.29]], tail: [[0.42, 0.08], [0.7, 0.07], [0.97, 0.15]] },
-  // upside down on his back, the paws in the air
-  back: { a: 0.5, k: 0.81, down: true, head: [0.5, 0.33, 0.42, 0.28], neck: [0.5, 0.6], face: [0.5, 0.36, 0.3, 0.24], eyes: [[0.34, 0.335, 0.08, 0.055], [0.65, 0.335, 0.08, 0.055]], arms: [[0.17, 1.05, 0.1, 1.5, 0.16], [0.82, 1.05, 0.84, 1.5, 0.16]] },
+  // on his back, the head on the left, all four paws in the air
+  back: { a: 0.55, k: 1.35, side: 1, flat: true, head: [0.16, 0.27, 0.19, 0.2], neck: [0.33, 0.25], face: [0.23, 0.31, 0.1, 0.13], ears: [[0.12, 0.385, 0.035, 0.42], [0.1, 0.17, 0.015, 0.125]], arms: [[0.46, 0.41, 0.32, 0.56, 0.075], [0.85, 0.3, 0.8, 0.49, 0.075]], tail: [[0.79, 0.1], [0.88, 0.06], [0.97, 0.11]], belly: [0.6, 0.25, 0.22] },
   // from the side, looking to the left. legs: [x of the paw, y of the paw, where the leg begins, how wide, when it moves]
   walk: { a: 0.5, k: 1.13, side: 1, head: [0.27, 0.87, 0.27, 0.25], neck: [0.33, 0.66], face: [0.13, 0.83, 0.2, 0.2], eyes: [[0.062, 0.905, 0.025, 0.04], [0.21, 0.875, 0.055, 0.04]], ears: [[0.19, 1.08, 0.16, 1.19], [0.45, 1, 0.51, 1.13]], tail: [[0.78, 0.6], [0.88, 0.8], [0.93, 1.18]],
     legs: [[0.1, 0.06, 0.36, 0.1, 0], [0.29, 0.1, 0.28, 0.07, 0.5], [0.61, 0.07, 0.27, 0.08, 0], [0.86, 0.06, 0.36, 0.09, 0.5]], slant: [0.55, -0.1, 0.35, -0.1] },
@@ -69,7 +69,7 @@ function makeNet(rig, high) {
     net.x[i] = x; net.y[i] = y;
     if (rig.head) {
       const [hx, hy, rx, ry] = rig.head, dx = Math.abs(x - hx) / rx, dy = (y - hy) / ry;
-      const d = rig.down ? Math.hypot(dx, Math.max(0, dy)) : dy > 0 ? dx : Math.hypot(dx, dy);            // a hat belongs to the head, too
+      const d = dy > 0 && !rig.flat ? dx : Math.hypot(dx, dy);            // a hat belongs to the head, too
       net.head[i] = 1 - smooth(0.92, 1.28, d);
     }
     if (rig.face) { const [fx, fy, rx, ry] = rig.face, d = ((x - fx) / rx) ** 2 + ((y - fy) / ry) ** 2; net.face[i] = d < 1 ? (1 - d) * (1 - d) : 0; }
@@ -79,6 +79,7 @@ function makeNet(rig, high) {
     }
     (rig.ears || []).forEach((e, k) => { net['ear' + k][i] = along(x, y, e, 0.12); });
     (rig.arms || []).forEach((e, k) => { net['arm' + k][i] = along(x, y, e, e[4] || 0.13); });
+    if (rig.hold) { const [x0, y0, x1, y1] = rig.hold, off = Math.max(x0 - x, x - x1, y0 - y, y - y1); net.arm0[i] = Math.max(net.arm0[i], 1 - smooth(0, 0.035, off)); }      // what he holds does not bend
     if (rig.tail) {                                                                   // the nearest place on the line from root to tip
       let best = 9, t = 0, sum = 0; const p = rig.tail, all = p.slice(1).reduce((s, b, k) => s + Math.hypot(b[0] - p[k][0], b[1] - p[k][1]), 0);
       for (let k = 1; k < p.length; k++) {

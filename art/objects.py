@@ -19,7 +19,7 @@ KITCHEN = [
     ("toaster", "retro toasters with two slices of toast sticking out", "a red toaster; a green toaster; a blue toaster; a cream coloured toaster", 80),
     ("donut", "donuts", "a donut with pink glaze and sprinkles; a donut with dark chocolate glaze; a donut with blue glaze and white stripes; a donut with white glaze and orange sprinkles", 54),
     ("spoon", "wooden cooking spoons lying diagonally", "a wooden spoon with a red painted handle; a wooden spoon with a blue painted handle; a wooden spoon with a green painted handle; a wooden spoon with a heart shaped hole", 84),
-    ("eggcup", "egg cups, each with one boiled egg standing in it", "a red egg cup with white dots; a blue egg cup; a yellow egg cup with chicken feet; a green striped egg cup", 54),
+    ("eggcup", "egg cups, in every egg cup stands one plain whole boiled egg", "a red egg cup with white dots; a blue egg cup; a yellow egg cup with a small painted flower; a green striped egg cup", 54),
     # the big ones: they lie on the small ones
     ("stockpot", "big round cooking pots with two side handles and a lid", "a red enamel cooking pot; a blue enamel cooking pot; a green enamel cooking pot; a shiny copper cooking pot", 118),
     ("shoppingbag", "big paper shopping bags full of groceries, standing upright, with a long bread and green leek leaves sticking out at the top", "a brown paper bag; a red striped paper bag; a blue striped paper bag; a green paper bag", 124),
@@ -37,22 +37,22 @@ LIVING = [
     ("glasses", "reading glasses with a thick coloured frame and two big light blue glass lenses", "glasses with a round red frame; glasses with a square blue frame; glasses with a round brown frame; glasses with a round pink frame", 64),
     ("cactus", "small cactus plants in pots", "a round cactus with a pink flower in an orange pot; a tall cactus in a blue pot; a cactus with two arms in a yellow pot; three tiny cactuses in a purple pot", 66),
     ("frame", "small framed paintings, every painting has a thick rectangular wooden picture frame", "a golden picture frame with a sailing boat painting; a blue picture frame with a sunflower painting; a red picture frame with a mountain painting; a green picture frame with a painting of a cottage", 74),
-    ("slippers", "pairs of cozy slippers side by side", "pink bunny slippers; blue fluffy slippers; red tartan slippers; green frog slippers", 74),
+    ("slippers", "pairs of cozy slippers, every pair is two equal slippers standing side by side", "two pink bunny slippers, both with bunny ears; two blue fluffy slippers; two red tartan slippers; two green frog slippers, both with two round frog eyes", 74),
     ("lamp", "small table lamps with a glowing shade", "a lamp with a yellow shade; a lamp with a red shade; a lamp with a blue shade; a lamp with a green glass shade", 86),
     ("yarn", "balls of wool with two knitting needles", "a pink ball of wool; a blue ball of wool; a yellow ball of wool; a purple ball of wool", 64),
     ("phone", "old rotary dial telephones", "a red telephone; a blue telephone; a green telephone; a cream coloured telephone", 74),
-    ("umbrella", "open umbrellas lying on their side with a curved handle", "a red umbrella; a blue umbrella with white clouds; a yellow umbrella; a rainbow striped umbrella", 108),
+    ("umbrella", "open umbrellas lying on their side, each a simple smooth round dome of cloth with one thin straight wooden stick and one curved wooden handle", "a red umbrella; a blue umbrella with a pattern of small white clouds printed on the cloth; a yellow umbrella; a rainbow striped umbrella", 108),
     ("key", "big antique keys lying diagonally", "a golden key with a heart shaped handle; a silver key with a round handle; a copper key with a clover shaped handle; a golden key with a red ribbon", 60),
     # the big ones: they lie on the small ones
-    ("suitcase", "old fashioned travel suitcases standing upright with leather corners and a handle on top", "a brown leather suitcase; a red suitcase; a blue suitcase; a green tartan suitcase", 124),
-    ("gramophone", "old gramophones: a square wooden box with a record on it and one single big flower shaped horn, narrow at the back and wide open at the front", "a gramophone with a golden horn; a gramophone with a red horn; a gramophone with a blue horn; a gramophone with a green horn", 128),
+    ("suitcase", "old fashioned flat travel suitcases standing upright, each wide and thin like a big closed book, seen from the front, with leather corners, two metal clasps and one handle in the middle of the top", "a brown leather suitcase; a red suitcase; a blue suitcase; a green tartan suitcase", 124),
+    ("gramophone", "old gramophones: a square wooden box with a black record on it, a curved metal tube rises from the back of the box and holds one single big flower shaped horn, the narrow end of the horn is firmly fixed to this tube", "a gramophone with a golden horn; a gramophone with a red horn; a gramophone with a blue horn; a gramophone with a green horn", 128),
     ("armchair", "small cosy armchairs with round arms and short wooden legs", "a yellow armchair; a red armchair; a blue armchair; a pink armchair with small flowers", 140),
 ]
 
 PLAYROOM = [
     ("teddy", "sitting teddy bears", "a brown teddy bear with a red bow; a cream coloured teddy bear with a blue scarf; a pink teddy bear; a panda teddy bear", 78),
     ("car", "small toy cars", "a red toy car; a blue toy car; a yellow toy car; a green toy van", 70),
-    ("robot", "old tin toy robots with a square box head, two round dial eyes, a small lamp on top of the head and a big square body with a round gauge and buttons", "a red tin robot; a blue tin robot; a yellow tin robot; a purple tin robot", 76),
+    ("robot", "old tin toy robots seen from the front, each with a square box head with two round dial eyes and a small lamp on top, a big square body with a round gauge, exactly two arms at the sides and exactly two legs with big square feet", "a red tin robot; a blue tin robot; a yellow tin robot; a purple tin robot", 76),
     ("ball", "toy balls", "a red and white striped ball; a blue ball with yellow stars; an orange basketball; a green and yellow ball", 58),
     ("kite", "diamond shaped kites with a tail of small bows", "a red kite; a blue kite; a green kite; a yellow and orange kite", 100),
     ("drum", "toy drums with two drumsticks on top", "a red drum; a blue drum; a yellow drum; a green drum", 74),
@@ -100,7 +100,7 @@ BEACH = [
     ("starfish", "starfish", "an orange starfish; a red starfish; a purple starfish; a yellow starfish", 60),
     ("sunglasses", "sunglasses with dark lenses", "red sunglasses; yellow sunglasses; pink heart shaped sunglasses; green sunglasses", 66),
     ("bucket", "sand buckets with a small spade in it", "a red bucket; a blue bucket; a yellow bucket; a green bucket", 78),
-    ("flipflops", "pairs of flip-flops side by side", "pink flip-flops with a flower; blue flip-flops; yellow flip-flops; green flip-flops", 70),
+    ("flipflops", "pairs of flip-flops, every pair is two equal flip-flops lying side by side", "two pink flip-flops, both with a small flower on the strap; two blue flip-flops; two yellow flip-flops; two green flip-flops", 70),
     ("icecream", "ice cream cones", "an ice cream cone with pink strawberry ice cream; an ice cream cone with green mint ice cream; an ice cream cone with brown chocolate ice cream; an ice cream cone with vanilla and blue ice cream", 76),
     ("swimring", "inflatable swim rings", "a red and white striped swim ring; a blue swim ring with stars; a yellow swim ring with a duck head; a green swim ring with a turtle head", 92),
     ("sunscreen", "sunscreen lotion bottles, each with a very big smiling yellow sun printed on the front", "an orange sunscreen bottle with a big sun; a blue sunscreen bottle with a big sun; a white sunscreen bottle with a big sun; a pink sunscreen bottle with a big sun", 68),
@@ -119,12 +119,12 @@ BEACH = [
 ]
 
 WINTER = [
-    ("mitten", "single knitted mittens with a snowflake pattern", "a red mitten; a blue mitten; a green mitten; a purple mitten", 62),
+    ("mitten", "single knitted mittens with a big white snowflake, every mitten has one big rounded part for the fingers and exactly one thumb, the thumb is on the right side only", "a red mitten; a blue mitten; a green mitten; a purple mitten", 62),
     ("woolhat", "knitted winter hats with a pompom", "a red hat; a blue hat; a yellow hat; a green hat", 66),
     ("scarf", "folded knitted scarves with fringes", "a red tartan scarf; a blue and white striped scarf; a green scarf; an orange scarf", 80),
     ("snowglobe", "snow globes", "a snow globe with a small house on a red base; a snow globe with a fir tree on a blue base; a snow globe with a snowman on a golden base; a snow globe with a deer on a green base", 70),
     ("present", "wrapped gift boxes with a big bow", "a red gift with a golden bow; a blue gift with a white bow; a green gift with a red bow; a purple gift with a pink bow", 72),
-    ("candycane", "striped candy canes", "a red and white candy cane; a green and white candy cane; a pink and white candy cane; a blue and white candy cane", 66),
+    ("candycane", "classic Christmas candy canes, each one shaped like a walking stick: one long straight striped stick with one single rounded hook at the upper end, the hook bends only to the left side, like an upside down letter J", "a red and white striped candy cane; a green and white striped candy cane; a pink and white striped candy cane; a blue and white striped candy cane", 66),
     ("gingerbread", "gingerbread men with icing", "a gingerbread man with red buttons; a gingerbread man with a blue scarf; a gingerbread man with a green bow tie; a gingerbread girl with a pink skirt", 64),
     ("bell", "bells with a bow", "a golden bell with a red bow; a silver bell with a blue bow; a golden bell with a green bow; a red bell with a golden bow", 60),
     ("skate", "single ice skates with a metal blade", "a white ice skate with red laces; a blue ice skate; a pink ice skate; a red ice skate", 74),
@@ -137,7 +137,7 @@ WINTER = [
     ("owl", "cute round owls", "a white snowy owl; a brown owl; a grey owl with a red scarf; a blue owl", 66),
     # the big ones: they lie on the small ones
     ("firtree", "small decorated Christmas trees in a pot with a golden star on top", "a green tree with red baubles in a red pot; a green tree with golden baubles in a wooden pot; a snowy white tree with blue baubles in a blue pot; a green tree with colourful baubles in a green pot", 146),
-    ("skis", "pairs of old wooden skis standing crossed together with two ski poles", "a pair of red skis; a pair of blue skis; a pair of yellow skis; a pair of green skis", 146),
+    ("skis", "pairs of old wooden skis, exactly two long skis of the same colour crossed like the letter X, with small leather bindings, without any ski poles", "two crossed red skis; two crossed blue skis; two crossed yellow skis; two crossed green skis", 146),
     ("logbasket", "big round baskets full of cut firewood logs", "a brown wicker basket with firewood; a red metal bucket with firewood; a dark grey metal bucket with firewood; a white wicker basket with firewood", 118),
 ]
 
@@ -146,7 +146,7 @@ PARTY = [
     ("partyhat", "cone shaped paper party hats with a fluffy pompom on the tip", "a red party hat with white dots; a blue party hat with yellow stars; a yellow party hat with orange stripes; a green party hat with a pink pompom", 70),
     ("bubbly", "champagne bottles standing upright, with a cork and golden foil around the neck, and a plain label with one golden star", "a dark green champagne bottle; a pink champagne bottle; a blue champagne bottle; a golden champagne bottle", 98),
     ("flute", "tall champagne glasses full of sparkling bubbles", "a glass with golden yellow champagne; a glass with pink champagne and a strawberry on the rim; a glass with a blue drink and a slice of lemon on the rim; a glass with a green drink and a mint leaf", 74),
-    ("blower", "party blowers: a small plastic mouthpiece with a long curled up striped paper tongue", "a red and white striped party blower; a blue and yellow striped party blower; a green and white striped party blower; a purple and pink striped party blower", 64),
+    ("blower", "party blowers, each with a small white cone shaped mouthpiece on the right and a flat striped paper tube on the left that is half unrolled and curled up into a spiral at its end", "a red and white striped party blower; a blue and yellow striped party blower; a green and white striped party blower; a purple and pink striped party blower", 64),
     ("popper", "party poppers: a cone shaped cardboard tube lying diagonally, with curly colourful paper streamers coming out of its open end", "a red party popper with white dots; a blue party popper with stars; a yellow party popper with stripes; a green party popper with dots", 76),
     ("sparkler", "burning sparklers: one thick straight dark metal stick held diagonally, with one big round bright star shaped burst of glowing sparks at the upper end", "a sparkler with golden yellow sparks; a sparkler with red sparks; a sparkler with blue sparks; a sparkler with green sparks", 80),
     ("skyrocket", "small paper firework rockets, each with a pointed cone tip, a round cardboard tube and one long thin wooden stick below, standing diagonally", "a red firework rocket with yellow stars; a blue firework rocket with white stripes; a green firework rocket with golden stars; a purple firework rocket with pink stripes", 92),

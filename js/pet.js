@@ -308,13 +308,13 @@ export const ACTS = {
   } },
   scratch: { often: 2, async go(m) {
     await m.pose('scratch'); m.busy = true;
-    for (let k = 0; k < 14; k++) { m.goals({ tilt: k % 2 ? 0.07 : -0.05, lean: k % 2 ? 0.012 : -0.012 }); await m.wait(88); }
+    for (let k = 0; k < 14; k++) { m.goals({ arm0: k % 2 ? 0.1 : -0.03, tilt: k % 2 ? 0.05 : -0.04, lean: k % 2 ? 0.012 : -0.012 }); await m.wait(88); }
     m.calmDown(); await m.wait(500);
   } },
   roll: { often: 1.8, async go(m, asked) {
     m.busy = true; await m.jump(m.x, m.y, { high: 16, ms: 260, crouch: 90, pose: 'back' }); m.busy = true;
-    for (let k = 0; k < (asked ? 9 : 7); k++) { m.puppet.pivot = 0.35; const from = m.puppet.spin, to = (k % 2 ? 1 : -1) * 0.13; await m.move(360, (t) => { m.puppet.spin = from + (to - from) * ease.inOut(t); }); }
-    const from = m.puppet.spin; await m.move(200, (t) => { m.puppet.spin = from * (1 - t); }); m.puppet.pivot = 0.5; m.busy = false;
+    for (let k = 0; k < (asked ? 9 : 7); k++) { m.puppet.pivot = 0.3; m.goals({ arm0: k % 2 ? 0.08 : -0.17, arm1: k % 2 ? -0.09 : 0.09, tilt: k % 2 ? 0.08 : -0.06 }); const from = m.puppet.spin, to = (k % 2 ? 1 : -1) * 0.07; await m.move(360, (t) => { m.puppet.spin = from + (to - from) * ease.inOut(t); }); }
+    const from = m.puppet.spin; m.goals({ arm0: 0, arm1: 0, tilt: 0 }); await m.move(200, (t) => { m.puppet.spin = from * (1 - t); }); m.puppet.pivot = 0.5; m.busy = false;
   } },
   lounge: { often: 2.2, async go(m) {
     await m.pose('lounge', 0.8); await m.wait(2300); m.goals({ shut: 1 }); await m.wait(700); m.goals({ shut: 0 }); await m.wait(rnd(2200, 4200));      // a slow blink means: I like you
@@ -418,7 +418,7 @@ export const ACTS = {
   } },
   cheers: { often: 1.8, when: (kit) => kit.fireworks(), async go(m) {
     await m.pose('toast', 0.9); m.busy = true;
-    for (let k = 0; k < 4; k++) { m.goals({ arm0: k % 2 ? 0.05 : -0.16, tilt: k % 2 ? -0.03 : 0.06, nod: k % 2 ? 0 : 0.3 }); await m.wait(520); }
+    for (let k = 0; k < 4; k++) { m.goals({ arm0: k % 2 ? 0.13 : -0.03, tilt: k % 2 ? 0.05 : -0.04, nod: k % 2 ? 0 : 0.3 }); await m.wait(520); }
     m.calmDown(); await m.wait(1200);
   } },
 };
