@@ -1,0 +1,45 @@
+{
+ "jobs": [
+  {
+   "name": "home_a",
+   "seed": 301,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen picture for a game title screen. In the lower half a small crooked cozy cottage with a red tiled roof, warm light in the windows and an orange front door, on a green hill with orange trees and flowers, a winding stone path leading to the door. Far behind it a calm blue sea with one tiny orange sailing boat. The upper half is a big soft evening sky in peach and light blue with a few soft clouds, empty. No people, no animals, no text, no frame. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "home_b",
+   "seed": 302,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen picture for a game title screen. In the lower half a small crooked cozy cottage with a red tiled roof, warm light in the windows and an orange front door, on a green hill with orange trees and flowers, a winding stone path leading to the door. Far behind it a calm blue sea with one tiny orange sailing boat. The upper half is a big soft evening sky in peach and light blue with a few soft clouds, empty. No people, no animals, no text, no frame. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "ui_box",
+   "seed": 7,
+   "cut": true,
+   "prompt": "Sprite sheet of brown cardboard moving boxes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, whole object visible, seen straight from the front and slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left an open empty cardboard box with both flaps open to the sides and a plain front, top right the same cardboard box closed with paper tape and a small red heart sticker, bottom left an open woven basket, bottom right an open wooden crate. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "ui_shelf",
+   "seed": 8,
+   "cut": true,
+   "size": "1536x640",
+   "prompt": "One single long simple wooden wall shelf board, very wide, seen straight from the front and slightly above, plain empty top, two small brackets below, alone in the middle on a plain flat uniform light grey background, no shadow, no text. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "icon_a",
+   "seed": 9,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "App icon picture, square. The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same stripes, looking out of a brown cardboard box, only the big head and two front paws visible, smug little smile, filling the picture, on a plain warm teal blue background, no text, no frame, same thick dark brown outline and soft painted cel shading."
+  },
+  {
+   "name": "icon_b",
+   "seed": 10,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "App icon picture, square. The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same stripes, looking out of a brown cardboard box, only the big head and two front paws visible, smug little smile, filling the picture, on a plain warm teal blue background, no text, no frame, same thick dark brown outline and soft painted cel shading."
+  }
+ ]
+}

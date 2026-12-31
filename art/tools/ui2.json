@@ -1,0 +1,37 @@
+{
+ "jobs": [
+  {
+   "name": "ui_open",
+   "seed": 21,
+   "cut": true,
+   "size": "1024x832",
+   "prompt": "One single open brown cardboard box seen exactly from the front at eye level, completely flat front view without perspective: the front side is one big wide plain empty rectangle facing the viewer, above it the open top with two cardboard flaps spread out to the left and to the right and the dark inside of the box visible behind the front edge. Alone in the middle, on a plain flat uniform light grey background, no shadow on the ground, no text. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "ui_open2",
+   "seed": 22,
+   "cut": true,
+   "size": "1024x832",
+   "prompt": "One single open brown cardboard box seen exactly from the front at eye level, completely flat front view without perspective: the front side is one big wide plain empty rectangle facing the viewer, above it the open top with two cardboard flaps spread out to the left and to the right and the dark inside of the box visible behind the front edge. Alone in the middle, on a plain flat uniform light grey background, no shadow on the ground, no text. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "ui_shut",
+   "seed": 21,
+   "cut": true,
+   "size": "1024x832",
+   "refs": [
+    "ui_open.png"
+   ],
+   "prompt": "The same brown cardboard box as in the picture, same flat front view, same size, same style, but now closed: the flaps are shut, the top is closed with paper tape, and a big red heart sticker is in the middle of the front side. Alone in the middle, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_sit",
+   "seed": 52,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "Exactly the same picture of the same chubby orange marmalade tabby cat, same sitting pose facing the viewer, same face with half closed green eyes and a smug little smile, only one tail lying on the right side, both front paws visible, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  }
+ ]
+}

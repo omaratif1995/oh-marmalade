@@ -1,0 +1,112 @@
+{
+ "jobs": [
+  {
+   "name": "cat_sit",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting upright facing the viewer with a smug little smile and half closed eyes, tail around the paws, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_sleep",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sleeping, curled up like a croissant and lying on the floor, seen from the front and slightly above, eyes closed, happy little smile, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_point",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting and stretching one front paw out to the left side, pointing at something, curious wide open eyes, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_sweep",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now standing on its hind legs and pushing something away to the right with one stretched front paw, naughty grin, full body, side view, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_happy",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting with both front paws up in the air, eyes closed with joy, big open smile, celebrating, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_shock",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting, shocked, eyes wide open with tiny pupils, mouth open, fur standing up, ears back, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_back",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now lying on its back with the belly up and all four paws in the air, looking at the viewer upside down, playful, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_box",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting inside a brown cardboard box, only the head and two front paws looking out over the edge, happy, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_stretch",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now stretching, front legs far forward on the floor, bottom and tail high up in the air, eyes closed, yawning, side view, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_walk",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now walking proudly to the left, tail straight up, side view, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_wash",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting and licking one front paw, eyes closed, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_peek",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now only the head and the two front paws visible, peeking over a straight horizontal edge at the bottom of the picture, curious wide open eyes, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  }
+ ]
+}

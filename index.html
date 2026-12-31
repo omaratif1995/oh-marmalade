@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Oh, Marmalade!</title>
+  <meta name="description" content="A cosy tidy-up puzzle about a messy house and a naughty cat. Every level can be finished. No ads, nothing to buy.">
+  <meta name="theme-color" content="#3a2215">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Marmalade">
+  <meta property="og:title" content="Oh, Marmalade!">
+  <meta property="og:description" content="A cosy tidy-up puzzle about a messy house and a naughty cat. No ads, nothing to buy.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://omaratif1995.github.io/oh-marmalade/assets/icons/share.jpg">
+  <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <!-- start pictures -->
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/375x667-2.jpg">
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/375x812-3.jpg">
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/390x844-3.jpg">
+  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/393x852-3.jpg">
+  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/402x874-3.jpg">
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/414x896-2.jpg">
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/414x896-3.jpg">
+  <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/420x912-3.jpg">
+  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/428x926-3.jpg">
+  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/430x932-3.jpg">
+  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/440x956-3.jpg">
+  <!-- end of start pictures -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="probe"></div>
+  <div id="backdrop"></div>
+  <main id="stage">
+    <canvas id="scene"></canvas>
+
+    <div id="hud" class="away">
+      <div class="bar">
+        <button class="round" id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
+        <div class="meter"><span id="t-name"></span><div class="track"><i id="m-fill"></i></div></div>
+        <button class="round paw" id="b-paw" aria-label="Helping paw">
+          <svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19.5"/><circle id="paw-ring" cx="22" cy="22" r="19.5"/></svg>
+          <svg viewBox="0 0 24 24"><ellipse cx="6" cy="10.4" rx="2.1" ry="2.8"/><ellipse cx="10" cy="6.6" rx="2.1" ry="2.9"/><ellipse cx="14.6" cy="6.6" rx="2.1" ry="2.9"/><ellipse cx="18.6" cy="10.4" rx="2.1" ry="2.8"/><path d="M12.3 11.2c3 0 5.6 3 5.6 5.6 0 1.9-1.5 2.8-3 2.8-1.1 0-1.7-.4-2.6-.4s-1.500.4-2.600.4c-1.500 0-3-.9-3-2.800 0-2.600 2.600-5.600 5.600-5.600z"/></svg>
+          <b id="paw-n">2</b>
+        </button>
+      </div>
+      <div class="boxes" id="boxes"></div>
+      <div class="shelf" id="shelf"></div>
+    </div>
+
+    <button id="b-zoom" class="pill away" aria-label="Show the whole room">Show all</button>
+    <div id="bubble" class="away" role="status"><img alt="" src="assets/cat/peek.webp"><p></p></div>
+    <div id="shout" aria-live="polite"></div>
+    <img id="sweeper" class="away" alt="" src="assets/cat/sweep.webp">
+
+    <section id="home" class="screen away"></section>
+    <section id="rooms" class="screen page away"></section>
+    <section id="wall" class="screen page away"></section>
+    <section id="album" class="screen page away"></section>
+    <section id="wardrobe" class="screen page away"></section>
+    <section id="sheet" class="screen veil away"></section>
+
+    <canvas id="fx"></canvas>
+    <div id="wait"><img alt="" src="assets/icons/icon-180.png"><p>Marmalade is getting ready…</p></div>
+  </main>
+  <div id="news" class="away"><span>A new version is ready.</span><button id="b-update">Update</button></div>
+  <script>
+    // no connection while the game loads: say so, and try again on a tap
+    function sorry() { var w = document.getElementById('wait'); w.querySelector('p').textContent = 'No connection. Tap to try again.'; w.onclick = function () { location.reload(); }; }
+  </script>
+  <script type="module" src="js/main.js" onerror="sorry()"></script>
+</body>
+</html>

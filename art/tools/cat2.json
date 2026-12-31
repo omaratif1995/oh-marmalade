@@ -1,0 +1,22 @@
+{
+ "jobs": [
+  {
+   "name": "cat_sleep_b",
+   "seed": 61,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same cream belly and paws, same darker orange stripes, same solid thick dark brown outline all around and soft painted cel shading, now lying on its side on the floor and sleeping deeply, curled up a little, head resting on the front paws, eyes closed, happy little smile, striped tail in front, seen from the front and slightly from above, full body, wide and flat shape, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_sleep_c",
+   "seed": 62,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same cream belly and paws, same darker orange stripes, same solid thick dark brown outline all around and soft painted cel shading, now lying on its side on the floor and sleeping deeply, curled up a little, head resting on the front paws, eyes closed, happy little smile, striped tail in front, seen from the front and slightly from above, full body, wide and flat shape, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  }
+ ]
+}

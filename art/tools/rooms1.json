@@ -1,0 +1,12 @@
+{
+  "size": "896x2080",
+  "style": {
+    "ink": "cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, warm sunlight from the upper left, rich warm colours, crisp and highly detailed",
+    "view": "Tall vertical full screen game background. Front view of one single room, camera high up and looking down into the room, so that a very large empty floor fills the lower two thirds of the picture down to the bottom edge",
+    "empty": "The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text"
+  },
+  "jobs": [
+    { "name": "room_kitchen_a", "seed": 101, "prompt": "{view}. A cozy cottage kitchen: the back wall is soft sage green with a sunny window with white curtains in the middle, two wooden wall shelves, and a low cream coloured kitchen counter with an old fashioned stove along the back wall. The floor is made of pale honey coloured wooden planks. {empty}. {ink}." },
+    { "name": "room_kitchen_b", "seed": 102, "prompt": "{view}. A cozy cottage kitchen: the back wall is soft sage green with a sunny window with white curtains in the middle, two wooden wall shelves, and a low cream coloured kitchen counter with an old fashioned stove along the back wall. The floor is made of pale honey coloured wooden planks. {empty}. {ink}." }
+  ]
+}

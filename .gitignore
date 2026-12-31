@@ -1,0 +1,8 @@
+art/raw/
+art/tools/_objects_*.json
+HANDOFF.md
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store
+.codegpt-game.json

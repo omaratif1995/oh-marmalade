@@ -1,0 +1,845 @@
+// Runs the game: screens, taps, boxes, shelf, tips, rewards. The rules are in engine.js, the drawing in scene.js.
+import { Game, makeMess, hash } from './engine.js';
+import { ROOMS, LEVELS, PLACES, level, daily, free, totalStars, isOpen, nextLevel } from './levels.js';
+import { wordsOf, GROUPS, COLOURS } from './catalog.js';
+import { LETTER, KEEPSAKES, ENDING, OOPS, CHEERS, OUTFITS } from './story.js';
+import { save, store, forget, protect } from './store.js';
+import { picture, atlas, catalog, loadCatalog, icon, tidyMemory } from './assets.js';
+import { Scene } from './scene.js';
+import { wake, sound, music, applyVolume, hush, buzz } from './audio.js';
+import { VERSION } from './version.js';
+
+const $ = (q, root = document) => root.querySelector(q);
+const $$ = (q, root = document) => [...root.querySelectorAll(q)];
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const any = (list) => list[Math.floor(Math.random() * list.length)];
+const make = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const STAR = 'M12 2.4l2.95 6.1 6.65.9-4.85 4.65 1.2 6.65L12 17.45 6.050 20.700l1.200-6.650L2.400 9.400l6.650-.9z';
+const star = (on) => `<svg class="star ${on ? '' : 'off'}" viewBox="0 0 24 24"><path d="${STAR}"/></svg>`;
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+const dayKey = (d = today()) => d.toISOString().slice(0, 10);
+
+const scene = new Scene($('#stage'), $('#scene'), $('#fx'));
+let game = null, lvl = null, run = null;
+
+// ---------- screens ----------
+
+const SCREENS = ['home', 'rooms', 'wall', 'album', 'wardrobe', 'sheet'];
+function show(id) {
+  for (const s of SCREENS) $('#' + s).classList.toggle('away', s !== id);
+}
+const sheet = (html, cls = '') => {
+  const el = $('#sheet');
+  el.classList.toggle('bright', cls === 'win');
+  el.innerHTML = `<div class="card ${cls}">${html}</div>`;
+  el.classList.remove('away');
+  return el;
+};
+const closeSheet = () => $('#sheet').classList.add('away');
+const tapOn = (el, f) => el.addEventListener('click', (e) => { wake(); sound.click(); f(e); });
+
+function backdrop(room) { $('#backdrop').style.backgroundImage = `url(assets/rooms/${room}_small.webp)`; }
+
+const ICONS = {
+  rooms: '<svg viewBox="0 0 24 24"><path d="M12 2.500 1.500 11.600h3V21h6v-6h3v6h6v-9.400h3z"/></svg>',
+  daily: '<svg viewBox="0 0 24 24"><path d="M7 2v2H4.500A1.500 1.500 0 0 0 3 5.500v14A1.500 1.500 0 0 0 4.500 21h15a1.500 1.500 0 0 0 1.500-1.500v-14A1.500 1.500 0 0 0 19.500 4H17V2h-2.200v2H9.200V2zm-1.800 7.500h13.600v9.300H5.200zM12 11l1 2.100 2.300.3-1.700 1.600.4 2.300-2-1.100-2 1.100.4-2.300-1.700-1.600 2.300-.3z"/></svg>',
+  album: '<svg viewBox="0 0 24 24"><path d="M12 5.600C10 4 7 3.300 3 3.500 2.400 3.500 2 4 2 4.500v13.700c0 .6.500 1 1 1 3.800-.1 6.700.6 9 2.300 2.300-1.700 5.200-2.400 9-2.300.500 0 1-.4 1-1V4.500c0-.5-.4-1-1-1-4-.2-7 .5-9 2.100zm-1 12.300c-1.900-.8-4-1.200-6.700-1.200V5.700c2.900 0 5.100.6 6.700 1.900zm8.700-1.200c-2.700 0-4.800.4-6.700 1.200V7.600c1.600-1.300 3.800-1.900 6.700-1.900z"/></svg>',
+  wardrobe: '<svg viewBox="0 0 24 24"><path d="M12 13.500c1.400 0 2.400-.8 3.200-1.300l5 2.600c.9.400 1.300 0 1.300-.9V8.100c0-.9-.4-1.300-1.300-.9l-5 2.600C14.400 9.300 13.400 8.500 12 8.500s-2.400.8-3.200 1.300l-5-2.600c-.9-.4-1.300 0-1.300.9v5.800c0 .9.400 1.300 1.300.9l5-2.600c.8.500 1.800 1.300 3.200 1.300z"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><path d="M10.200 2h3.600l.5 2.700 1.700.7 2.300-1.600 2.500 2.500-1.600 2.300.7 1.700 2.700.5v3.600l-2.700.5-.7 1.700 1.600 2.300-2.500 2.500-2.300-1.600-1.700.7-.5 2.700h-3.600l-.5-2.700-1.700-.7-2.300 1.600-2.500-2.500 1.600-2.300-.7-1.700L1.400 14.400v-3.600l2.700-.5.7-1.700-1.600-2.300 2.500-2.500L8 5.400l1.700-.7zM12 8.700a3.600 3.600 0 1 0 0 7.200 3.600 3.600 0 0 0 0-7.200z"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="M15.500 4 7 12l8.500 8 2.200-2.200L11.500 12l6.200-5.800z"/></svg>',
+};
+const head = (title) => `<div class="head"><button class="round b-back" aria-label="Back">${ICONS.back}</button><h1>${title}</h1></div>`;
+
+function outfitPic() { return save.outfit === 'plain' ? 'assets/cat/sit.webp' : `assets/cat/fit-${save.outfit}.webp`; }
+
+function goHome() {
+  stopRun();
+  music('home'); backdrop('home');
+  const next = nextLevel(save), r = save.resume;
+  const name = r ? levelFrom(r.recipe) : next;
+  const words = r ? ['Continue', `${roomName(name.room)} · ${name.title}`] : next ? ['Play', `${roomName(next.room)} · ${next.title}`] : ['Play', 'One more mess'];
+  const el = $('#home');
+  el.innerHTML = `
+    <img class="logo" src="assets/ui/logo.webp" alt="Oh, Marmalade!">
+    <button class="count" aria-label="Stars">${star(1)}${totalStars(save)}</button>
+    <button class="round gear" aria-label="Settings">${ICONS.gear}</button>
+    <button class="cat" aria-label="Marmalade"><img src="${outfitPic()}" alt=""></button>
+    <div class="foot">
+      <button class="btn play"><span>${words[0]}<small>${words[1]}</small></span></button>
+      <div class="row">
+        <button class="tile t-rooms">${ICONS.rooms}Rooms</button>
+        <button class="tile t-daily">${ICONS.daily}Today${save.daily.last === dayKey() ? '' : '<b class="dot">!</b>'}</button>
+        <button class="tile t-album">${ICONS.album}Keepsakes</button>
+        <button class="tile t-fits">${ICONS.wardrobe}Outfits${save.newOutfits.length ? `<b class="dot">${save.newOutfits.length}</b>` : ''}</button>
+      </div>
+    </div>`;
+  tapOn($('.play', el), () => (r ? play(levelFrom(r.recipe), r) : next ? play(next) : askFree()));
+  tapOn($('.t-rooms', el), showRooms); tapOn($('.t-daily', el), showDaily); tapOn($('.t-album', el), showAlbum); tapOn($('.t-fits', el), showWardrobe); tapOn($('.count', el), showWardrobe);
+  tapOn($('.gear', el), showSettings);
+  $('.cat', el).addEventListener('click', (e) => { wake(); pet(e.clientX, e.clientY); });
+  show('home');
+  if (!save.seen.letter) letter();
+}
+
+let pets = 0;
+function pet(x, y) {
+  const box = $('#stage').getBoundingClientRect();
+  scene.burst(x - box.left, y - box.top, 5, 'heart', { speed: 0.1, size: 7, ms: 900 });
+  if (++pets % 4 === 0) sound.meow(any([0, 2])); else sound.purr();
+  buzz();
+}
+
+function letter() {
+  save.seen.letter = 1; store();
+  const el = sheet(`<p>${LETTER[0]}</p><p>${LETTER[1]}</p><p>${LETTER[2]}</p><p class="sign">${LETTER[3]}</p><button class="btn">Let us see this cat</button>`, 'letter');
+  tapOn($('.btn', el), () => { closeSheet(); if (!save.resume && !totalStars(save)) play(level('kitchen', 1)); });
+}
+
+const roomName = (id) => ROOMS.find((r) => r.id === id).name;
+const starsIn = (room) => Array.from({ length: LEVELS }, (_, i) => save.stars[`${room}-${i + 1}`] || 0);
+
+function showRooms() {
+  const el = $('#rooms');
+  el.innerHTML = `<div class="list">${ROOMS.map((r, i) => {
+    const s = starsIn(r.id), open = isOpen(save, i), need = i ? 6 - starsIn(ROOMS[i - 1].id).filter(Boolean).length : 0;
+    return `<button class="room ${open ? '' : 'locked'}" data-r="${r.id}" style="background-image:url(assets/rooms/${r.id}_small.webp)">
+      ${open ? '' : `<span class="why">Tidy ${need} more in ${ROOMS[i - 1].name.toLowerCase()} first</span>`}
+      <span class="plate">${r.name}<span>${star(1)}${s.reduce((a, b) => a + b, 0)}/${LEVELS * 3}</span></span></button>`;
+  }).join('')}<button class="btn teal b-free" style="width:100%">One more mess<small>&nbsp;any room, any size</small></button></div>${head('The house')}`;
+  tapOn($('.b-back', el), goHome);
+  tapOn($('.b-free', el), askFree);
+  $$('.room', el).forEach((b) => tapOn(b, () => (b.classList.contains('locked') ? null : showWall(b.dataset.r))));
+  show('rooms');
+  bring($('.list', el), $(`.room[data-r="${(nextLevel(save) || { room: 'kitchen' }).room}"]`, el));
+}
+
+// scroll only the list; scrollIntoView would also push the whole page up
+function bring(list, el) {
+  if (!el) return;
+  const a = el.getBoundingClientRect(), b = list.getBoundingClientRect();
+  list.scrollTop += a.top + a.height / 2 - b.top - b.height / 2;
+}
+
+const POSES = ['sit', 'box', 'walk', 'sleep', 'wash', 'back', 'stretch', 'happy'];
+function showWall(room) {
+  const r = ROOMS.findIndex((x) => x.id === room), el = $('#wall');
+  const next = nextLevel(save);
+  el.innerHTML = `<div class="list"><div class="photos">${Array.from({ length: LEVELS }, (_, k) => {
+    const l = level(room, k + 1), s = save.stars[l.id] || 0, mine = next && next.id === l.id, open = s || mine || k === 0 || save.stars[`${room}-${k}`];
+    const x = [12, 78, 40, 64, 30, 88, 20, 56][k], y = [4, 10, 30, 6, 32, 16, 36, 12][k];
+    return `<button class="photo ${open ? '' : 'locked'} ${mine ? 'next' : ''}" data-n="${k + 1}">
+      <div class="view" style="background-image:url(assets/rooms/${room}_small.webp);background-size:${s ? 170 : 260}%;background-position:${x}% ${y}%${s ? '' : ';filter:sepia(.7) brightness(.72)'}">${s ? `<img alt="" src="assets/cat/${POSES[(k + r) % 8]}.webp">` : `<span class="ask">${open ? '' : '?'}</span>`}</div>
+      <h3>${open ? l.title : ''}</h3><div class="stars">${[1, 2, 3].map((q) => star(s >= q)).join('')}</div></button>`;
+  }).join('')}</div></div>${head(ROOMS[r].name)}`;
+  tapOn($('.b-back', el), showRooms);
+  $$('.photo', el).forEach((b) => tapOn(b, () => { if (!b.classList.contains('locked')) play(level(room, Number(b.dataset.n))); }));
+  show('wall');
+  bring($('.list', el), $('.photo.next', el));
+}
+
+async function showAlbum() {
+  const el = $('#album');
+  const have = new Set(save.keep);
+  el.innerHTML = `<div class="list">${ROOMS.map((r) => `<h2>${r.name}</h2>` + KEEPSAKES[r.id].map(([id, name, note]) => `<div class="memo ${have.has(id) ? '' : 'none'}"><canvas data-k="${id}"></canvas><div><b>${have.has(id) ? name : 'Still under the mess'}</b>${have.has(id) ? `<p>${note}</p>` : ''}</div></div>`).join('')).join('')}</div>${head('Aunt Clementine\'s keepsakes')}`;
+  tapOn($('.b-back', el), goHome);
+  show('album');
+  await Promise.all([ready, atlas('keep')]);
+  $$('canvas', el).forEach((c) => { const s = catalog.classes[c.dataset.k]; if (s) icon(c, s.sprites[0], 64 * scene.u, have.has(c.dataset.k) ? 'full' : 'shadow', '#b89a74'); });
+}
+
+function showWardrobe() {
+  const el = $('#wardrobe'), stars = totalStars(save);
+  el.innerHTML = `<div class="list"><div class="now"><img alt="" src="${outfitPic()}"></div><div class="fits">${OUTFITS.map((o) => {
+    const mine = stars >= o.stars;
+    return `<button class="fit ${mine ? '' : 'off'} ${save.outfit === o.id ? 'on' : ''}" data-o="${o.id}"><img alt="" loading="lazy" src="assets/cat/${o.id === 'plain' ? 'sit' : 'fit-' + o.id}.webp">${mine ? o.name : `<span>${star(1)}${o.stars}</span>`}</button>`;
+  }).join('')}</div><p class="fine">You have ${stars} stars. Every new outfit costs nothing: it simply arrives when you have enough stars.</p></div>${head('Outfits')}`;
+  save.newOutfits = []; store();
+  tapOn($('.b-back', el), goHome);
+  $$('.fit', el).forEach((b) => b.addEventListener('click', () => {
+    wake();
+    if (b.classList.contains('off')) { sound.pinned(); return; }
+    save.outfit = b.dataset.o; store();
+    $$('.fit', el).forEach((x) => x.classList.toggle('on', x === b));
+    $('.now img', el).src = outfitPic();
+    sound.meow(2); buzz();
+  }));
+  show('wardrobe');
+}
+
+function showDaily() {
+  const d = save.daily, done = d.last === dayKey();
+  const l = daily(today());
+  const el = sheet(`<h1>Today's mess</h1><p>A new one every day, the same for everybody. Today: <b>${roomName(l.room).toLowerCase()}</b>, ${l.things} things.</p>
+    <p>${d.streak > 1 ? `<b>${d.streak} days in a row!</b>` : done ? 'Done for today. See you tomorrow!' : 'Come back every day to keep your row going.'}</p>
+    <button class="btn go"><span>${done ? 'Play it again' : 'Tidy up'}</span></button><button class="btn plain no">Later</button>`);
+  tapOn($('.go', el), () => { closeSheet(); play(l); });
+  tapOn($('.no', el), closeSheet);
+}
+
+function askFree() {
+  const open = ROOMS.filter((r, i) => isOpen(save, i));
+  const el = sheet(`<h1>One more mess</h1><p>How big should it be?</p><button class="btn plain" data-s="0">Small, for the tram</button><button class="btn plain" data-s="1">Medium, for the sofa</button><button class="btn plain" data-s="2">Huge. Bring it on.</button><button class="btn teal no">Not now</button>`);
+  $$('[data-s]', el).forEach((b) => tapOn(b, () => { const s = Number(b.dataset.s); closeSheet(); const r = any(open).id; play(free(r, [36, 68, 112][s] + Math.floor(Math.random() * 8), [0.25, 0.5, 0.85][s], 'free/' + Date.now())); }));
+  tapOn($('.no', el), closeSheet);
+}
+
+const toggle = (key, label) => `<button class="switch ${save[key] ? 'on' : ''}" data-key="${key}" role="switch" aria-checked="${!!save[key]}">${label}<i></i></button>`;
+function wireSwitches(el) {
+  $$('.switch', el).forEach((b) => b.addEventListener('click', () => { wake(); const k = b.dataset.key; save[k] = !save[k]; b.classList.toggle('on', save[k]); b.setAttribute('aria-checked', save[k]); store(); applyVolume(); sound.click(); }));
+}
+
+const standalone = () => window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
+
+function showSettings() {
+  const el = sheet(`<h1>Settings</h1>${toggle('music', 'Music')}${toggle('sound', 'Sounds')}${toggle('nudge', 'Gentle hints when I am stuck')}
+    ${standalone() ? '' : '<button class="btn teal inst"><span>Put it on my home screen</span></button>'}
+    <button class="btn plain how"><span>How to play</span></button><button class="btn plain wipe"><span>Start all over</span></button><button class="btn ok"><span>Done</span></button>
+    <p class="fine">Oh, Marmalade! ${VERSION}<br>No ads. Nothing to buy. Nothing is sent anywhere.</p>`);
+  wireSwitches(el);
+  if ($('.inst', el)) tapOn($('.inst', el), showInstall);
+  tapOn($('.how', el), showHow);
+  tapOn($('.ok', el), closeSheet);
+  tapOn($('.wipe', el), () => {
+    const s = sheet('<h1>Start all over?</h1><p>All stars, keepsakes and outfits will be gone. This cannot be undone.</p><button class="btn plain no"><span>No, keep everything</span></button><button class="btn yes" style="background:linear-gradient(#f0806c,#e5533d)"><span>Yes, erase it</span></button>');
+    tapOn($('.no', s), closeSheet);
+    tapOn($('.yes', s), () => { forget(); closeSheet(); goHome(); });
+  });
+}
+
+function showHow() {
+  const el = sheet(`<h1>How to play</h1><ul class="steps">
+    <li><b>1</b>The boxes say what they want. Find it in the mess and tap it.</li>
+    <li><b>2</b>Something on top? Move that first. It waits on your shelf.</li>
+    <li><b>3</b>Tap a thing on the shelf to put it back.</li>
+    <li><b>4</b>Keep one place free. One thing too many, and Marmalade sweeps it all down.</li>
+    <li><b>5</b>Spread two fingers to look closer.</li></ul>
+    <p class="fine">Fair play: a box only asks for things you can see at least a part of, and only when there is room on the shelf to reach them. Every level can be finished.</p>
+    <button class="btn ok"><span>Got it</span></button>`);
+  tapOn($('.ok', el), () => (run ? pause() : closeSheet()));
+}
+
+function showInstall() {
+  if (installPrompt) { installPrompt.prompt(); installPrompt = null; return; }
+  const steps = isApple
+    ? ['Open this page in <b style="all:unset;font-weight:900">Safari</b>', 'Tap <span>the <b style="all:unset;font-weight:900">•••</b> or Share button at the bottom, then <b style="all:unset;font-weight:900">Share</b></span>', '<span>Scroll down to <b style="all:unset;font-weight:900">Add to Home Screen</b></span>', '<span>Leave <b style="all:unset;font-weight:900">Open as Web App</b> on and tap <b style="all:unset;font-weight:900">Add</b></span>']
+    : ['Open this page in <b style="all:unset;font-weight:900">Chrome</b>', 'Tap the three dots at the top', '<span>Choose <b style="all:unset;font-weight:900">Add to home screen</b> or <b style="all:unset;font-weight:900">Install app</b></span>'];
+  const el = sheet(`<h1>Put it on your home screen</h1><p>Then it opens like a real app, full screen, also without internet.</p><ul class="steps">${steps.map((s, i) => `<li><b>${i + 1}</b><span>${s}</span></li>`).join('')}</ul><button class="btn ok"><span>Got it</span></button>`);
+  tapOn($('.ok', el), closeSheet);
+}
+
+// ---------- a level begins ----------
+
+const recipe = (l) => (l.id === 'free' ? { free: [l.room, l.things, l.hardness, l.seed] } : l.id === 'daily' ? { day: l.key } : { room: l.room, n: l.n });
+function levelFrom(r) {
+  if (r.free) return free(...r.free);
+  if (r.day) return daily(new Date(r.day + 'T12:00:00Z'));
+  return level(r.room, r.n);
+}
+
+function extrasFor(l) {
+  const c = catalog.classes, out = [];
+  if (l.n && c[KEEPSAKES[l.room][l.n - 1][0]]) { const k = KEEPSAKES[l.room][l.n - 1][0]; out.push({ kind: 'keepsake', cls: k, sprite: c[k].sprites[0], under: true }); }
+  for (let i = 0; i < (l.blankets || 0); i++) if (c.blanket) out.push({ kind: 'blanket', cls: 'blanket', sprite: c.blanket.sprites[(i * 3 + l.things) % c.blanket.sprites.length], above: 0 });
+  if (l.cat && c.cat) out.push({ kind: 'cat', cls: 'cat', sprite: c.cat.sprites[0], above: 1 });
+  return out;
+}
+
+async function play(l, saved = null) {
+  stopRun();
+  wake();
+  lvl = l;
+  const slow = setTimeout(() => $('#wait').classList.remove('away'), 180);
+  try {
+    await ready;
+    const homes = new Set(l.classes.map((c) => catalog.shapes[catalog.classes[c].sprites[0]].room));
+    tidyMemory([...homes]);
+    atlas('keep').then(() => scene.redraw()).catch(() => {});                       // only needed at the end
+    await Promise.all([picture(`rooms/${l.room}.webp`), atlas('extras').catch(() => {}), ...[...homes].map(atlas)]);
+  } catch (e) {
+    clearTimeout(slow); $('#wait').classList.add('away');
+    const el = sheet('<h1>No connection</h1><p>Some pictures could not be loaded. Please try again when you are online.</p><button class="btn"><span>Back</span></button>');
+    tapOn($('.btn', el), () => { closeSheet(); goHome(); });
+    return;
+  }
+  clearTimeout(slow); $('#wait').classList.add('away');
+  l.extras = extrasFor(l);
+  const things = makeMess(l, catalog, l.seed);
+  const mark = hash(things.map((t) => `${t.sprite}/${t.x}/${t.y}`).join());
+  if (saved && saved.mark !== mark) saved = null;                                  // the level changed with an update: start it fresh
+  const tries = save.tries[l.id] || 0;
+  if (!saved) { save.tries[l.id] = tries + 1; }
+  game = new Game(things, catalog.shapes, l.rules, `${l.seed}/${saved ? tries - 1 : tries}`, saved?.game);
+  run = { seconds: saved?.seconds || 0, paws: saved?.paws ?? 2, charge: saved?.charge || 0, pets: 0, idle: 0, locked: true, over: false, ui: l.rules.open, landed: [], slots: new Array(l.rules.slots).fill(-1), keepsake: saved?.keepsake || false, placed: saved?.placed || [], mark, clock: 0 };
+  const mine = run;
+  backdrop(l.room); music(l.room);
+  show(null); closeSheet();
+  buildHud();
+  scene.set(l, game, l.room);
+  scene.dim = dimNow();
+  run.placed.forEach((s, q) => { const [x, y, size] = PLACES[l.room][q]; scene.decor.push({ sprite: s, x, y, size, pop: 1 }); });
+  scene.decor.sort((a, b) => a.y - b.y);
+  if (saved) {
+    game.shelf.forEach((i, s) => putInSlot(i, s));
+    $('#hud').classList.remove('away');
+    game.boxes.forEach((b, k) => { if (!b) return; if (b.need > 0) showBox(k, b, b.got.length); else { putAway(b); game.retire(k); } });
+    if (game.isOver()) { finish(); return; }
+    nextBoxes();
+  } else {
+    sound.whoosh();
+    let n = 0;
+    await Promise.all([scene.tumble(() => { if (n++ % 4 === 0) sound.thud(n); }), wait(300).then(() => sound.meow(0))]);
+    if (run !== mine) return;
+    $('#hud').classList.remove('away');
+    await wait(260);
+    if (run !== mine) return;
+    nextBoxes();
+  }
+  run.locked = false;
+  run.clock = setInterval(second, 1000);
+  progress(); remember(); intro();
+}
+
+function stopRun() {
+  if (run) { clearInterval(run.clock); run = null; }
+  game = null;
+  scene.flyers.clear();
+  $$('.box').forEach((el) => { clearTimeout(el.fade); clearInterval(el.turn); });
+  $('#hud').classList.add('away'); $('#bubble').classList.add('away'); $('#b-zoom').classList.add('away');
+}
+
+const dimNow = () => 0.34 * (game ? game.left() / game.total : 0);
+
+function buildHud() {
+  $('#t-name').textContent = lvl.n ? `${roomName(lvl.room)} · ${lvl.n}` : lvl.title;
+  const boxes = $('#boxes');
+  boxes.innerHTML = ''; boxes.classList.toggle('two', lvl.rules.open === 2);
+  for (let k = 0; k < lvl.rules.open; k++) boxes.append(make('<div class="box empty"></div>'));
+  const shelf = $('#shelf');
+  shelf.className = 'shelf'; shelf.innerHTML = '';
+  for (let s = 0; s < lvl.rules.slots; s++) {
+    const slot = make('<button class="slot" aria-label="Shelf"></button>');
+    slot.addEventListener('pointerdown', (e) => { e.preventDefault(); putBack(s); });
+    shelf.append(slot);
+  }
+  drawPaw();
+}
+
+function intro() {
+  const mix = lvl.rules.mix;
+  if (lvl.id === 'kitchen-1' && !save.seen.first) {
+    save.seen.first = 1;
+    const b = game.boxes.find((x) => x && x.need > 0);
+    const i = game.remaining().find((j) => game.boxFor(j) === game.boxes.indexOf(b) && game.pile.isFree(j));
+    say(`Marmalade made a mess. The boxes say what they want. Can you find the <b>${wordsOf[b.key].many.toLowerCase()}</b>? Any of them will do.`, 9000, 'first');
+    if (i !== undefined) setTimeout(() => run && scene.shine(i, 4), 900);
+    return;
+  }
+  if (lvl.n === 1 && !save.seen['room-' + lvl.room]) { save.seen['room-' + lvl.room] = 1; say(ROOMS.find((r) => r.id === lvl.room).teaches, 5200); return; }
+  if (lvl.cat && !save.seen.cat) { save.seen.cat = 1; say('He fell asleep on things we need. Stroke him until he moves.', 5600); return; }
+  if (lvl.blankets && !save.seen.blanket) { save.seen.blanket = 1; say('What is under the blanket? Tap it and see.', 4600); return; }
+  if (mix.color > 1 && !save.seen.color) { save.seen.color = 1; say('Now a box can also ask for a colour. Anything of that colour will do.', 5200); }
+}
+
+// ---------- the boxes ----------
+
+// middle of a box or shelf place inside the stage, also while it is still moving in
+const centre = (el) => { const w = el.offsetWidth, h = el.offsetHeight; let x = w / 2, y = h / 2; for (let e = el; e && e.id !== 'stage'; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { x, y, w, h }; };
+
+function nextBoxes() {
+  if (!game) return;
+  for (let k = 0; k < game.boxes.length; k++) {
+    if (game.boxes[k]) continue;
+    const r = game.open(k);
+    if (!r.box) continue;
+    showBox(k, r.box, 0);
+    r.jumped.forEach((i, q) => { const s = run.slots.indexOf(i), from = centre($$('.slot')[s]); emptySlot(s); wait(330 + q * 90).then(() => flyToBox(i, k, { x: from.x, y: from.y, size: 44 * scene.u, rot: 0 })); });
+  }
+}
+
+function labelFor(b) {
+  const pick = (cls) => catalog.classes[cls].sprites[0];
+  if (b.kind === 'name') return [`<canvas class="pic" data-s="${pick(b.key)}"></canvas><div class="words">${wordsOf[b.key].many}</div>`];
+  if (b.kind === 'shadow') return [`<canvas class="pic" data-s="${pick(b.key)}" data-look="shadow" style="width:4.600rem;height:4.600rem"></canvas>`];
+  if (b.kind === 'riddle') return [`<div class="words riddle">${wordsOf[b.key].riddle}</div>`];
+  if (b.kind === 'color') return [`<div class="blob" style="background:${COLOURS[b.key][1]}"></div><div class="words">${COLOURS[b.key][0]}</div>`];
+  if (b.kind === 'tag') return [`<div class="words long">${GROUPS[b.key][0]}</div>`];
+  if (b.kind === 'peek') return [`<div class="secret"><canvas class="pic" data-s="${pick(b.key)}"></canvas><div class="words">${wordsOf[b.key].many}</div></div><div class="again">?</div>`];
+  return [`<div class="row">${b.all.map((c) => `<canvas data-s="${pick(c)}" data-c="${c}"></canvas>`).join('')}</div>`];
+}
+
+const BOXTIPS = {
+  tag: 'This box wants a group. Everything that fits the words will do.', shadow: 'Only a shadow! Whose shape is it?', riddle: 'A riddle. What could it be?',
+  peek: 'Look well! The label fades. Tap the box to see it again.', list: 'Odds and ends: this box wants one of each.',
+};
+
+function showBox(k, b, done) {
+  const el = $$('.box')[k];
+  run.landed[k] = done;
+  el.className = 'box in';
+  el.dataset.kind = b.kind;
+  el.innerHTML = `<div class="art"></div><div class="tag">${labelFor(b)}<div class="pips">${Array.from({ length: b.size }, (_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</div></div>`;
+  $$('canvas', el).forEach((c) => { const size = parseFloat(getComputedStyle(c).width); icon(c, Number(c.dataset.s), size, c.dataset.look || 'full'); if (b.want && c.dataset.c && !b.want.includes(c.dataset.c)) c.classList.add('got'); });
+  el.setAttribute('aria-label', b.key);
+  sound.open();
+  clearTimeout(el.fade); clearInterval(el.turn);
+  if (b.kind === 'name' || b.kind === 'peek') {                        // any design will do: show them one after the other
+    const c = $('canvas', el), all = catalog.classes[b.key].sprites;
+    let q = 0;
+    el.turn = setInterval(() => { if (document.hidden || el.classList.contains('fade')) return; q = (q + 1) % all.length; icon(c, all[q], parseFloat(getComputedStyle(c).width)); c.dataset.s = all[q]; }, 1700 + k * 230);
+  }
+  if (b.kind === 'peek') {
+    const hide = (ms) => { clearTimeout(el.fade); el.classList.remove('fade'); el.fade = setTimeout(() => el.classList.add('fade'), ms); };
+    hide(3600);
+    el.onpointerdown = () => hide(2200);
+  } else el.onpointerdown = () => { run.idle = 0; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 240); };
+  if (BOXTIPS[b.kind] && !save.seen['box-' + b.kind]) { save.seen['box-' + b.kind] = 1; setTimeout(() => run && say(BOXTIPS[b.kind], 5200), 600); }
+}
+
+async function flyToBox(i, k, from) {
+  const mine = run, t = game.things[i], el = $$('.box')[k], to = centre(el);
+  await scene.fly(t.sprite, from, { x: to.x, y: to.y + to.h * 0.12, size: 30 * scene.u, rot: (Math.random() - 0.5) * 0.6 }, { ms: 430, up: 54, flip: t.flip, trail: true });
+  if (run !== mine) return;
+  const b = game.boxes[k];
+  if (!b) return;
+  const n = run.landed[k]++;
+  $$('.pips i', el)[n]?.classList.add('on');
+  if (b.kind === 'list') $$(`canvas[data-c="${t.cls}"]`, el).find((c) => !c.classList.contains('got'))?.classList.add('got');
+  el.classList.remove('in', 'hit'); void el.offsetWidth; el.classList.add('hit');
+  sound.land();
+  const c = centre(el);
+  scene.burst(c.x, c.y, 5, 'spark', { speed: 0.13, size: 5 });
+  if (run.landed[k] >= b.size) closeBox(k);
+}
+
+async function closeBox(k) {
+  const mine = run, el = $$('.box')[k], c = centre(el);
+  clearTimeout(el.fade); clearInterval(el.turn);
+  el.className = 'box shut';
+  sound.full(); buzz('good');
+  scene.burst(c.x, c.y, 16, 'spark', { speed: 0.24, size: 7, ms: 760 });
+  await wait(430);
+  if (run !== mine) return;
+  el.classList.add('out');
+  await wait(300);
+  if (run !== mine) return;
+  putAway(game.retire(k));
+  el.className = 'box empty'; el.innerHTML = '';
+  if (game.isOver()) { if (!run.over && game.boxes.every((b) => !b)) finish(); return; }
+  nextBoxes();
+  shelfMood();
+  remember();
+  if (game.filled === 1 && !save.seen.box) { save.seen.box = 1; say('Lovely! A full box makes room for the next one.', 3400); }
+}
+
+// One thing from every full box goes back to its place in the room. Best is one that is not standing there yet.
+function putAway(box) {
+  const free = PLACES[lvl.room][run.placed.length];
+  if (!free) return;
+  const there = new Set(run.placed), cls = new Set(run.placed.map((s) => catalog.shapes[s].cls));
+  const mine = box.got.map((i) => game.things[i].sprite);
+  const s = mine.find((q) => !cls.has(catalog.shapes[q].cls)) ?? mine.find((q) => !there.has(q));
+  if (s === undefined) return;
+  run.placed.push(s);
+  scene.settleIn({ sprite: s, x: free[0], y: free[1], size: free[2] });
+}
+
+// ---------- the shelf ----------
+
+function putInSlot(i, s) {
+  const slot = $$('.slot')[s];
+  run.slots[s] = i;
+  slot.classList.add('on');
+  slot.innerHTML = '<canvas></canvas>';
+  icon($('canvas', slot), game.things[i].sprite, 44 * scene.u);
+}
+function emptySlot(s) { const slot = $$('.slot')[s]; run.slots[s] = -1; slot.className = 'slot'; slot.innerHTML = ''; }
+function shelfMood() { if (run) $('#shelf').classList.toggle('tight', game.isFull()); }
+
+function putBack(s) {
+  if (!run || run.locked) return;
+  const i = run.slots[s];
+  if (i < 0 || !$('canvas', $$('.slot')[s])) return;
+  wake();
+  run.idle = 0;
+  if (!game.putBack(i)) return;
+  const from = centre($$('.slot')[s]);
+  emptySlot(s); shelfMood(); sound.back(); buzz();
+  backToRoom(i, from, 0);
+  remember();
+}
+
+async function backToRoom(i, from, delay, spin = 0) {
+  const t = game.things[i], g = game;
+  scene.hidden.add(i);
+  scene.redraw();
+  await scene.fly(t.sprite, { x: from.x, y: from.y, size: 44 * scene.u, rot: 0 }, scene.place(i), { ms: 480, up: 40, flip: t.flip, delay, spin });
+  if (g !== game) return;
+  scene.hidden.delete(i);
+  scene.redraw();
+  sound.thud(i);
+  const p = scene.place(i);
+  scene.burst(p.x, p.y + p.size * 0.3, 4, 'dust', { size: 5, speed: 0.07 });
+}
+
+// ---------- taps ----------
+
+function onTap(x, y) {
+  if (!run || run.locked) return;
+  wake();
+  const i = scene.hit(x, y, (j) => game.boxFor(j) >= 0);
+  if (i < 0) return;
+  take(i, x, y);
+}
+
+async function take(i, x, y) {
+  const mine = run, t = game.things[i];
+  run.idle = 0;
+  if (t.kind === 'cat' && game.pile.isFree(i)) {
+    scene.burst(x, y, 5, 'heart', { speed: 0.1, size: 7, ms: 900 });
+    buzz();
+    if (++run.pets < 3) { sound.purr(); scene.wiggle(i); return; }
+    sound.meow(2);
+  }
+  const from = scene.place(i);
+  const r = game.tap(i);
+  if (r.type === 'none') return;
+  if (r.type === 'pinned') {
+    sound.pinned(); buzz();
+    scene.wiggle(i);
+    r.by.forEach((j, q) => scene.hop(j, 60 + q * 70));
+    if (!save.seen.pinned) { save.seen.pinned = 1; say('Something lies on top of it. Move that first.', 4200); }
+    return;
+  }
+  if (r.type === 'crash') return crash(r, i);
+  scene.off.delete(i);
+  scene.redraw();
+  scene.settle(t.x, t.y, 74);
+  scene.burst(from.x, from.y, 5, 'dust', { size: 5, speed: 0.06 });
+  if (r.type === 'box') {
+    sound.pick(r.streak); buzz();
+    praise(r.streak);
+    if (said.id === 'first') unsay();
+    flyToBox(i, r.box, from);
+    progress(); remember();
+    return;
+  }
+  if (r.type === 'shelf') {
+    const s = run.slots.indexOf(-1);
+    run.slots[s] = i;
+    const to = centre($$('.slot')[s]);
+    sound.pick(1);
+    progress(); remember();
+    await scene.fly(t.sprite, from, { x: to.x, y: to.y, size: 44 * scene.u, rot: 0 }, { ms: 400, up: 46, flip: false });
+    if (run !== mine || run.slots[s] !== i) return;
+    putInSlot(i, s);
+    sound.shelf();
+    if (!r.useful) { sound.mistake(); scene.burst(to.x, to.y, 5, 'dust', { size: 6 }); }
+    shelfMood();
+    if (r.full) { sound.warn(); buzz('bad'); }
+    if (!save.seen.shelf) { save.seen.shelf = 1; say(r.useful ? 'That was in the way, so it waits on the shelf. Tap it there to put it back.' : 'Nobody asked for that yet, so it waits on the shelf. Tap it there to put it back.', 5400); }
+    else if (r.full && !save.seen.tight) { save.seen.tight = 1; say('The shelf is full! One more thing, and Marmalade sweeps it all down. Tap something on the shelf to put it back.', 6400); }
+    return;
+  }
+  if (r.type === 'cat') { await scene.fly(t.sprite, from, { x: scene.w + 120 * scene.u, y: from.y - 60 * scene.u, size: from.size, rot: 0.2 }, { ms: 620, up: 70, flip: false }); remember(); return; }
+  if (r.type === 'blanket') { sound.whoosh(); await scene.fly(t.sprite, from, { x: -130 * scene.u, y: from.y + 30 * scene.u, size: from.size * 0.7, rot: -0.7 }, { ms: 520, up: 50 }); remember(); return; }
+  if (r.type === 'keepsake') {
+    run.keepsake = true;
+    sound.keepsake(); buzz('good');
+    if (run.over) { showKeepsake(from); return; }
+    const to = centre($('#t-name'));
+    say('A keepsake! We will look at it when the room is tidy.', 3200);
+    remember();
+    await scene.fly(t.sprite, from, { x: to.x, y: to.y, size: 24 * scene.u, rot: 0 }, { ms: 700, up: 80, trail: true });
+  }
+}
+
+const ROWS = { 5: '5 in a row!', 10: '10 in a row!', 15: 'Sharp eyes!', 20: '20! Amazing!', 30: '30 in a row!', 40: 'Unstoppable!' };
+function praise(n) {
+  if (ROWS[n]) shout(ROWS[n]);
+  if (n % 10 === 0 && run.paws < 3) { run.paws++; drawPaw(); sound.star(1); const c = centre($('#b-paw')); scene.burst(c.x, c.y, 12, 'spark', { speed: 0.2, size: 6 }); if (!save.seen.paw) { save.seen.paw = 1; say('Ten in a row earns you another helping paw. It shows you where to look.', 4600); } }
+}
+
+async function crash(r, i) {
+  run.locked = true;
+  const mine = run, places = new Map(r.back.map((j) => [j, centre($$('.slot')[run.slots.indexOf(j)])]));
+  scene.wiggle(i);
+  $('#sweeper').classList.remove('away'); void $('#sweeper').offsetWidth; $('#sweeper').classList.add('go');
+  sound.meow(1);
+  await wait(420);
+  if (run !== mine) return;
+  shout(any(OOPS), true); sound.crash(); buzz('bad');
+  $('#shelf').classList.remove('tight'); $('#shelf').classList.add('tip');
+  for (let s = 0; s < run.slots.length; s++) if (run.slots[s] >= 0) emptySlot(s);
+  await Promise.all(r.back.map((j, q) => backToRoom(j, places.get(j), q * 60, (q % 2 ? 1 : -1) * Math.PI * 2)));
+  if (run !== mine) return;
+  $('#sweeper').classList.remove('go'); $('#shelf').classList.remove('tip');
+  setTimeout(() => $('#sweeper').classList.add('away'), 400);
+  run.locked = false;
+  progress(); remember();
+  if (!save.seen.crash) { save.seen.crash = 1; say('Everything is back where it was. Nothing is lost, only one star. Carry on!', 5000); }
+}
+
+// ---------- the helping paw ----------
+
+function drawPaw() {
+  $('#paw-n').textContent = run.paws;
+  $('#b-paw').classList.toggle('none', run.paws === 0);
+  $('#paw-ring').style.strokeDashoffset = 122.5 * (1 - (run.paws ? 0 : run.charge));
+}
+
+function usePaw() {
+  if (!run || run.locked) return;
+  $('#b-paw').classList.remove('call');
+  if (run.paws === 0) { sound.pinned(); say('The paw needs a little rest. The ring shows when it is back.', 2600); return; }
+  const a = game.advice();
+  if (a.type === 'none') return;
+  run.paws--; run.charge = 0; run.idle = 0;
+  drawPaw(); sound.star(0);
+  if (a.type === 'back') { const s = run.slots.indexOf(a.i); $$('.slot')[s].classList.add('call'); setTimeout(() => $$('.slot')[s]?.classList.remove('call'), 2600); say('Put this one back first. It is not in the way there.', 3400); return; }
+  scene.lookAt(a.i);
+  scene.shine(a.i, 4);
+  const p = scene.place(a.i);
+  scene.burst(p.x, p.y, 10, 'spark', { speed: 0.18, size: 6, ms: 900 });
+  if (a.type === 'lift') say('Move this one first. Something we need is under it.', 3400);
+  if (a.type === 'cover') say('Have a look under here.', 3000);
+}
+
+function second() {
+  if (!run || document.hidden || run.over || !$('#sheet').classList.contains('away')) return;
+  run.seconds++; run.idle++;
+  if (run.paws === 0) { run.charge = Math.min(1, run.charge + 1 / 40); if (run.charge >= 1) { run.paws = 1; run.charge = 0; sound.star(0); } drawPaw(); }
+  if (save.nudge && run.idle > 0 && run.idle % 24 === 0) {
+    const a = game.advice();
+    if (a.type === 'take') scene.shine(a.i, 2); else $('#b-paw').classList.add('call');
+  }
+}
+
+function progress() {
+  const p = 1 - game.left() / game.total;
+  $('#m-fill').style.width = Math.round(p * 100) + '%';
+  const from = scene.dim, to = dimNow();
+  scene.tween(500, (k) => { scene.dim = from + (to - from) * k; });
+}
+
+// ---------- the room is tidy ----------
+
+async function finish() {
+  run.over = true; run.locked = true;
+  clearInterval(run.clock);
+  const mine = run;
+  save.resume = null; store();
+  $('#hud').classList.add('away'); $('#b-zoom').classList.add('away'); $('#bubble').classList.add('away');
+  scene.showAll();
+  sound.win(); shout(any(CHEERS), true);
+  await wait(900);
+  if (run !== mine) return;
+  // anything soft that is still lying about
+  for (let i = game.things.length - 1; i >= 0; i--) {
+    if (game.where[i] !== 'room' || (game.things[i].kind !== 'blanket' && game.things[i].kind !== 'cat')) continue;
+    run.pets = 3;
+    const p = scene.place(i);
+    await take(i, p.x, p.y);
+    if (run !== mine) return;
+  }
+  const k = game.things.findIndex((t, i) => t.kind === 'keepsake' && game.where[i] === 'room');
+  if (k >= 0) {
+    say('One last thing. What is this?', 60000);
+    run.locked = false;
+    const beckon = () => { if (run === mine && game.where[k] === 'room') { scene.shine(k, 2); setTimeout(beckon, 1700); } };
+    beckon();
+    return;                                                              // take() goes on when it is tapped
+  }
+  if (run.keepsake) showKeepsake(null); else reward();
+}
+
+async function showKeepsake(from) {
+  run.locked = true;
+  $('#bubble').classList.add('away');
+  const [id, name, note] = KEEPSAKES[lvl.room][lvl.n - 1];
+  const sprite = catalog.classes[id].sprites[0];
+  if (from) await scene.fly(sprite, from, { x: scene.w / 2, y: scene.h * 0.36, size: 160 * scene.u, rot: 0 }, { ms: 620, up: 30, trail: true });
+  if (!save.keep.includes(id)) save.keep.push(id);
+  store(); hush(true);
+  const el = sheet(`<canvas></canvas><h1>${name}</h1><p class="say">${note}</p><button class="btn"><span>Keep it safe</span></button>`, 'found');
+  icon($('canvas', el), sprite, 170 * scene.u);
+  tapOn($('.btn', el), () => { closeSheet(); hush(false); reward(); });
+}
+
+const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+function reward() {
+  const before = totalStars(save);
+  const clean = game.crashes === 0, careful = game.mistakes <= 3;
+  const n = 1 + clean + careful, old = save.stars[lvl.id] || 0;
+  const best = save.best[lvl.id];
+  const record = !best || run.seconds < best;
+  if (record) save.best[lvl.id] = run.seconds;
+  if (lvl.n) save.stars[lvl.id] = Math.max(old, n);
+  let row = '';
+  if (lvl.id === 'daily') {
+    const d = save.daily, key = lvl.key;
+    if (d.last !== key) {
+      const y = dayKey(new Date(new Date(key + 'T12:00:00Z') - 86400000));
+      d.streak = d.last === y ? d.streak + 1 : 1; d.best = Math.max(d.best, d.streak); d.last = key;
+    }
+    row = `<p style="margin-top:1rem"><b>${d.streak} ${d.streak === 1 ? 'day' : 'days in a row'}</b></p>`;
+    delete save.best.daily;
+  }
+  if (lvl.id === 'free') delete save.best.free;
+  save.played++;
+  const after = totalStars(save);
+  const gifts = OUTFITS.filter((o) => o.stars > before && o.stars <= after);
+  gifts.forEach((g) => save.newOutfits.push(g.id));
+  store(); protect();
+  const goal = (yes, title, text, d) => `<div class="goal ${yes ? 'yes' : 'no'}">${star(yes).replace('<svg', `<svg style="animation-delay:${d}s"`)}<span>${title}<small>${text}</small></span></div>`;
+  const done = lvl.n && !nextLevel(save) && !save.seen.ending;
+  const next = lvl.n && !done ? following() : null;
+  const el = sheet(`<div class="cat"><img alt="" src="assets/cat/happy.webp"></div><div class="body"><h1>${any(CHEERS)}</h1>
+    <div class="goals">${goal(true, 'Room tidy', `${game.total} things in ${clock(run.seconds)}${record && best ? ', a new record!' : ''}`, 0.3)}
+    ${goal(clean, 'Marmalade kept calm', clean ? 'The shelf never came down' : `The shelf came down ${game.crashes === 1 ? 'once' : game.crashes + ' times'}`, 0.7)}
+    ${goal(careful, 'Careful hands', game.mistakes ? `${game.mistakes} ${game.mistakes === 1 ? 'thing' : 'things'} moved without need (3 are fine)` : 'You only moved what you had to', 1.1)}</div>${row}
+    ${gifts.map((g) => `<div class="gift"><img alt="" src="assets/cat/fit-${g.id}.webp"><span>New for Marmalade:<br>${g.name}!</span></div>`).join('')}
+    <button class="btn next"><span>${done ? 'What happened then?' : next ? 'Next' : 'One more mess'}</span></button>
+    <div class="pair"><button class="btn plain again"><span>Again</span></button><button class="btn plain home"><span>Home</span></button></div></div>`, 'win');
+  scene.party();
+  [clean, careful].reduce((d, yes, i) => { setTimeout(() => yes && sound.star(i + 1), d); return d + 400; }, 800); setTimeout(() => sound.star(0), 400);
+  const here = lvl;
+  tapOn($('.next', el), () => { closeSheet(); if (done) ending(); else if (next) play(next); else { goHome(); askFree(); } });
+  tapOn($('.again', el), () => { closeSheet(); play(levelFrom(recipe(here))); });
+  tapOn($('.home', el), () => { closeSheet(); goHome(); });
+}
+
+function following() {
+  const r = ROOMS.findIndex((x) => x.id === lvl.room);
+  if (lvl.n < LEVELS) return level(lvl.room, lvl.n + 1);
+  return r + 1 < ROOMS.length ? (isOpen(save, r + 1) ? level(ROOMS[r + 1].id, 1) : nextLevel(save)) : nextLevel(save);
+}
+
+function ending() {
+  save.seen.ending = 1; store();
+  goHome();
+  sound.win(); hush(true);
+  const el = sheet(`<div class="cat" style="height:15rem"><img alt="" style="height:100%;margin:0 auto" src="assets/cat/happy.webp"></div>${ENDING.map((t) => `<p>${t}</p>`).join('')}<button class="btn"><span>Welcome home</span></button>`, 'letter');
+  scene.party(); sound.meow(0);
+  tapOn($('.btn', el), () => { hush(false); closeSheet(); });
+}
+
+// ---------- pause, save, words ----------
+
+function pause() {
+  if (!run || run.over) return;
+  const el = sheet(`<h1>${lvl.title}</h1><p>${game.left()} of ${game.total} things to go</p>${toggle('music', 'Music')}${toggle('sound', 'Sounds')}
+    <button class="btn go"><span>Carry on</span></button><div class="pair"><button class="btn plain again"><span>Start again</span></button><button class="btn plain home"><span>Home</span></button></div><button class="btn plain how"><span>How to play</span></button>`);
+  wireSwitches(el);
+  tapOn($('.go', el), closeSheet);
+  tapOn($('.how', el), showHow);
+  tapOn($('.again', el), () => { closeSheet(); save.resume = null; play(levelFrom(recipe(lvl))); });
+  tapOn($('.home', el), () => { remember(); closeSheet(); goHome(); });
+}
+
+function remember() {
+  if (!run || run.over || !game) return;
+  save.resume = { recipe: recipe(lvl), game: game.save(), seconds: run.seconds, paws: run.paws, charge: run.charge, keepsake: run.keepsake, placed: run.placed, mark: run.mark };
+  store();
+}
+
+let quiet = 0;
+const said = { id: '', at: 0 };
+const unsay = () => { clearTimeout(quiet); said.id = ''; quiet = setTimeout(() => $('#bubble').classList.add('away'), Math.max(0, 900 - (Date.now() - said.at))); };
+function say(html, ms, id = '') {
+  const b = $('#bubble');
+  said.id = id; said.at = Date.now();
+  $('p', b).innerHTML = html;
+  b.classList.remove('away');
+  clearTimeout(quiet);
+  quiet = setTimeout(() => b.classList.add('away'), ms);
+}
+function shout(text, big = false) { const s = $('#shout'); s.innerHTML = `<b class="${big ? 'big' : ''}">${text}</b>`; clearTimeout(shout.t); shout.t = setTimeout(() => { s.innerHTML = ''; }, big ? 1900 : 1300); }
+
+// ---------- fingers ----------
+
+const fingers = new Map();
+let pinch = null, pressed = -1;
+const board = $('#scene');
+const spot = (e) => { const s = board.getBoundingClientRect(); return [e.clientX - s.left, e.clientY - s.top]; };
+
+board.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  try { board.setPointerCapture(e.pointerId); } catch { /* a finger that is already gone */ }
+  const [x, y] = spot(e);
+  fingers.set(e.pointerId, { x, y, x0: x, y0: y, moved: false });
+  if (fingers.size === 2) {
+    const [a, b] = [...fingers.values()];
+    pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: scene.view.z };
+    if (pressed >= 0) scene.release(pressed);
+    pressed = -1;
+    fingers.forEach((f) => { f.moved = true; });
+  } else if (run && !run.locked && fingers.size === 1) {
+    pressed = scene.hit(x, y, (j) => game.boxFor(j) >= 0);
+    if (pressed >= 0 && game.pile.isFree(pressed)) scene.press(pressed);
+  }
+});
+board.addEventListener('pointermove', (e) => {
+  const f = fingers.get(e.pointerId);
+  if (!f) return;
+  const [x, y] = spot(e), dx = x - f.x, dy = y - f.y;
+  f.x = x; f.y = y;
+  if (!f.moved && Math.hypot(x - f.x0, y - f.y0) > 11 * scene.u) { f.moved = true; if (pressed >= 0) scene.release(pressed); pressed = -1; }
+  if (fingers.size === 2 && pinch) {
+    const [a, b] = [...fingers.values()];
+    scene.pan(dx / 2, dy / 2);
+    scene.zoom(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / Math.max(20, pinch.d), (a.x + b.x) / 2, (a.y + b.y) / 2);
+    zoomButton();
+  } else if (f.moved && scene.view.z > 1.01) scene.pan(dx, dy);
+});
+const lift = (e) => {
+  const f = fingers.get(e.pointerId);
+  fingers.delete(e.pointerId);
+  if (fingers.size < 2) pinch = null;
+  if (pressed >= 0) { scene.release(pressed); pressed = -1; }
+  if (f && !f.moved && e.type === 'pointerup') onTap(f.x0, f.y0);
+  if (!fingers.size && scene.view.z < 1.08) { scene.showAll(); zoomButton(); }
+};
+board.addEventListener('pointerup', lift);
+board.addEventListener('pointercancel', lift);
+board.addEventListener('wheel', (e) => { e.preventDefault(); if (!run) return; const [x, y] = spot(e); scene.zoom(scene.view.z * Math.exp(-e.deltaY * 0.0015), x, y); zoomButton(); }, { passive: false });
+function zoomButton() { $('#b-zoom').classList.toggle('away', !run || scene.view.z < 1.08); }
+$('#b-zoom').addEventListener('click', () => { sound.click(); scene.showAll().then?.(zoomButton); $('#b-zoom').classList.add('away'); });
+$('#b-pause').addEventListener('click', () => { wake(); sound.click(); pause(); });
+$('#b-paw').addEventListener('click', () => { wake(); usePaw(); });
+for (const kind of ['gesturestart', 'dblclick', 'contextmenu', 'selectstart']) document.addEventListener(kind, (e) => e.preventDefault());
+document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('.list, .card')) e.preventDefault(); }, { passive: false });
+for (const kind of ['pointerdown', 'pointerup', 'touchend', 'click']) document.addEventListener(kind, wake, { capture: true, passive: true });   // an iPhone allows sound only from a tap
+for (const el of [$('#stage'), document.body, document.documentElement]) el.addEventListener('scroll', () => { el.scrollTop = 0; el.scrollLeft = 0; });   // the page itself never moves
+
+// ---------- the phone ----------
+
+let sizing = 0;
+for (const ms of [120, 600, 1800]) setTimeout(() => { if (document.body.clientHeight !== scene.h || document.body.clientWidth !== scene.vw) window.dispatchEvent(new Event('resize')); }, ms);
+window.addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(() => { scene.layout(); if (run) { $$('.box canvas').forEach((c) => icon(c, Number(c.dataset.s), parseFloat(getComputedStyle(c).width), c.dataset.look || 'full')); run.slots.forEach((i, s) => { if (i >= 0 && $('canvas', $$('.slot')[s])) icon($('canvas', $$('.slot')[s]), game.things[i].sprite, 44 * scene.u); }); } }, 80); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); else wake(); });
+window.addEventListener('pagehide', remember);
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    const offer = (w) => { $('#news').classList.remove('away'); $('#b-update').onclick = () => { remember(); w.postMessage('update-now'); }; };
+    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); }); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    navigator.serviceWorker.ready.then((r) => r.active?.postMessage('save-offline'));
+  }).catch(() => {});
+  let fresh = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!fresh && $('#news') && !$('#news').classList.contains('away')) { fresh = true; location.reload(); } });
+}
+
+const ready = loadCatalog();
+ready.catch(() => window.sorry?.());
+const params = new URLSearchParams(location.search);
+Promise.all([picture('rooms/home.webp').then((im) => { $('#home').style.backgroundImage = `url(${im.src})`; }).catch(() => {}), picture('ui/logo.webp').catch(() => {})]).then(() => {
+  $('#wait').classList.add('away');
+  if (params.has('level')) { const [r, n] = params.get('level').split('-'); save.seen.letter = 1; play(level(r, Number(n))); } else goHome();
+});
+if (params.has('test')) window.om = { get game() { return game; }, get run() { return run; }, get lvl() { return lvl; }, scene, save, take, play, level, daily, free, usePaw, goHome, showAlbum, showWardrobe, showRooms, showWall, finish, reward, store };

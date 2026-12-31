@@ -1,0 +1,178 @@
+{
+ "jobs": [
+  {
+   "name": "keep_k1",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "k_letter",
+    "k_recipe",
+    "k_collar",
+    "k_cutter"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left a folded handwritten letter under a small red heart magnet, top right an old paper card with a painted orange fruit on it, bottom left a small red cat collar with a golden bell, bottom right a slightly bent metal cookie cutter in the shape of a heart. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_k2",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "k_cup",
+    "k_matches",
+    "k_list",
+    "k_deskkey"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left half of a broken blue cup with sharp edges, top right an open matchbox with some matches, bottom left a small crumpled paper list with a short pencil, bottom right a small ornate brass key. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_l1",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "l_flower",
+    "l_tickets",
+    "l_record",
+    "l_envelope"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left an open old book with one pressed red flower on the page, top right two old orange paper tickets lying on top of each other, bottom left an old black vinyl record with an orange label, bottom right an old cream envelope with a red wax seal. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_l2",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "l_letters",
+    "l_button",
+    "l_watch",
+    "l_trunkkey"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left a bundle of old letters tied with a blue ribbon, top right one single big brown coat button with a loose thread, bottom left a golden pocket watch with a chain, bottom right a big dark iron key with a tiny friendly spider sitting on it. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_p1",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "p_drawing",
+    "p_boat",
+    "p_compass",
+    "p_marble"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left a sheet of paper with a child's crayon drawing of a ship, top right a folded white paper boat, bottom left a small round toy compass, bottom right a big shiny glass marble with a blue swirl inside. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_p2",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "p_places",
+    "p_medal",
+    "p_torch",
+    "p_map"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left a sheet of old paper with small drawings of a camel, a wave and stars, top right a bronze medal on a red ribbon, bottom left an old dented red flashlight, bottom right an old treasure map with a red cross. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_g1",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "g_seeds",
+    "g_feather",
+    "g_label",
+    "g_book"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left a small brown paper bag with green mint leaves sticking out, top right a single red and brown bird feather, bottom left a small wooden sign in a little heap of soil next to a dry brown plant, bottom right a small green notebook with a blue water drop on the cover. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_g2",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "g_clover",
+    "g_tin",
+    "g_promise",
+    "g_boatkey"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left a four-leaf clover, top right an old rusty tin box with the lid slightly open, bottom left a rolled up old sheet of paper tied with a red ribbon, bottom right a small silver key hanging on a round cork ball. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_b1",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "b_photo",
+    "b_brush",
+    "b_cap",
+    "b_knot"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left a small wooden picture frame with a photo of an orange sailing boat, top right a paintbrush with wet orange paint, bottom left a white captain's hat with a dark blue band and a golden anchor, bottom right a thick rope tied into one big complicated knot. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_b2",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "b_glass",
+    "b_needle",
+    "b_suitcase",
+    "b_paw"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left a smooth rounded piece of green sea glass, top right a sewing needle with blue thread and a wooden spool of blue thread, bottom left a big old brown leather suitcase with colourful round stickers, bottom right a small picture frame with an orange cat paw print. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_w1",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "w_whale",
+    "w_camel",
+    "w_lights",
+    "w_cake"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left a postcard with a picture of a blue whale in the sea, top right a postcard with a picture of a camel in the desert, bottom left a postcard with a picture of green northern lights over snowy mountains, bottom right a small burnt orange cake on a tin plate. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_w2",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "w_chart",
+    "w_ring",
+    "w_mouse",
+    "w_door"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left an old sea map with a red dotted line, top right a golden ring in a small open red velvet box, bottom left a small grey knitted toy mouse, bottom right an old front door key with an orange wooden heart tag. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "blanket",
+   "seed": 7,
+   "cut": true,
+   "prompt": "Sprite sheet of soft blankets. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a crumpled red tartan blanket lying on the floor, top right a crumpled blue knitted blanket lying on the floor, bottom left a crumpled yellow blanket with white dots lying on the floor, bottom right a crumpled colourful patchwork blanket lying on the floor. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_x1",
+   "seed": 15,
+   "cut": true,
+   "names": [
+    "l_button",
+    "l_trunkkey",
+    "p_map",
+    "b_glass"
+   ],
+   "prompt": "Sprite sheet of small objects. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left one flat round brown sewing button with four small holes, top right one heavy black iron key, bottom left an old yellowed treasure map with a dotted path that ends at a big hand drawn red letter X, bottom right one flat smooth frosted sea green glass pebble with an irregular shape. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "keep_x2",
+   "seed": 16,
+   "cut": true,
+   "names": [
+    "l_tickets",
+    "g_label",
+    "l_button",
+    "p_map"
+   ],
+   "prompt": "Sprite sheet of small objects. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left two old paper theatre tickets with round notches at the sides and a small music note, top right a clay flower pot with a sad dry brown plant and a small white plant label stuck in the soil, bottom left one flat round brown sewing button with four small holes and a bit of blue thread, bottom right an old yellowed treasure map with a dotted path that ends at a big hand drawn red letter X. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  }
+ ]
+}

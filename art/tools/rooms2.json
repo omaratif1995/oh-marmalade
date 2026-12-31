@@ -1,0 +1,64 @@
+{
+ "jobs": [
+  {
+   "name": "room_living_a",
+   "seed": 201,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen game background. Front view of one single room, camera high up and looking down into the room, so that a very large empty floor fills the lower two thirds of the picture down to the bottom edge. A cozy old living room in the evening: the back wall has dusty rose wallpaper with a very faint pattern, a tall window with rain outside in the middle, a small brick fireplace with a warm fire on the left, a green velvet sofa along the back wall, a wooden wall shelf. The floor is one big plain soft cream coloured carpet. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "room_playroom_a",
+   "seed": 201,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen game background. Front view of one single room, camera high up and looking down into the room, so that a very large empty floor fills the lower two thirds of the picture down to the bottom edge. A cheerful playroom under the roof: the back wall is sky blue with a round window with white clouds outside in the middle, colourful bunting flags, sloping white wooden roof beams, a big wooden toy trunk and a low white bookcase along the back wall. The floor is made of pale mint green painted wooden planks. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "room_garden_a",
+   "seed": 201,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen game background. Front view of one single room, camera high up and looking down into the room, so that a very large empty floor fills the lower two thirds of the picture down to the bottom edge. Inside a sunny old greenhouse: the back wall is made of glass windows with white frames and green trees outside, hanging green plants, a long wooden potting table with empty shelves along the back wall. The floor is made of big pale warm grey stone tiles. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "room_beach_a",
+   "seed": 201,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen game background. Front view of one single room, camera high up and looking down into the room, so that a very large empty floor fills the lower two thirds of the picture down to the bottom edge. Inside a small beach hut: the back wall is made of turquoise painted wooden planks with a big open window with a view of the blue sea and a small sail in the middle, a fishing net, a white wall shelf, a low white wooden bench along the back wall. The floor is made of very pale sand coloured wooden planks with a little sand. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "room_winter_a",
+   "seed": 201,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen game background. Front view of one single room, camera high up and looking down into the room, so that a very large empty floor fills the lower two thirds of the picture down to the bottom edge. Inside a log cabin on a winter night: the back wall is made of brown logs with a window with falling snow and a dark blue sky in the middle, a string of small warm glowing lights, a stone fireplace with a warm fire on the right, a wooden bench along the back wall. The floor is made of light warm wooden planks. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "room_living_b",
+   "seed": 202,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen game background. Front view of one single room, camera high up and looking down into the room, so that a very large empty floor fills the lower two thirds of the picture down to the bottom edge. A cozy old living room in the evening: the back wall has dusty rose wallpaper with a very faint pattern, a tall window with rain outside in the middle, a small brick fireplace with a warm fire on the left, a green velvet sofa along the back wall, a wooden wall shelf. The floor is one big plain soft cream coloured carpet. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "room_playroom_b",
+   "seed": 202,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen game background. Front view of one single room, camera high up and looking down into the room, so that a very large empty floor fills the lower two thirds of the picture down to the bottom edge. A cheerful playroom under the roof: the back wall is sky blue with a round window with white clouds outside in the middle, colourful bunting flags, sloping white wooden roof beams, a big wooden toy trunk and a low white bookcase along the back wall. The floor is made of pale mint green painted wooden planks. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "room_garden_b",
+   "seed": 202,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen game background. Front view of one single room, camera high up and looking down into the room, so that a very large empty floor fills the lower two thirds of the picture down to the bottom edge. Inside a sunny old greenhouse: the back wall is made of glass windows with white frames and green trees outside, hanging green plants, a long wooden potting table with empty shelves along the back wall. The floor is made of big pale warm grey stone tiles. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "room_beach_b",
+   "seed": 202,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen game background. Front view of one single room, camera high up and looking down into the room, so that a very large empty floor fills the lower two thirds of the picture down to the bottom edge. Inside a small beach hut: the back wall is made of turquoise painted wooden planks with a big open window with a view of the blue sea and a small sail in the middle, a fishing net, a white wall shelf, a low white wooden bench along the back wall. The floor is made of very pale sand coloured wooden planks with a little sand. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "room_winter_b",
+   "seed": 202,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen game background. Front view of one single room, camera high up and looking down into the room, so that a very large empty floor fills the lower two thirds of the picture down to the bottom edge. Inside a log cabin on a winter night: the back wall is made of brown logs with a window with falling snow and a dark blue sky in the middle, a string of small warm glowing lights, a stone fireplace with a warm fire on the right, a wooden bench along the back wall. The floor is made of light warm wooden planks. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. cozy storybook mobile game background art, chunky rounded shapes, clean dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  }
+ ]
+}

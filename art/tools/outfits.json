@@ -1,0 +1,103 @@
+{
+ "jobs": [
+  {
+   "name": "fit_bow",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing a big red bow tie, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "fit_chef",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing a tall white chef's hat, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "fit_reader",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing round golden reading glasses, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "fit_crown",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing a yellow paper party crown, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "fit_flowers",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing a crown of colourful spring flowers on the head, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "fit_straw",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing a wide straw sun hat, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "fit_sailor",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing a white and blue sailor hat and a blue neckerchief, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "fit_shades",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing cool black sunglasses, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "fit_scarf",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing a thick knitted red winter scarf around the neck, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "fit_wizard",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing a pointy dark blue wizard hat with golden stars, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "fit_king",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing a golden royal crown with red gems and a red royal cape with white fur trim, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+# Oh, Marmalade!
+
+A cosy tidy-up puzzle for the phone. Aunt Clementine is travelling the world and has left you her house, her notes and her cat.
+The cat makes a mess. You tidy up.
+
+**Play:** https://omaratif1995.github.io/oh-marmalade/
+
+- 48 levels in six rooms, a new mess every day, and as many extra messes as you like
+- No ads, nothing to buy, no account. Nothing leaves the phone
+- Works without internet once it has been opened
+
+## Put it on a phone
+
+- **iPhone:** open the link in Safari, tap the ••• or Share button, *Share*, *Add to Home Screen*, *Add*
+- **Android:** open the link in Chrome, three dots, *Add to home screen*
+
+## How it plays
+
+The boxes at the top say what they want: a thing, a colour, a group ("It gives light"), a shadow, a riddle, or a label that fades and
+must be remembered. Find it in the pile and tap it. If something lies on top, move that first: it waits on the shelf, which has six
+places. One thing too many, and Marmalade sweeps the shelf clean.
+
+Three stars: the room is tidy, the shelf never came down, and at most three things were moved without need.
+
+## Fair play
+
+Many games of this kind ask for things that lie hidden at the bottom of the pile, so the shelf fills up and an advert is the only way
+out. This one makes three promises:
+
+1. When a box opens, everything it asks for is at least partly in sight.
+2. It can be filled with the free places left on the shelf.
+3. Things on the shelf can always go back where they lay. So every level can be finished from every position.
+
+`node tests/fair.mjs 12` plays every level with a careful, a human and a careless player and fails if a promise is ever broken.
+
+## Files
+
+| | |
+|---|---|
+| `js/engine.js` | the rules: the pile, the boxes, the fair dealer. No page needed |
+| `js/levels.js` | rooms, difficulty, daily mess |
+| `js/catalog.js` | names, groups and riddles of the 96 kinds of objects |
+| `js/story.js` | keepsakes, titles, outfits |
+| `js/scene.js`, `js/main.js`, `js/audio.js` | drawing, game flow, sound (all of it made live from notes) |
+| `art/` | how the pictures are made, see `art/README.md` |
+| `tests/` | fairness test, local server, iPhone pictures |
+
+## Change something and publish it
+
+1. Edit, then try it: `python tests/serve.py` and open http://localhost:8820
+2. Raise the number in `js/version.js`
+3. `python tools_make_sw.py`
+4. Commit and push `main`. GitHub Pages serves it a minute later, and the game on the phone shows an *Update* button
+
+There is no build step and there are no packages.

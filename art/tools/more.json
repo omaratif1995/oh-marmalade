@@ -1,0 +1,55 @@
+{
+ "jobs": [
+  {
+   "name": "cat_push",
+   "seed": 71,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now standing on his hind legs and pushing a big open cardboard box to the left with both front paws, the box is overflowing with toys, mugs, balls and socks, naughty proud grin, side view, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_thief",
+   "seed": 72,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sneaking away to the left on tiptoes like a thief, carrying a small brown sack over his shoulder, looking back at the viewer with a guilty little smile, side view, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_eat",
+   "seed": 73,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting behind a blue food bowl full of small fish shaped biscuits and eating happily, eyes closed, cheeks full, seen from the front, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "ui_treats",
+   "seed": 7,
+   "cut": true,
+   "prompt": "Sprite sheet of cat things. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left one golden brown fish shaped cat biscuit, top right a blue food bowl full of small fish shaped cat biscuits, bottom left a golden trophy cup with a paw print on it, bottom right a pink envelope with a red heart seal. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "ending_a",
+   "seed": 81,
+   "size": "896x1344",
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "Cozy storybook picture: the entrance hall of a cottage in the evening. The orange front door is wide open, outside a green hill and the calm sea with an orange sailing boat in golden evening light. On the doormat stand two pairs of wet rubber boots, one big pair in green and one smaller pair in yellow, next to an old brown suitcase with colourful stickers. In the middle the same chubby orange marmalade tabby cat as in the picture is sitting with both front paws up in the air, overjoyed, eyes closed, big smile. Warm light, no people, no text, no frame. Same thick dark brown outline and soft painted cel shading, crisp and highly detailed."
+  },
+  {
+   "name": "ending_b",
+   "seed": 82,
+   "size": "896x1344",
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "Cozy storybook picture: the entrance hall of a cottage in the evening. The orange front door is wide open, outside a green hill and the calm sea with an orange sailing boat in golden evening light. On the doormat stand two pairs of wet rubber boots, one big pair in green and one smaller pair in yellow, next to an old brown suitcase with colourful stickers. In the middle the same chubby orange marmalade tabby cat as in the picture is sitting with both front paws up in the air, overjoyed, eyes closed, big smile. Warm light, no people, no text, no frame. Same thick dark brown outline and soft painted cel shading, crisp and highly detailed."
+  }
+ ]
+}
