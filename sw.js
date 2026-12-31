@@ -1,6 +1,6 @@
 // Made by tools_make_sw.py from sw.template.js. Do not edit sw.js by hand.
 // Keeps the game on the phone, so it opens at once and works without internet.
-const VERSION = 'ffb838eb23';
+const VERSION = '23d438db30';
 const CODE_CACHE = `marmalade-code-${VERSION}`;
 const MEDIA_CACHE = 'marmalade-media';
 const CODE = [

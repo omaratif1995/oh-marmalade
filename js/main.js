@@ -155,9 +155,8 @@ function pet(x, y) {
 }
 
 function letter() {
-  save.seen.letter = 1; store();
   const el = sheet(`<p>${LETTER[0]}</p><p>${LETTER[1]}</p><p>${LETTER[2]}</p><p class="sign">${LETTER[3]}</p><button class="btn">Let us see this cat</button>`, 'letter');
-  tapOn($('.btn', el), () => { closeSheet(); if (!save.resume && !totalStars(save)) play(level('kitchen', 1)); });
+  tapOn($('.btn', el), () => { save.seen.letter = 1; store(); closeSheet(); if (!save.resume && !totalStars(save)) play(level('kitchen', 1)); });
 }
 
 const roomName = (id) => ROOMS.find((r) => r.id === id).name;
