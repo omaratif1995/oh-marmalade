@@ -29,7 +29,7 @@ KITCHEN = [
 LIVING = [
     ("book", "thick closed old books lying at an angle", "a red book with a golden star on the cover; a blue book with a silver moon on the cover; a green book with a leaf on the cover; a purple book with a golden key on the cover", 68),
     ("candle", "burning candles with a small flame", "a red candle in a brass holder with a ring handle; a white candle in a blue cup; a short yellow beeswax candle on a small plate; a purple candle in a glass", 62),
-    ("cushion", "square sofa cushions", "a pink cushion with a heart; a blue striped cushion; a yellow cushion with a sun; a green cushion with a leaf pattern", 82),
+    ("cushion", "square sofa cushions, each one flat and soft like a throw pillow, seen straight from the front, with four pointed corners, slightly curved sides and a thin seam around the edge", "a pink cushion with a big red heart; a blue striped cushion; a yellow cushion with a smiling sun; a green cushion with a leaf pattern", 82),
     ("clock", "alarm clocks with two bells on top", "a red alarm clock; a blue alarm clock; a yellow alarm clock; a green alarm clock", 62),
     ("headphones", "big headphones", "red headphones; blue headphones; white headphones; purple headphones", 70),
     ("camera", "vintage photo cameras", "a black and silver camera; a brown leather camera; a green camera; a red camera", 66),

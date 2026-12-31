@@ -100,7 +100,7 @@ def scale(img, w, h):
 SKIP = {("carrot", 3), ("sled", 3), ("gingerbread", 3), ("deckchair", 3)}
 
 # sheets that were drawn a second time, because things on the first one were wrong (art/tools/again.json)
-AGAIN = {k: "new_" + k for k in ("eggcup", "slippers", "umbrella", "suitcase", "gramophone", "robot", "flipflops", "mitten", "candycane", "birdhouse", "fondue", "krapfen", "pretzel", "ladybird", "luckypig")}
+AGAIN = {k: "new_" + k for k in ("eggcup", "cushion", "slippers", "umbrella", "suitcase", "gramophone", "robot", "flipflops", "mitten", "candycane", "birdhouse", "fondue", "krapfen", "pretzel", "ladybird", "luckypig")}
 
 
 def fixed(name, v=0):

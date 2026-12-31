@@ -1,0 +1,85 @@
+{
+ "jobs": [
+  {
+   "name": "piece_winter_fire",
+   "seed": 132,
+   "size": "1024x1024",
+   "refs": [
+    "ref_winter_fire.png"
+   ],
+   "prompt": "Exactly the same picture of the inside of a log cabin with the same stone fireplace, the same fire, the same benches, the same windows with falling snow, the same string lights and the same wooden floor. Only one thing is different: the huge wooden log that lies diagonally across the chimney is completely gone. Instead a wide straight chimney of the same rounded grey stones goes from the fireplace straight up to the dark ceiling, and left and right of the chimney the wall has the same horizontal brown logs. Everything else stays exactly the same: same drawing style with dark brown outlines and soft painted shading, same colours, same light, same camera, same positions. No text."
+  },
+  {
+   "name": "piece_winter_shelf",
+   "seed": 132,
+   "size": "1024x1024",
+   "refs": [
+    "ref_winter_shelf.png"
+   ],
+   "prompt": "Exactly the same picture of the inside of a log cabin with the same window with falling snow, the same bench, the same wooden chest, the same string lights and the same stone fireplace on the left. Only one thing is different: the two wooden wall shelves on the right are completely empty, there are no boxes and no books on them. Everything else stays exactly the same: same drawing style with dark brown outlines and soft painted shading, same colours, same light, same camera, same positions. No text."
+  },
+  {
+   "name": "piece_beach_left",
+   "seed": 132,
+   "size": "1024x1024",
+   "refs": [
+    "ref_beach_left.png"
+   ],
+   "prompt": "Exactly the same picture of the inside of a beach hut with the same teal wooden walls, the same window with the sea and the sailing boat, the same life ring with the net, the same white bench and the same floor. Only one thing is different: the white wall shelf on the left is completely gone, the wall behind it is plain teal wood. Everything else stays exactly the same: same drawing style with dark brown outlines and soft painted shading, same colours, same light, same camera, same positions. No text."
+  },
+  {
+   "name": "piece_beach_right",
+   "seed": 132,
+   "size": "1024x1024",
+   "refs": [
+    "ref_beach_right.png"
+   ],
+   "prompt": "Exactly the same picture of the inside of a beach hut with the same teal wooden walls, the same windows with the sea and the sailing boats, the same white benches and the same floor. Only one thing is different: both white wall shelves are completely gone, and the small hanging label is gone, too. The wall behind them is plain teal wood and nothing is in front of the windows. Everything else stays exactly the same: same drawing style with dark brown outlines and soft painted shading, same colours, same light, same camera, same positions. No text."
+  },
+  {
+   "name": "piece_play_chest",
+   "seed": 131,
+   "size": "1024x1024",
+   "refs": [
+    "ref_play_chest.png"
+   ],
+   "prompt": "Exactly the same picture of a blue playroom with the same round windows, the same colourful pennants, the same white shelf and the same mint green wooden floor. Only the big brown toy chest is different: it is one single simple treasure chest of the same width and the same height at the same place, with one long rounded lid, metal corners and one golden lock in the middle of the front. It has no handle on top and no small door. Everything else stays exactly the same: same drawing style with dark brown outlines and soft painted shading, same colours, same light, same camera, same positions. No text."
+  },
+  {
+   "name": "kitchen_cup_first",
+   "seed": 131,
+   "size": "1024x1024",
+   "refs": [
+    "ref_kitchen_cup.png"
+   ],
+   "prompt": "Exactly the same picture of a green kitchen with the same sink, the same white cabinets, the same wall shelf with the bowl, the same window with white curtains and the same wooden floor. Only the tall cream cupboard on the left is different: it has no door at all, it is a simple open cupboard with one big opening in the front and five empty straight shelves inside. Everything else stays exactly the same: same drawing style with dark brown outlines and soft painted shading, same colours, same light, same camera, same positions. No text."
+  },
+  {
+   "name": "kitchen_cup_open",
+   "seed": 142,
+   "size": "1024x1024",
+   "refs": [
+    "kitchen_cup_first.png"
+   ],
+   "prompt": "Exactly the same picture of a green kitchen with the same tall open cream cupboard with its five empty shelves, the same wall shelf with the bowl, the same sink, the same white cabinets, the same window with white curtains and the same wooden floor. Only one thing is different: the narrow cream board that stands in front of the left side of the cupboard is completely gone. The left edge of the cupboard is now one single clean straight line from the top board down to its foot, and left of it there is only the plain green wall and the brown skirting board. Everything else stays exactly the same: same drawing style with dark brown outlines and soft painted shading, same colours, same light, same positions. No text."
+  },
+  {
+   "name": "piece_small_living",
+   "seed": 162,
+   "size": "1024x1024",
+   "refs": [
+    "ref_small_living.png"
+   ],
+   "prompt": "Exactly the same picture of a cosy living room with the same pink flowered wallpaper, the same window with rain, the same green sofa and the same brick fireplace. Only one thing is different: the brown wooden thing that hangs on the wall at the right edge is completely gone, there is only the pink flowered wallpaper. Everything else stays exactly the same: same drawing style with dark brown outlines and soft painted shading, same colours, same light, same camera, same positions. No text."
+  },
+  {
+   "name": "piece_small_play",
+   "seed": 162,
+   "size": "1024x1024",
+   "refs": [
+    "ref_small_play.png"
+   ],
+   "prompt": "Exactly the same picture of a blue attic playroom with the same round window, the same colourful pennants, the same white shelf with books and the same mint green wooden floor. Only the big brown toy chest on the left is different: it is one single simple treasure chest of the same size at the same place, with one rounded lid, metal corners and one golden lock in the middle of the front. It has no handle on top and no small door. Everything else stays exactly the same: same drawing style with dark brown outlines and soft painted shading, same colours, same light, same camera, same positions. No text."
+  }
+ ]
+}

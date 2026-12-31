@@ -1,6 +1,6 @@
 """Rooms, cat pictures, keepsakes, boxes, logo and icons for the game.
 
-  <ComfyUI python> -s art/tools/build_ui.py [rooms] [wide] [cat] [extras] [ui] [logo] [icons] [silvester]      (no words = everything)
+  <ComfyUI python> -s art/tools/build_ui.py [rooms] [pieces] [wide] [cat] [extras] [ui] [logo] [icons] [silvester]      (no words = everything)
 """
 import json, math, os, sys
 import numpy as np
@@ -73,7 +73,7 @@ def rooms():
         if not os.path.exists(raw(name)):
             print(name, "not drawn yet")
             continue
-        im = Image.open(raw(name)).convert("RGB")
+        im = Image.open(raw(name + "_right") if os.path.exists(raw(name + "_right")) else raw(name)).convert("RGB")
         p = np.asarray(im).astype(np.float32) / 255
         # the floor is a stage: a little lighter and calmer than the things on it
         H = p.shape[0]
@@ -92,15 +92,97 @@ def rooms():
 # So the wall and the furniture stay as they are, and below the line where the furniture ends the floor is pulled down to the
 # bottom edge. [picture, width in screens, picture points per screen point, floor line: x, y in the picture ...]
 WIDE = {
-    "kitchen": ["wide_kitchen", 2, 2.057, [(0, 1165), (135, 948), (415, 924), (520, 894), (1380, 893), (1405, 910), (1590, 960), (1728, 1080)]],
+    "kitchen": ["wide_kitchen_right", 2, 2.057, [(0, 1182), (140, 966), (415, 928), (520, 896), (1380, 895), (1405, 912), (1590, 968), (1606, 984), (1728, 1178)]],
     "living": ["wide_living_b", 2.5, 1.875, [(0, 800), (103, 752), (375, 622), (430, 608), (560, 617), (780, 578), (1090, 580), (1285, 613), (1400, 596), (1620, 594), (1700, 604), (1862, 668), (1965, 656), (2048, 690)]],
-    "playroom": ["wide_playroom", 2.5, 1.875, [(0, 738), (140, 736), (362, 722), (1700, 722), (2048, 724)]],
+    "playroom": ["wide_playroom_right", 2.5, 1.875, [(0, 740), (140, 738), (362, 722), (440, 730), (500, 746), (590, 746), (700, 727), (780, 722), (1700, 722), (2048, 724)]],
     "garden": ["wide_garden", 3, 1.72, [(0, 658), (2048, 658)]],
-    "beach": ["wide_beach", 3, 1.70, [(0, 748), (285, 594), (770, 593), (1280, 593), (1745, 580), (2048, 750)]],
-    "winter": ["wide_winter", 3, 1.72, [(0, 656), (105, 640), (1335, 640), (1720, 648), (2048, 652)]],
+    "beach": ["wide_beach_right", 3, 1.70, [(0, 748), (285, 594), (770, 593), (1280, 593), (1745, 580), (2048, 750)]],
+    "winter": ["wide_winter_right", 3, 1.72, [(0, 656), (105, 640), (1335, 640), (1720, 648), (2048, 652)]],
     "silvester": ["wide_silvester_clock", 3, 1.72, [(0, 684), (210, 684), (430, 640), (690, 640), (1010, 626), (1250, 612), (1450, 612), (1690, 646), (2048, 646)], 22],
     "newyear": ["wide_newyear_clock", 3, 1.72, [(0, 696), (210, 696), (430, 652), (690, 652), (1010, 638), (1250, 624), (1450, 624), (1690, 658), (2048, 658)], 29],
 }
+# Pieces of the rooms that were wrong (a log across the chimney, a shelf across a window, a door that fits nowhere ...) were cut out,
+# drawn again by the picture AI (art/tools/pieces.json) and are put back here: [where the square was cut: x, y, its side, what is taken: x, y ...]
+PIECES = {
+    "wide_winter": {"winter_fire": (700, 0, 864, [(868, 97), (911, 97), (911, 50), (1255, 50), (1255, 97), (1306, 97), (1306, 345), (868, 345)]), "winter_shelf": (1184, 0, 864, [(1642, 118), (1992, 118), (1992, 368), (1642, 368)])},
+    "wide_beach": {"beach_left": (0, 0, 864, [(0, 0), (402, 0), (402, 600), (300, 600), (0, 765)]), "beach_right": (1184, 0, 864, [(1203, 0), (2048, 0), (2048, 765), (1740, 600), (1203, 600)])},
+    "wide_playroom": {"play_chest": (260, 0, 864, [(372, 462), (936, 462), (936, 748), (372, 748)])},
+    "room_living_a": {"small_living": (0, 0, 896, [(742, 336), (896, 336), (896, 566), (742, 566)])},
+    "room_playroom_a": {"small_play": (0, 624, 896, [(38, 768), (394, 768), (394, 1062), (38, 1062)])},
+    "wide_kitchen": {"kitchen_cup": (0, 190, 864, [(0, 190), (425, 190), (425, 640), (470, 800), (470, 842), (418, 926), (330, 926), (172, 952), (138, 952), (118, 930), (0, 930)])},
+}
+
+
+def spread(diff, known, wide=46):
+    """What is still different in the known places, spread softly over the unknown ones."""
+    w = known.astype(np.float32)
+    under = np.maximum(nd.gaussian_filter(w, wide), 1e-4)[..., None]
+    return np.dstack([nd.gaussian_filter(diff[..., c] * w, wide) for c in range(3)]) / under
+
+
+def pieces():
+    for name, parts in PIECES.items():
+        im = Image.open(raw(name)).convert("RGB")
+        for part, (x, y, side, points) in parts.items():
+            if not os.path.exists(raw("piece_" + part)):                          # first the square to draw again, then the new one
+                im.crop((x, y, x + side, y + side)).save(raw("ref_" + part))
+                print(part, "not drawn yet")
+                continue
+            new = Image.open(raw("piece_" + part)).convert("RGB").resize((side, side), Image.LANCZOS)
+            m = Image.new("L", im.size, 0)
+            ImageDraw.Draw(m).polygon(points, fill=255)
+            # the new drawing is a shade darker or stronger: the parts that did not change tell how much
+            old, now = [np.asarray(q).astype(np.float32) for q in (im.crop((x, y, x + side, y + side)), new)]
+            same = (np.asarray(m.crop((x, y, x + side, y + side))) < 128) & (np.abs(old - now).max(2) < 46)
+            now = now.copy()
+            for c in range(3):
+                a, k = np.polyfit(now[..., c][same][::7], old[..., c][same][::7], 1)
+                now[..., c] = now[..., c] * a + k
+            now += spread(old - now, same)
+            new = Image.fromarray(now.clip(0, 255).round().astype(np.uint8))
+            m = m.filter(ImageFilter.GaussianBlur(2.5))
+            whole = im.copy()
+            whole.paste(new, (x, y))
+            im = Image.composite(whole, im, m)
+        im.save(raw(name + "_right"))
+
+
+# Where the picture is not high enough, its first row was simply pulled up. Cables have to go on in their direction, wallpaper needs a pattern.
+CABLES = {"silvester": [(35, 2.35, 30, 30), (1160, -3.3, 34, 34), (1712, 2.33, 30, 30), (2697, -2.5, 30, 30)], "newyear": [(37, 2.5, 30, 30), (1112, -3.1, 34, 34), (1703, 2.65, 30, 30), (2675, -3.2, 12, 26)]}
+
+
+def upper_edge(p, room):
+    if room == "living":
+        n = 92                                                                    # rows that were pulled up
+        for x0, x1 in ((0, 311), (2102, p.shape[1])):
+            p[:n, x0:x1] = p[n + 1:2 * n + 1, x0:x1][::-1]
+        return p
+    if room not in CABLES:
+        return p
+    n, first = 23, 25
+    was = p.copy()
+    if room == "silvester":                                                       # half a light bulb without a cable, and its shine
+        a, z = 1236, 1546
+        t = np.linspace(0, 1, z - a)[None, :, None]
+        p[:122, a:z] = was[:122, a - 6:a].mean(1, keepdims=True) * (1 - t) + was[:122, z:z + 6].mean(1, keepdims=True) * t
+        was = p.copy()
+    row = was[first].copy()
+    x = np.arange(p.shape[1])
+    ok = np.ones(p.shape[1], bool)
+    for xc, _, _, _ in CABLES[room]:
+        ok &= np.abs(x - xc) > 62
+    sky = np.stack([nd.gaussian_filter1d(np.interp(x, x[ok], row[ok, c]), 12) for c in range(3)], 1)
+    p[:n] = sky[None]
+    for xc, slope, left, right in CABLES[room]:
+        for y in range(n):
+            move = slope * (y - first)
+            at = x - move                                                         # the cable goes on in its direction
+            w = np.clip((at - (xc - left)) / 5, 0, 1) * np.clip(((xc + right) - at) / 5, 0, 1)
+            new = np.stack([np.interp(at, x, row[:, c]) for c in range(3)], 1)
+            p[y] = p[y] * (1 - w[:, None]) + new * w[:, None]
+    return p
+
+
 CLOCK = (1120, 594, 208)        # the street clock on the terrace: its foot in the picture (x, y) and how high it is
 
 
@@ -132,9 +214,111 @@ def clock():
     print("   for js/levels.js: [%d, %d, %d]" % (round((x - c.width // 2 + cx - 1024) / 1.72 + 589.5), round(300 + (y - high + cy - 601) / 1.72), round(r / 1.72)))
 LINE = 360        # how far below the top of the picture the floor begins, in screen points (the picture is 912 high)
 
+# Pulling the floor down bends its boards where the pull begins. So the lines are taken away there and drawn new: straight, towards one
+# point far above the picture, as in the small rooms. What is floor: hue from, to, least saturation, most saturation, least brightness,
+# and from which screen point downwards. Then: "boards" or "slabs", width of one at the edge of the wall, how dark the lines are.
+FLOOR = {
+    "kitchen": [(24, 45), 0.25, 0.66, 0.62, 326, "boards", 30, 0.82],
+    "living": [(18, 75), 0.02, 0.32, 0.52, 372, "plain", 1, 1],
+    "playroom": [(128, 178), 0.05, 0.45, 0.5, 318, "boards", 33, 0.80],
+    "winter": [(12, 44), 0.2, 0.62, 0.52, 326, "boards", 31, 0.80],
+    "beach": [(18, 46), 0.1, 0.55, 0.62, 334, "boards", 34, 0.84],
+    "silvester": [(18, 48), 0.24, 0.72, 0.5, 352, "boards", 32, 0.80],
+    "newyear": [(0, 360), 0.0, 0.2, 0.6, 362, "boards", 32, 0.86],
+    "garden": [(0, 360), 0.0, 0.2, 0.42, 336, "slabs", 96, 0.80],
+}
+FAR = -275        # the point all boards run to, in screen points above the top edge
 
-def wide(sharp=2.3):
+
+def floor(p, room, sharp, start, seed=5):
+    (h0, h1), s0, s1, v0, top, kind, wide0, dark = FLOOR[room]
+    H, W = p.shape[:2]
+    mx, mn = p.max(2), p.min(2)
+    d = np.maximum(mx - mn, 1e-6)
+    r, g, bl = p[..., 0], p[..., 1], p[..., 2]
+    hue = np.where(mx == r, ((g - bl) / d) % 6, np.where(mx == g, (bl - r) / d + 2, (r - g) / d + 4)) * 60
+    sat = d / np.maximum(mx, 1e-6)
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    y, x = (y + 0.5) / sharp, (x + 0.5) / sharp                                   # in screen points
+    m = (hue >= h0) & (hue <= h1) & (sat >= s0) & (sat <= s1) & (mx > v0) & (y > top)
+    if room == "kitchen":                                                          # the cupboards have nearly the colour of the floor
+        m &= (y > start[None, :] - 1) | ((y > start[None, :] - 16) & (sat > 0.41))
+    m = nd.binary_opening(m, iterations=2)
+    lab, _ = nd.label(m)
+    size = np.bincount(lab.ravel())
+    size[0] = 0
+    m = np.isin(lab, np.nonzero(size > 90 * sharp * sharp)[0])
+    m = nd.binary_closing(np.pad(m, 12), iterations=8)[12:-12, 12:-12] & (mx > v0 * 0.8)      # the old lines belong to the floor
+    low = np.pad(m, 1)
+    low[int((top + 70) * sharp):, [0, -1]] = low[-1] = True                           # a dark spot at the edge of the picture is a hole, too
+    m = nd.binary_fill_holes(low)[1:-1, 1:-1] & ((mx > v0 * 0.72) | (y > top + 70))
+    if room == "kitchen":
+        m &= (y > start[None, :] - 1) | ((y > start[None, :] - 16) & (sat > 0.38))
+    m |= nd.binary_dilation(m, iterations=4) & (mx > 0.41)                          # the last bits of the old lines beside a dark outline
+    near = nd.distance_transform_edt(~nd.binary_erosion(m, iterations=2, border_value=1), return_distances=False, return_indices=True)
+    q = p[near[0], near[1]]
+    n = int(9 * sharp) | 1
+    q = np.dstack([nd.grey_erosion(nd.grey_dilation(q[..., c], size=(n, n)), size=(n, n)) for c in range(3)])       # light and shade without lines
+    calm = {"garden": (20, 34), "living": (70, 80)}.get(room, (48, 58))
+    t = np.clip((y - top - calm[0]) / calm[1], 0, 1)[..., None]                              # near the furniture the shadows stay, further down it is calm
+    soft = [np.dstack([nd.gaussian_filter(q[..., c], v * sharp, mode="nearest") for c in range(3)]) for v in (2.4, 34)]
+    q = soft[0] * (1 - t) + soft[1] * t
+    old = p.mean(2) / np.maximum(q.mean(2), 1e-3)
+    line = m & (old > 0.6) & (old < 0.88)
+    tint = np.median(p[line] / q[line], axis=0) if line.sum() > 500 else np.array([0.8, 0.8, 0.8])
+    tint = 1 - (1 - tint) * (1 - dark) / max(1e-3, 1 - tint.mean())                 # the colour of the old lines, as dark as wanted
+    rnd = np.random.default_rng(seed)
+    vx, y0 = W / sharp / 2, 412.0
+    grow = (y - FAR) / (y0 - FAR)                                                  # how much larger everything is down here
+    u = (x - vx) / grow / wide0 + 0.5
+    k = np.floor(u).astype(int)
+    k0 = k.min()
+    k, f = k - k0, u - np.floor(u)
+    many = k.max() + 2
+    ink = np.zeros((H, W), np.float32)
+    tone = np.ones((H, W), np.float32)
+    thick = 1.25 * grow ** 0.8
+
+    def mark(dist, half, strength=1.0):
+        nonlocal ink
+        ink = np.maximum(ink, np.clip((half - dist) * sharp + 0.5, 0, 1) * strength)
+    if kind == "plain":
+        pass
+    elif kind == "boards":
+        mark(np.minimum(f, 1 - f) * wide0 * grow, thick / 2)
+        tone += (rnd.random(many) * 0.036 - 0.018)[k]
+        start = rnd.random(many)
+        for j in range(4):                                                        # where one board ends and the next one begins
+            at = (330 + (j + start - 0.5) * 235)[k]
+            mark(np.abs(y - at), thick / 2 * 0.95)
+            tone += np.where(y > at, (rnd.random(many) * 0.03 - 0.015)[k], 0)
+        for j in range(3):                                                        # a little grain
+            a, long, where = [v[k] for v in (330 + rnd.random(many) * 560, 18 + rnd.random(many) * 60, 0.18 + rnd.random(many) * 0.64)]
+            t = np.clip((y - a) / long, 0, 1)
+            mark(np.abs(f - where) * wide0 * grow, 0.55 * np.sin(np.pi * t), 0.42)
+    else:                                                                          # slabs: rows that get higher towards us
+        rows = [y0 - 75]
+        while rows[-1] < 930:
+            rows.append(FAR + (rows[-1] - FAR) * 1.092)
+        row = np.searchsorted(rows, y[:, 0])
+        shift = np.array([0.5 if n % 2 else 0.0 for n in range(len(rows) + 2)]) + rnd.random(len(rows) + 2) * 0.16
+        u = u + shift[row][:, None]
+        k = np.floor(u).astype(int)
+        k, f = k - k.min(), u - np.floor(u)
+        mark(np.minimum(f, 1 - f) * wide0 * grow, thick * 0.62)
+        for a in rows:
+            mark(np.abs(y - a), thick * 0.62)
+        many = k.max() + 2
+        tone += (rnd.random((len(rows) + 2, many)) * 0.06 - 0.03)[row[:, None], k]
+    new = q * tone[..., None] * (1 - ink[..., None] * (1 - tint))
+    w = nd.gaussian_filter(nd.binary_erosion(m, iterations=1, border_value=1).astype(np.float32), 0.8, mode="nearest")[..., None]
+    return p * (1 - w) + new * w, m
+
+
+def wide(sharp=2.3, only=None):
     for room, (name, screens, px, line, *more) in WIDE.items():
+        if only and room not in only:
+            continue
         begin = LINE + (more[0] if more else 0)                               # a fifth number moves everything down a little
         if not os.path.exists(raw(name)):
             print(name, "not drawn yet")
@@ -159,6 +343,12 @@ def wide(sharp=2.3):
         k = (np.clip((y - start - 4) / 70, 0, 1) * 0.24)[..., None]           # the floor is a stage: lighter and calmer than the things on it
         grey = p.mean(2, keepdims=True)
         p = p * (1 - k) + (0.45 * grey + 0.55 * p) * k * 0.55 + np.array([1.0, 0.965, 0.90]) * k * 0.45
+        if sharp == 2.3:
+            p = upper_edge(p, room)
+        if room in FLOOR:
+            p, _ = floor(p.astype(np.float32), room, sharp, start)
+        if room == "living":                                                      # a dark drop below the foot of the chest of drawers
+            p[904:914, 2136:2160] = p[918:928, 2136:2160]
         im = Image.fromarray((p.clip(0, 1) * 255).round().astype(np.uint8))
         save(im, "rooms/%s_wide.webp" % room, 78)
         save(im.resize((760, round(760 * H / W)), Image.LANCZOS), "rooms/%s_wide_small.webp" % room, 74)
@@ -464,6 +654,6 @@ def fireworks_share():
 
 
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["rooms", "clock", "wide", "cat", "extras", "ui", "logo", "icons", "splash", "share", "silvester", "fireworks_share"]
+    what = sys.argv[1:] or ["rooms", "clock", "pieces", "wide", "cat", "extras", "ui", "logo", "icons", "splash", "share", "silvester", "fireworks_share"]
     for w in what:
         globals()[w]()

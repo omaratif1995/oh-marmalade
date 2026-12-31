@@ -58,12 +58,14 @@ def rgb(h, s, v):
     return (out + (v - c)[..., None]) * 255
 
 
-def dye(p, lo, hi, to, s=1.0, v=1.0, least=0.42, dark=0.34):
-    """Another colour for everything whose colour lies between lo and hi (degrees, lo may be below 0). Lines and greys stay."""
+def dye(p, lo, hi, to, s=1.0, v=1.0, least=0.42, dark=0.34, warm=0):
+    """Another colour for everything whose colour lies between lo and hi (degrees, lo may be below 0). Lines and greys stay.
+    warm: the shadows of yellow things go towards orange, otherwise they look green."""
     h, sat, val = hsv(p)
     a = (h - lo) % 360 <= (hi - lo)
     w = (a * np.clip((sat - least) / 0.12, 0, 1) * np.clip((val - dark) / 0.1, 0, 1))[..., None]
-    new = rgb(np.full_like(h, to), np.clip(sat * s, 0, 1), np.clip(val * v, 0, 1))
+    light = np.clip(val * v, 0, 1)
+    new = rgb(to - warm * (1 - light), np.clip(sat * s, 0, 1), light)
     q = p.copy()
     q[..., :3] = p[..., :3] * (1 - w) + new * w
     return q
@@ -301,6 +303,27 @@ def other_colours():
     save("skis", 2, dye(s, -28, 40, 47, 0.95, 1.2, 0.5, 0.36))
 
 
+def neighbours():
+    """More of the same: one of a row was wrong, its neighbour was right."""
+    save("ovenglove", 3, dye(part("ovenglove", 1), 185, 250, 47, 0.98, 1.5, 0.2, 0.2, 34))                  # a hen whose tail stuck out of the glove, and no thumb
+    p = part("apple", 2)                                                                              # two stems: the left one goes
+    p[..., 3] *= 1 - polygon(p.shape, [(98, -4), (134, -4), (149, 40), (148, 49.5), (120, 49.5), (98, 34)])
+    p[..., 3] = np.maximum(p[..., 3], 255 * polygon(p.shape, [(120, 49), (150, 49), (150, 60), (120, 60)]))
+    p[..., :3] = np.where((polygon(p.shape, [(122, 48.5), (147.5, 48.5), (145, 59), (122, 58.5)]) > 0.5)[..., None], np.median(p[51:56, 88:104, :3].reshape(-1, 3), 0), p[..., :3])
+    y, x = np.mgrid[0:p.shape[0], 0:p.shape[1]]
+    p[..., 3] = np.where((lum(p) > 150) & (y < 57) & (x > 118) & (x < 186), 0, p[..., 3])                 # bits of the old background
+    save("apple", 2, p)
+    save("train", 2, dye(part("train", 1), 188, 262, 112, 0.86, 0.96, 0.2, 0.22))                        # no cab, but two chimneys
+    save("rocket", 3, dye(part("rocket", 1), 188, 238, 282, 0.86, 0.9, 0.2, 0.22))                       # a purple flame
+    p = dye(part("rollingpin", 1), 190, 250, 40, 0.24, 1.22, 0.2, 0.3)                                    # one handle was brown, the other one cream
+    h, s, v = hsv(part("rollingpin", 1))
+    w = ((h > 12) & (h < 50) & (s > 0.12) & (s < 0.62)) * np.clip((v - 0.52) / 0.12, 0, 1)
+    w = nd.gaussian_filter(w.astype(np.float32), 0.7)[..., None]
+    dark = rgb(np.full_like(h, 21), np.clip(0.56 + s * 0.3, 0, 1), v * 0.46)
+    p[..., :3] = p[..., :3] * (1 - w) + dark * w
+    save("rollingpin", 3, p)
+
+
 def flipflops():
     """The yellow pair had a flower on one shoe only. The other shoe gets the one of the pink pair, in orange."""
     p, f = part("new_flipflops", 2), part("new_flipflops", 0)
@@ -508,6 +531,14 @@ def others():
         save(name, v, part(sheet, q))
 
 
+def cupboard():
+    """The new kitchen cupboard: the lower edge of its opening was only half drawn."""
+    p = np.asarray(Image.open(os.path.join(b.RAW, "kitchen_cup_open.png")).convert("RGBA")).astype(np.float32).copy()
+    paint(p, np.median(p[784:794, 260:360, :3].reshape(-1, 3), 0), nd.gaussian_filter(polygon(p.shape, [(200, 794), (392, 793), (416, 809), (188, 812)]), 0.7))
+    layer(p, lambda d, k: d.line([(184 * k, 812 * k), (412 * k, 808 * k)], fill=(74, 38, 12), width=round(4.6 * k)))
+    Image.fromarray(p[..., :3].clip(0, 255).round().astype(np.uint8)).save(os.path.join(b.RAW, "piece_kitchen_cup.png"))
+
+
 def ending():
     """The last picture. The picture AI drew three green boots and a tail on both sides of him. So the hall was drawn without boots,
     and the two pairs from the garden stand in it. The green ones also hide the tail that is too much."""
@@ -529,7 +560,7 @@ def ending():
     im.convert("RGB").save(os.path.join(b.RAW, "ending_right.png"))
 
 
-ALL = {f.__name__: f for f in (dice, clock, apple, eggcup, speaker, holes, dollhouse, doughnuts, pretzel, ladybirds, other_colours, flipflops, clover, watch, medal, compass, stickers, blower, others, ending)}
+ALL = {f.__name__: f for f in (dice, clock, apple, eggcup, speaker, holes, dollhouse, doughnuts, pretzel, ladybirds, other_colours, neighbours, flipflops, clover, watch, medal, compass, stickers, blower, others, cupboard, ending)}
 
 
 if __name__ == "__main__":

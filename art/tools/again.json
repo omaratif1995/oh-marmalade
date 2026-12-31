@@ -131,6 +131,12 @@
     ""
    ],
    "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, on a plain flat uniform light grey background, no ground shadow, no text. Four silver picture frames, upright, each one with a wide shiny silver rim and one photograph inside. The photograph shows a terrace at night with a stone balustrade, golden fireworks in the dark blue sky, and two people dancing close together in the middle, seen from far away as simple dark silhouettes, a man in a suit and a woman in a long dress. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
+  },
+  {
+   "name": "new_cushion",
+   "seed": 152,
+   "cut": true,
+   "prompt": "Sprite sheet of square sofa cushions, each one flat and soft like a throw pillow, seen straight from the front, with four pointed corners, slightly curved sides and a thin seam around the edge. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no text. The four objects: top left a pink cushion with a big red heart, top right a blue striped cushion, bottom left a yellow cushion with a smiling sun, bottom right a green cushion with a leaf pattern. cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, warm light from the upper left, rich warm saturated colours, crisp and highly detailed."
   }
  ]
 }
