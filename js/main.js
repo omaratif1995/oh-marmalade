@@ -10,6 +10,7 @@ import { Scene } from './scene.js';
 import { wake, sound, music, applyVolume, hush, buzz } from './audio.js';
 import { sizeShow, showing, closeShow, playShow } from './show.js';
 import * as party from './silvester.js';
+import { Marmalade, ACTS, prepareCat } from './pet.js';
 import { VERSION } from './version.js';
 
 const $ = (q, root = document) => root.querySelector(q);
@@ -68,7 +69,7 @@ function goHome() {
     <img class="logo" src="assets/ui/logo.webp" alt="Oh, Marmalade!">
     <button class="count" aria-label="Stars">${star(1)}${totalStars(save)}</button>
     <button class="round gear" aria-label="Settings">${ICONS.gear}</button>
-    <button class="cat" aria-label="Marmalade"><img src="${asleep ? 'assets/cat/sleep.webp' : outfitPic()}" alt=""></button>
+    <button class="cat" aria-label="Marmalade"></button>
     <button class="bowl" aria-label="Fish for Marmalade"><img src="assets/ui/bowl.webp" alt=""><b>${save.treats}</b></button>
     ${save.letter && !save.letter.read && totalStars(save) ? '<button class="mail" aria-label="A letter for you"><img src="assets/ui/letter.webp" alt=""></button>' : ''}
     <div class="foot">
@@ -83,17 +84,44 @@ function goHome() {
   tapOn($('.play', el), () => (r ? play(levelFrom(r.recipe), r) : next ? play(next) : askFree()));
   tapOn($('.t-rooms', el), showRooms); tapOn($('.t-daily', el), showDaily); tapOn($('.t-album', el), showAlbum); tapOn($('.t-fits', el), showWardrobe); tapOn($('.count', el), showWardrobe);
   tapOn($('.gear', el), showSettings);
-  $('.cat', el).addEventListener('click', (e) => { wake(); if (el.classList.contains('night')) { el.classList.remove('night'); $('.cat img', el).src = outfitPic(); sound.meow(0); return; } pet(e.clientX, e.clientY); });
   $('.bowl', el).addEventListener('click', () => { wake(); feed(el); });
   if ($('.mail', el)) tapOn($('.mail', el), () => openLetter(goHome));
   party.banner(el); homePicture();
   show('home');
+  letOut(el);
   if (!save.seen.letter) letter();
 }
 
 // The house in its usual autumn, or in the snow while the year ends.
 const homeView = () => `rooms/home${!party.inSeason() ? '' : party.nightNow() ? '_silvester' : '_newyear'}.webp`;
 const homePicture = () => picture(homeView()).then((im) => { $('#home').style.backgroundImage = `url(${im.src})`; }).catch(() => {});
+
+// ---------- Marmalade on the first page (js/pet.js) ----------
+let cat = null, greeted = 0;
+const petted = { last: null, at: 0 };
+function letOut(el) {
+  cat?.end();
+  cat = new Marmalade(el, {
+    scene, outfit: () => (save.outfit === 'plain' ? 'sit' : 'fit-' + save.outfit), asleep: () => { const h = party.now().getHours(); return (h >= 22 || h < 6) && !party.inSeason(); },
+    winter: party.inSeason, fireworks: () => party.inSeason() && party.nightNow(), fish: () => save.treats,
+  });
+  const hello = Date.now() - greeted > 120000; greeted = Date.now();                          // he says hello when somebody comes, not every time a page closes
+  if (!hello) cat.put(cat.spot);
+  cat.live(hello);
+}
+const at = (e) => { const s = $('#stage').getBoundingClientRect(); return [(e.clientX - s.left) / scene.u, (e.clientY - s.top) / scene.u]; };
+$('#home').addEventListener('pointerdown', (e) => {
+  if (!cat || e.target.closest('button:not(.cat)') || e.target.closest('.foot')) return;
+  wake(); petted.at = performance.now();
+  if (e.target.closest('.cat')) { petted.last = 'cat'; const [x, y] = at(e); cat.stroke(x, y); pet(e.clientX, e.clientY); } else { petted.last = 'ground'; cat.lamp(...at(e), true); }
+});
+$('#home').addEventListener('pointermove', (e) => {
+  if (!cat || !petted.last) return;
+  if (petted.last === 'ground') { cat.lamp(...at(e), true); return; }
+  if (performance.now() - petted.at < 260) return;                                             // a hand that strokes on
+  petted.at = performance.now(); const [x, y] = at(e); cat.stroke(x, y); pet(e.clientX, e.clientY);
+});
+for (const kind of ['pointerup', 'pointercancel']) window.addEventListener(kind, () => { if (petted.last === 'ground') cat?.lamp(0, 0, false); petted.last = null; });
 
 // Fish for the cat: he eats, and learns something new now and then.
 let eating = false;
@@ -104,18 +132,15 @@ async function feed(el) {
   el.classList.remove('night');
   save.treats--; save.fed++; store();
   $('.bowl b', el).textContent = save.treats;
-  const img = $('.cat img', el), box = centre($('.cat', el));
-  const pose = (p) => { img.src = `assets/cat/${p}.webp`; };
-  pose('eat'); sound.purr(); buzz();
-  scene.burst(box.x, box.y - box.h * 0.2, 6, 'heart', { speed: 0.12, size: 7, ms: 1000 });
-  await wait(1900);
-  const known = TRICKS.filter((t) => t[0] <= save.fed), fresh = TRICKS.find((t) => t[0] === save.fed), trick = fresh || any(known);
-  if ($('#home').classList.contains('away')) { eating = false; return; }
-  pose(trick[1]); sound.meow(any([0, 2]));
-  if (fresh) { shout('New trick!', true); sound.star(1); say(`Marmalade ${fresh[2]}.`, 3400); scene.burst(box.x, box.y, 16, 'spark', { speed: 0.26, size: 7, ms: 900 }); }
-  await wait(fresh ? 3200 : 2200);
-  img.src = outfitPic();
+  const known = TRICKS.filter((t) => t[0] <= save.fed), fresh = TRICKS.find((t) => t[0] === save.fed), trick = fresh || any(known), me = cat;
+  const box = { x: cat.x * scene.u, y: cat.y * scene.u, h: 170 * scene.u };
+  sound.purr(); buzz();
+  scene.burst(box.x, box.y - box.h * 0.7, 6, 'heart', { speed: 0.12, size: 7, ms: 1000 });
+  const done = await cat.eat(trick[1]);
   eating = false;
+  if (!done || cat !== me || $('#home').classList.contains('away')) return;
+  sound.meow(any([0, 2]));
+  if (fresh) { shout('New trick!', true); sound.star(1); say(`Marmalade ${fresh[2]}.`, 3400); scene.burst(box.x, box.y - box.h * 0.5, 16, 'spark', { speed: 0.26, size: 7, ms: 900 }); }
 }
 
 // A letter from somebody she knows. It came inside the link and is shown as plain text only.
@@ -235,7 +260,7 @@ function showWardrobe() {
     if (b.classList.contains('off')) { sound.pinned(); return; }
     save.outfit = b.dataset.o; store();
     $$('.fit', el).forEach((x) => x.classList.toggle('on', x === b));
-    $('.now img', el).src = outfitPic();
+    const now = $('.now img', el); now.src = outfitPic(); now.classList.remove('hop'); void now.offsetWidth; now.classList.add('hop');
     sound.meow(2); buzz();
   }));
   show('wardrobe');
@@ -1174,10 +1199,11 @@ const plain = (text) => { const b = document.createElement('b'); b.textContent =
 party.setup({ save, store, sheet, closeSheet, tapOn, star, head, show, goHome, play, scene, shout, say, plain, playing: () => !!run && !run.over, idle: () => !run && !showing() && $('#wait').classList.contains('away') && !$('#sheet:not(.away) .pen') });      // nobody is disturbed while writing
 sizeShow(scene.w, scene.h, scene.u);
 party.watchTheClock();
+prepareCat();
 Promise.all([homePicture(), picture('ui/logo.webp').catch(() => {})]).then(async () => {
   if (card) await ready.catch(() => {});
   $('#wait').classList.add('away');
   if (card) { await party.openCard(card); goHome(); carry(); return; }                          // somebody sent fireworks
   if (params.has('level')) { const [r, n] = params.get('level').split('-'); save.seen.letter = 1; play(level(r, Number(n))); } else goHome();
 });
-if (params.has('test')) window.om = { get game() { return game; }, get run() { return run; }, get lvl() { return lvl; }, scene, save, take, play, level, daily, free, usePaw, goHome, showAlbum, showWardrobe, showRooms, showWall, finish, reward, store, guess, release, ending, openLetter, writeLetter, showSettings, showDaily, party, playShow, closeShow };
+if (params.has('test')) window.om = { get game() { return game; }, get run() { return run; }, get lvl() { return lvl; }, scene, save, take, play, level, daily, free, usePaw, goHome, showAlbum, showWardrobe, showRooms, showWall, finish, reward, store, guess, release, ending, openLetter, writeLetter, showSettings, showDaily, party, playShow, closeShow, ACTS, get cat() { return cat; } };

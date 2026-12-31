@@ -170,9 +170,10 @@ def wide(sharp=2.3):
 def cat():
     names = [f[:-9] for f in sorted(os.listdir(RAW)) if f.endswith(".mask.png") and (f.startswith("cat_") or f.startswith("fit_"))]
     for n in names:
-        c = cutout(n, solid=n.startswith("cat_sleep"))
-        h = 560 if n.startswith("fit_") or n in ("cat_sit", "cat_happy", "cat_shock") else 480
-        k = min(1, h / c.shape[0], 640 / c.shape[1])
+        c = cutout(n, solid=n.startswith("cat_sleep") or n == "cat_turn")
+        home = n[4:] in ("crouch", "pounce", "run", "turn", "yawn", "lookup", "loaf", "lounge", "wave", "scratch", "hang", "dance1")      # afterwards: build_lids.py
+        h = 560 if n.startswith("fit_") or n in ("cat_sit", "cat_happy", "cat_shock") else 520 if home else 480
+        k = min(1, h / c.shape[0], (560 if home else 640) / c.shape[1])
         save(Image.fromarray(b.scale(c, round(c.shape[1] * k), round(c.shape[0] * k))), "cat/%s.webp" % n.replace("cat_", "").replace("fit_", "fit-"), 86)
 
 
@@ -260,7 +261,9 @@ def ui():
         c = cutout("ui_shelf")
         save(Image.fromarray(b.scale(c, 1140, round(c.shape[0] * 1140 / c.shape[1]))), "ui/shelf.webp", 86)
     four, notes = b.cut("ui_treats")
-    for name, p in zip(["fish", "bowl", "cup", "letter"], four):
+    for name, p in zip(["fish", "", "cup", "letter"], four):                          # the bowl comes from fix_details.py
+        if not name:
+            continue
         k = 260 / max(p.shape[:2])
         save(Image.fromarray(b.scale(p, round(p.shape[1] * k), round(p.shape[0] * k))), "ui/%s.webp" % name, 88)
     im = Image.open(raw("ending_b")).convert("RGB")

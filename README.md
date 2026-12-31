@@ -30,6 +30,10 @@ No two evenings are the same: he sleeps on the pile, drags in a second box half 
 the torch, something runs through the room, and at the end he takes one thing from the shelves and asks which. Every weekday has its
 own kind of mess, from Riddle Monday to Big Sunday. Fish biscuits earned in the game teach him tricks.
 
+**Marmalade lives on the first page.** Left alone he washes, yawns, naps, dances, sneaks past with a bag, hunts a butterfly (or a
+snowflake), sits on the roof, hangs from the logo and falls off it. Stroke him and he closes his eyes, stroke on and he rolls over. Hold a
+finger on the ground, and he chases the light.
+
 **A letter inside the game:** Settings, *Hide a letter for someone*, makes a link that carries a personal letter. It appears after the
 first level. The letter is only inside the link, behind the "#": it is never uploaded.
 
@@ -61,6 +65,7 @@ out. This one makes three promises:
 | `js/levels.js` | rooms, how wide and how full every level is, difficulty, daily mess |
 | `js/catalog.js` | names, groups and riddles of the 136 kinds of objects |
 | `js/story.js` | keepsakes, titles, outfits, tricks |
+| `js/pet.js`, `js/puppet.js` | what Marmalade does on the first page, and how a picture of him moves |
 | `js/silvester.js`, `js/show.js`, `js/fireworks.js` | the party: its calendar and texts, the countdown over the bay, the fireworks |
 | `js/link.js`, `fireworks.html` | the letter, the greeting (with its own preview), and the stars that travel along when an iPhone adds the game to its home screen |
 | `js/scene.js`, `js/main.js`, `js/audio.js` | drawing, game flow, sound (all of it made live from notes) |

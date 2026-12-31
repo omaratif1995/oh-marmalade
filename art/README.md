@@ -15,8 +15,13 @@ warm light from the upper left*. The cat is always drawn from the same first pic
 | One bad sheet again | new seed in `RETRY` in `make_objects.py`, then `--only <kind> --force` |
 | Cat, outfits, keepsakes, rooms, wide rooms, boxes | `python art/tools/flux.py art/tools/<cat, outfits, keepsakes, rooms2, wide, ui, ui2>.json` |
 | Silvester: terrace, bay, snowy house, party cat, clock, silver | `python art/tools/flux.py art/tools/silvester.json` |
+| New poses for the first page | `python art/tools/flux.py art/tools/home_cat.json` |
+| Mistakes corrected by hand: a second tail, biscuits with faces, scribbles instead of words | `<ComfyUI python> -s art/tools/fix_details.py` |
+| Closed eyes for every pose, so he can blink | `<ComfyUI python> -s art/tools/build_lids.py` |
 | Cut out and pack the objects | `<ComfyUI python> -s art/tools/build_sprites.py [room]` |
 | Rooms, cat, keepsakes, logo, icons | `<ComfyUI python> -s art/tools/build_ui.py [rooms clock wide cat extras ui logo icons silvester]` |
+
+Look at every picture before it is used. The picture AI sometimes draws a cat with two tails: draw it again, or correct it.
 
 The raw pictures land in `art/raw/` (about 300 MB, not in git). `art/raw/check/<room>.png` shows every finished object on a loud
 background: look at it after every build.

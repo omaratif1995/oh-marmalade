@@ -144,12 +144,22 @@ img { display: block; -webkit-user-drag: none; pointer-events: none; }
 #home { background: #5f9a3c center bottom 19.500rem / 100% auto no-repeat; overflow: hidden; }
 #home .logo { position: absolute; left: 5%; width: 90%; top: calc(var(--safe-top) + 6rem); animation: logo 5s ease-in-out infinite alternate; filter: drop-shadow(0 .5rem .5rem rgba(60, 30, 10, .3)); }
 @keyframes logo { from { transform: rotate(-1.200deg); } to { transform: rotate(1.200deg) scale(1.015); } }
-#home .cat { position: absolute; right: 1.400rem; bottom: calc(var(--safe-bottom) + 21.800rem); width: 15.500rem; pointer-events: auto; transform-origin: 50% 100%; animation: breathe 3.200s ease-in-out infinite; }
-#home .cat img { width: 100%; }
+/* Marmalade lives here. The button stands on his paws, the picture around it is drawn by js/puppet.js */
+#home .cat { --w: 15.500rem; position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: auto; will-change: transform; overflow: visible; }
+#home .cat::before { content: ""; position: absolute; left: calc(var(--w) * -.4); bottom: calc(var(--w) * -.04); width: calc(var(--w) * .8); height: calc(var(--w) * 1.12); }
+#home .cat canvas { position: absolute; left: calc(var(--w) * -1); bottom: calc(var(--w) * -.25); pointer-events: none; }
+#home .shade { position: absolute; left: 0; bottom: calc(var(--w) * -.045); width: calc(var(--w) * .98); height: calc(var(--w) * .13); border-radius: 50%; background: radial-gradient(closest-side, rgba(24, 14, 34, .42), rgba(24, 14, 34, 0)); }
+#home .mark { position: absolute; left: calc(var(--w) * .16); bottom: calc(var(--w) * 1.12); font-size: calc(var(--w) * .17); font-weight: 900; color: #fff; white-space: nowrap; -webkit-text-stroke: .5rem var(--ink); paint-order: stroke fill; opacity: 0; pointer-events: none; } #home .mark.on { animation: mark 1.700s ease-out; }
+@keyframes mark { 0% { transform: translateY(1.200rem) scale(.4); opacity: 0; } 18% { transform: none; opacity: 1; } 70% { transform: translate(.4rem, -.8rem); opacity: 1; } 100% { transform: translate(.8rem, -2rem); opacity: 0; } }
+#home .toy { position: absolute; left: -1.500rem; top: -1.500rem; width: 3rem; height: 3rem; z-index: 4; pointer-events: none; will-change: transform; } #home .toy.wings svg { width: 3.800rem; } #home .toy.flake { filter: drop-shadow(0 0 .4rem rgba(140, 190, 255, .9)); }
+.toy .wing { animation: wing .16s ease-in-out infinite alternate; } .toy .wing.r { animation-name: wingr; } @keyframes wing { to { transform: scaleX(.35); } } @keyframes wingr { to { transform: scaleX(.35); } }
+#home .dotlight { position: absolute; left: -1.400rem; top: -1.400rem; width: 2.800rem; height: 2.800rem; border-radius: 50%; z-index: 2; pointer-events: none; opacity: 0; background: radial-gradient(circle, #fff 0 16%, #ff3b2e 30% 44%, rgba(255, 60, 40, 0) 72%); box-shadow: 0 0 1.800rem .7rem rgba(255, 60, 40, .55); transition: opacity .15s; } #home .dotlight.on { opacity: 1; }
+#home .foot { z-index: 2; } #home .event, #home .logo, #home .mail { z-index: 1; }
 @keyframes breathe { 50% { transform: scale(1.012, .982); } }
+.now img.hop { animation: hop .55s cubic-bezier(.3, 1.500, .5, 1), breathe 3.200s .6s ease-in-out infinite !important; } @keyframes hop { 0% { transform: scale(1.12, .84); } 45% { transform: translateY(-2.400rem) scale(.95, 1.07); } 100% { transform: none; } }
 #home .bowl { position: absolute; left: 1.800rem; bottom: calc(var(--safe-bottom) + 21rem); width: 8.400rem; transition: transform .09s; } #home .bowl:active { transform: scale(.94); } #home .bowl img { width: 100%; filter: drop-shadow(0 .4rem .3rem rgba(40, 60, 20, .4)); }
 #home .bowl b { position: absolute; right: -.4rem; top: -.7rem; min-width: 2.600rem; height: 2.600rem; line-height: 2.200rem; border-radius: 1.400rem; background: var(--gold); border: .2rem solid var(--ink); font-size: 1.400rem; text-align: center; }
-#home.night::before { content: ""; position: absolute; inset: 0 0 19.500rem; background: linear-gradient(rgba(16, 14, 62, .74), rgba(30, 24, 84, .46)); } #home.night .cat { width: 18rem; right: .8rem; }
+#home.night::before { content: ""; position: absolute; inset: 0 0 19.500rem; background: linear-gradient(rgba(16, 14, 62, .74), rgba(30, 24, 84, .46)); }
 #home .mail { position: absolute; left: 2rem; top: calc(var(--safe-top) + 17rem); width: 8rem; animation: call .8s ease-in-out infinite alternate; } #home .mail img { width: 100%; filter: drop-shadow(0 .4rem .4rem rgba(60, 30, 10, .4)); }
 #home .foot { position: absolute; left: -.4rem; right: -.4rem; bottom: -.4rem; padding: 2rem 2rem calc(var(--safe-bottom) + 1.900rem); display: grid; gap: 1.500rem; background: #f7dcb0; background-image: radial-gradient(rgba(214, 150, 80, .2) 14%, transparent 15%), radial-gradient(rgba(214, 150, 80, .2) 14%, transparent 15%); background-size: 3.600rem 3.600rem; background-position: 0 0, 1.800rem 1.800rem; border: .3rem solid var(--ink); border-radius: 3rem 3rem 0 0; }
 #home .play { width: 100%; min-height: 7rem; font-size: 2.800rem; }
@@ -254,7 +264,7 @@ img { display: block; -webkit-user-drag: none; pointer-events: none; }
 #home .event { position: absolute; left: 1.600rem; right: 1.600rem; top: calc(var(--safe-top) + 18.600rem); height: 8.600rem; border-radius: 2rem; border: .28rem solid var(--ink); box-shadow: 0 .45rem 0 var(--ink); background: linear-gradient(115deg, #2a2f86, #6b3fa0 62%, #b04a8f); color: #fff; text-align: left; padding: 0 1.200rem 0 10.200rem; transition: transform .09s; } #home .event:active { transform: translateY(.3rem); }
 #home .event img { position: absolute; left: .8rem; bottom: 0; height: 10.600rem; } #home .event b { display: block; font-size: 1.900rem; line-height: 1.150; font-weight: 900; } #home .event small { display: block; font-size: 1.300rem; font-weight: 700; opacity: .95; margin-bottom: .2rem; font-variant-numeric: tabular-nums; }
 #home .event .dot { right: -.4rem; top: -.8rem; font-size: 1.200rem; }
-#home.party { background-color: #aab6d8; } #home.party .mail { top: calc(var(--safe-top) + 30.500rem); } #home.party .cat img { height: auto; }
+#home.party { background-color: #aab6d8; } #home.party .mail { top: calc(var(--safe-top) + 30.500rem); }
 #home .sparks { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .room.event2 { background-position: center 40%; }
 .wish { display: grid; gap: .2rem; margin: 1.800rem 0 .6rem; } .wish .btn { width: 100%; margin-top: 1rem; }

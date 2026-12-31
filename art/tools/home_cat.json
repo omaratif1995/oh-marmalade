@@ -1,0 +1,112 @@
+{
+ "jobs": [
+  {
+   "name": "cat_crouch",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now crouching low on the floor ready to pounce, chest and front legs flat on the floor, bottom up in the air, tail up, huge round black pupils, looking to the left, side view facing left, exactly one head, two ears, two front legs, two hind legs and one striped tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_pounce",
+   "seed": 57,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now leaping through the air to the left like a hunting cat, both front paws stretched out forward, both hind legs stretched out behind, one single striped tail pointing up, excited open eyes, side view facing left, exactly one head, two ears, two front legs, two hind legs and one striped tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_run",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now running fast to the left in a gallop, front legs reaching forward, hind legs pushing back, tail straight behind, determined face, side view facing left, exactly one head, two ears, two front legs, two hind legs and one striped tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_yawn",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting upright in the same pose facing the viewer and yawning, mouth wide open, eyes closed, both front paws on the floor, exactly one head, two ears, two front legs, two hind legs and one striped tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_lookup",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting upright facing the viewer and looking straight up at the sky, chin up, wide open curious green eyes, both front paws on the floor, exactly one head, two ears, two front legs, two hind legs and one striped tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_turn",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting upright with its back to the viewer, seen exactly from behind, only the back of the head with two ears and the striped back visible, the tail lies curled on the right side, exactly one head, two ears, two front legs, two hind legs and one striped tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_loaf",
+   "seed": 73,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now lying comfortably on its belly on the floor, head up, both front paws side by side in front of the chest, sleepy half closed green eyes, content little smile, side view facing left, one single striped tail lies on the floor behind, exactly one head, two ears, two front legs, two hind legs and one single tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_lounge",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now lying relaxed on its side on the floor, body stretched out to the right, head up and resting on one bent front paw, smug little smile, looking at the viewer, exactly one head, two ears, two front legs, two hind legs and one striped tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_wave",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting upright facing the viewer and waving hello with one raised front paw, the other front paw on the floor, friendly open smile, bright open eyes, exactly one head, two ears, two front legs, two hind legs and one striped tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_scratch",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting and scratching itself behind the ear with one raised hind paw, head tilted, eyes squeezed shut, funny relaxed face, exactly one head, two ears, two front legs, two hind legs and one striped tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_hang",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now hanging down with both front paws stretched straight up over its head, long dangling body, both hind legs hanging down, worried wide open eyes, seen from the front, nothing else in the picture, exactly one head, two ears, two front legs, two hind legs and one striped tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_dance1",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now standing upright on its two hind legs and dancing, one front paw pointing up in the air, the other front paw on its hip, eyes closed with joy, big open smile, seen from the front, exactly one head, two ears, two front legs, two hind legs and one striped tail, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  }
+ ]
+}

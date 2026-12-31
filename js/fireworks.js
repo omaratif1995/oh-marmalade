@@ -74,34 +74,34 @@ export class Fireworks {
 
   add(x, y, vx, vy, ms, name, size, more) {
     if (this.sparks.length >= this.most) return;
-    this.sparks.push({ x, y, vx, vy, ms, life: 1, dot: dot(name), size, drag: 0.0022, g: 0.00009, glitter: false, pop: false, late: false, ...more });
+    this.sparks.push({ x, y, vx, vy, ms, life: 1, age: 0, dot: dot(name), size, drag: 0.0022, g: 0.00009, glitter: false, pop: false, late: false, ...more });
   }
 
   burst(x, y, kind, colours, size = 1, points = null, quiet = false) {
-    const [a, b] = colours, less = calm ? 0.5 : Math.min(1, 1.25 - this.sparks.length / this.most), R = 104 * size;
+    const [a, b] = colours, less = calm ? 0.5 : Math.min(1, 1.25 - this.sparks.length / this.most), R = 104 * size, fine = Math.min(1, 0.3 + size * 0.75);      // a small one has smaller sparks
     const ball = (n, from, to, name, ms, more = {}) => {
       n = Math.round(n * less);
       for (let k = 0; k < n; k++) {
         const t = (k + Math.random()) / n * TAU, r = Math.sqrt(rnd(from * from, to * to)) * R, d = more.drag || 0.0022;
-        this.add(x, y, Math.cos(t) * r * d, Math.sin(t) * r * d, ms * rnd(0.75, 1.15), name, rnd(2.3, 3.2), more);
+        this.add(x, y, Math.cos(t) * r * d, Math.sin(t) * r * d, ms * rnd(0.75, 1.15), name, rnd(2.3, 3.2) * fine, more);
       }
     };
     const draw = (list, r, ms, more = {}) => {
       const d = 0.0042;
-      for (const [px, py, own] of list) this.add(x, y, px * r * d, py * r * d, ms * rnd(0.92, 1.05), own || a, 2.9, { drag: d, g: 0.00016, late: true, ...more });
+      for (const [px, py, own] of size < 0.6 ? list.filter((_, k) => k % 2 === 0) : list) this.add(x, y, px * r * d, py * r * d, ms * rnd(0.92, 1.05), own || a, 2.9 * fine, { drag: d, g: 0.00016, late: true, ...more });
     };
     if (kind === 'ball') { ball(58 * size, 0.62, 1, a, 1650); ball(34 * size, 0, 0.6, b, 1350); }
     if (kind === 'ring') {
-      const n = 44, tilt = rnd(-0.5, 0.5), flat = rnd(0.3, 0.85), d = 0.0022;
-      for (let k = 0; k < n; k++) { const t = k / n * TAU, px = Math.cos(t), py = Math.sin(t) * flat; this.add(x, y, (px * Math.cos(tilt) - py * Math.sin(tilt)) * R * 1.1 * d, (px * Math.sin(tilt) + py * Math.cos(tilt)) * R * 1.1 * d, rnd(1500, 1700), a, 3, {}); }
-      ball(30, 0, 0.52, b, 1350);
+      const n = Math.round(Math.max(18, 44 * Math.min(1, size))), tilt = rnd(-0.5, 0.5), flat = rnd(0.3, 0.85), d = 0.0022;
+      for (let k = 0; k < n; k++) { const t = k / n * TAU, px = Math.cos(t), py = Math.sin(t) * flat; this.add(x, y, (px * Math.cos(tilt) - py * Math.sin(tilt)) * R * 1.1 * d, (px * Math.sin(tilt) + py * Math.cos(tilt)) * R * 1.1 * d, rnd(1500, 1700), a, 3 * fine, {}); }
+      ball(30 * Math.min(1, size), 0, 0.52, b, 1350);
     }
     if (kind === 'willow') { ball(52 * size, 0.2, 1, 'gold', 2900, { drag: 0.0017, g: 0.00014, glitter: true }); ball(16, 0, 0.5, 'white', 1500, { glitter: true }); }
     if (kind === 'crackle') ball(44 * size, 0.3, 1, a, 1250, { pop: b });
     if (kind === 'palm') for (let k = 0, n = 9; k < n; k++) { const t = -TAU / 4 + (k - (n - 1) / 2) * 0.62 + rnd(-0.1, 0.1); for (let q = 0; q < 7; q++) { const v = R * (0.45 + q * 0.11) * 0.002; this.add(x, y, Math.cos(t) * v, Math.sin(t) * v, 1500 + q * 130, q > 4 ? b : a, 2 + q * 0.24, { drag: 0.002, g: 0.00015, glitter: q < 5 }); } }
     if (SHAPES[kind]) draw(SHAPES[kind], 78 * size, 2300);
     if (kind === 'points') draw(points, 45 * size, 3700, { g: 0.0002, glitter: true });
-    this.light(x, y, 30 * size, 0.8, 'white'); this.light(x, y, 230 * size, calm ? 0.08 : 0.22, a);
+    this.light(x, y, 30 * size, 0.8 * fine, 'white'); this.light(x, y, 230 * size, calm ? 0.08 : 0.22, a);
     this.idle = 0;
     if (!quiet) this.heard?.('burst', size, kind);
   }
@@ -144,13 +144,13 @@ export class Fireworks {
     let keep = 0;
     for (let k = 0; k < list.length; k++) {
       const p = list[k];
-      p.life -= dt / p.ms;
+      p.life -= dt / p.ms; p.age += dt;
       if (p.life <= 0) { if (p.pop) for (let n = 0; n < 3; n++) { const a = rnd(0, TAU); list.push({ ...p, life: 1, ms: rnd(120, 260), vx: Math.cos(a) * 0.06, vy: Math.sin(a) * 0.06, dot: dot(p.pop), pop: false, size: 2.4, glitter: true }); } continue; }
       const f = Math.exp(-p.drag * dt);
       p.vx *= f; p.vy = p.vy * f + (p.late && p.life > 0.42 ? 0 : p.g * dt);
       p.x += p.vx * dt; p.y += p.vy * dt;
       // light adds up where a spark hangs still, so the slow ones are drawn fainter: they keep their colour
-      const a = (p.life > 0.36 ? 1 : p.life / 0.36) * (p.glitter ? 0.2 + Math.random() * 0.8 : 1) * Math.min(0.95, 0.2 + Math.hypot(p.vx, p.vy) * 5.5), s = p.size * scale * 2.7 * (0.65 + 0.35 * p.life);
+      const a = (p.life > 0.36 ? 1 : p.life / 0.36) * (p.glitter ? 0.2 + Math.random() * 0.8 : 1) * Math.min(0.95, 0.2 + Math.hypot(p.vx, p.vy) * 5.5) * Math.min(1, 0.25 + p.age / 130), s = p.size * scale * 2.7 * (0.65 + 0.35 * p.life);
       c.globalAlpha = Math.min(1, a * bright);
       c.drawImage(p.dot, p.x * scale - s, (p.y * u + oy) * q - s, s * 2, s * 2);
       list[keep++] = p;
