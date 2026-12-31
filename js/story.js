@@ -70,6 +70,12 @@ export const KEEPSAKES = {
     ['w_mouse', 'A knitted mouse', 'Does he still make a mess? He is not naughty, you know. He is looking for me. Give him this.'],
     ['w_door', 'The front door key', 'Put the kettle on. We are at the door.'],
   ],
+  silvester: [
+    ['s_cork', 'A champagne cork', 'New Year 1974. It hit the lamp, the lamp hit the cake, and Theo kissed me in the dark. I still think he aimed.'],
+  ],
+  newyear: [
+    ['s_list', 'Good intentions', '"Eat more. Sleep more. Say sorry: never." He wrote it himself. Look, he signed it.'],
+  ],
 };
 
 export const ENDING = [
@@ -85,6 +91,8 @@ export const TITLES = {
   playroom: ['One small toy', 'Shadows on the wall', 'The robot did it', 'Bath time is over', 'Trains and planes', 'A party for bears', 'Who opened the trunk', 'The toy explosion'],
   garden: ['Mud on the floor', 'Riddles of the gnomes', 'Harvest festival', 'It was the snail', 'Pots and no pans', 'Rain on the roof', 'The butterfly hunt', 'The jungle at home'],
   beach: ['Sand in everything', 'Do you remember?', 'High tide', 'The crab moved in', 'Melon o\'clock', 'Lost and found at sea', 'Sunday at the beach', 'The big wave'],
+  silvester: ['Before midnight'],
+  newyear: ['The morning after'],
   winter: ['Snowed in', 'One sock missing', 'Unpacked too early', 'Cold paws', 'The owl saw it all', 'The longest night', 'Something at the door', 'The last mess'],
 };
 
@@ -105,7 +113,8 @@ export const TRICKS = [
   [45, 'happy', 'dances for you'],
 ];
 
-// Clothes for the cat, earned with stars.
+// Clothes for the cat, earned with stars. Two of them come from the party instead (gift = the level that brings them).
+export const owns = (save, o) => (o.gift ? !!save.stars[o.gift] : Object.values(save.stars).reduce((a, b) => a + b, 0) >= o.stars);
 export const OUTFITS = [
   { id: 'plain', name: 'Just fur', stars: 0 },
   { id: 'bow', name: 'Red bow tie', stars: 6 },
@@ -119,4 +128,6 @@ export const OUTFITS = [
   { id: 'scarf', name: 'Winter scarf', stars: 102 },
   { id: 'wizard', name: 'Wizard hat', stars: 118 },
   { id: 'king', name: 'King Marmalade', stars: 134 },
+  { id: 'party', name: 'Party hat', gift: 'silvester-1', from: 'Silvester night' },
+  { id: 'lucky', name: 'Lucky top hat', gift: 'newyear-1', from: 'New Year\'s Day' },
 ];

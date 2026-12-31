@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from objects import ROOMS, prompt
 
 GROUND = "on a plain flat uniform light grey background, no ground shadow, no text"
-RETRY = {"mug": 31, "glasses": 12, "frame": 12, "robot": 21, "train": 22, "yoyo": 21, "sunscreen": 21, "bottle": 22, "gramophone": 23}
+RETRY = {"mug": 31, "glasses": 12, "frame": 12, "robot": 21, "train": 22, "yoyo": 21, "sunscreen": 21, "bottle": 22, "gramophone": 23, "clover": 31, "horseshoe": 31, "krapfen": 17}
 
 if __name__ == "__main__":
     args = sys.argv[1:]

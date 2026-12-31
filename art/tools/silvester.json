@@ -1,0 +1,119 @@
+{
+ "jobs": [
+  {
+   "name": "home_silvester",
+   "seed": 401,
+   "size": "896x2080",
+   "refs": [
+    "home_b.png"
+   ],
+   "prompt": "The same picture with exactly the same composition: the same small white house with the red tile roof at the same place, the same hill, the same stone path, the same sea and the same little sailing boat, but now on a clear snowy winter night. Thick white snow lies on the roof, on the trees, on the bushes and on the hill. All windows glow warm yellow. Small colourful fairy lights hang along the edge of the roof. The sky is a clear very dark blue night sky with many tiny stars, no moon, no clouds. The sea is dark blue. The whole upper half of the picture is only calm empty night sky. Cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed. No people, no animals, no text."
+  },
+  {
+   "name": "show",
+   "seed": 402,
+   "size": "896x2080",
+   "prompt": "Tall vertical full screen background picture of a mobile game. A calm bay by the sea on a clear snowy winter night, seen from a terrace. The upper two thirds of the picture are only a calm completely empty very dark blue night sky with many tiny stars, no moon, no clouds, no fireworks. Below the sky lies the wide dark blue sea like a mirror. On the left and on the right shore stand a few small old houses with snowy roofs and warm glowing yellow windows, some little boats with small lamps lie on the water. At the very bottom edge in front one low white wooden railing with thick snow on it runs straight across the whole picture. Cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed. No people, no animals, no text."
+  },
+  {
+   "name": "wide_silvester",
+   "seed": 403,
+   "size": "2048x864",
+   "prompt": "Extremely wide panorama strip for the background of a mobile game: a straight front view of one very long wooden terrace by the sea, seen from slightly above. One straight low white wooden railing with thick snow on it runs across the whole picture. In front of the railing stand from left to right: a wooden bench, a long table with a white tablecloth and a completely empty top, a small fir tree in a pot, a round black iron fire bowl with a warm fire, a long wooden bar counter with a completely empty top, a second small fir tree in a pot, a second long table with a white tablecloth and a completely empty top. The railing, the view and the furniture fill the upper three quarters of the picture. The empty floor fills the lower quarter of the picture down to the bottom edge. It is a clear winter night: behind the railing the dark blue sea with some little boats with lamps, a snowy shore with small houses with warm yellow windows, and a very dark blue night sky with tiny stars. Strings of warm glowing light bulbs hang along the top. The floor is made of pale warm honey coloured wooden planks, brightly lit by the lamps. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. Cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "wide_silvester_b",
+   "seed": 404,
+   "size": "2048x864",
+   "prompt": "Extremely wide panorama strip for the background of a mobile game: a straight front view of one very long wooden terrace by the sea, seen from slightly above. One straight low white wooden railing with thick snow on it runs across the whole picture. In front of the railing stand from left to right: a wooden bench, a long table with a white tablecloth and a completely empty top, a small fir tree in a pot, a round black iron fire bowl with a warm fire, a long wooden bar counter with a completely empty top, a second small fir tree in a pot, a second long table with a white tablecloth and a completely empty top. The railing, the view and the furniture fill the upper three quarters of the picture. The empty floor fills the lower quarter of the picture down to the bottom edge. It is a clear winter night: behind the railing the dark blue sea with some little boats with lamps, a snowy shore with small houses with warm yellow windows, and a very dark blue night sky with tiny stars. Strings of warm glowing light bulbs hang along the top. The floor is made of pale warm honey coloured wooden planks, brightly lit by the lamps. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. Cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "cat_sky",
+   "seed": 41,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting upright with its back to the viewer, seen exactly from behind, looking up at the sky, only the back of the head with two ears and the striped back visible, the tail lies curled on the right side, wearing a small red cone shaped paper party hat with white dots on the head, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "cat_toast",
+   "seed": 42,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now sitting upright facing the viewer, happy smile, wearing a red cone shaped paper party hat with white dots, holding up one champagne glass full of white milk in one raised front paw, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "fit_party",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing a red cone shaped paper party hat with white dots and a fluffy yellow pompom, and a curly paper streamer around the neck, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "fit_lucky",
+   "seed": 43,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, sitting upright in the same pose facing the viewer with a smug little smile, wearing a tall black top hat with a red ribbon and a big green four-leaf clover on it, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "wide_newyear",
+   "seed": 405,
+   "size": "2048x864",
+   "refs": [
+    "wide_silvester.png"
+   ],
+   "prompt": "The same picture with exactly the same composition: the same long wooden terrace by the sea with the same white railing, the same furniture at the same places and the same floor, but now on a clear winter morning after a party. The sky is a soft pink and golden sunrise sky, the sea is light blue, the houses on the shore have fresh snow on the roofs, the light bulbs are off, a few colourful paper streamers hang over the railing. The floor is bright and pale in the morning sun. The floor is completely empty and clear, calm, with only very faint thin lines. No frame, no border, no people, no animals, no text. Cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "home_newyear",
+   "seed": 406,
+   "size": "896x2080",
+   "refs": [
+    "home_b.png"
+   ],
+   "prompt": "The same picture with exactly the same composition: the same small white house with the red tile roof at the same place, the same hill, the same stone path, the same sea and the same little sailing boat, but now on a bright clear winter morning. Thick white snow lies on the roof, on the trees, on the bushes and on the hill. The sky is a soft light blue and pink morning sky without clouds, the sea is light blue. Cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed. No people, no animals, no text."
+  },
+  {
+   "name": "cat_morning",
+   "seed": 44,
+   "cut": true,
+   "refs": [
+    "cat_ref.png"
+   ],
+   "prompt": "The same chubby orange marmalade tabby cat as in the picture, same face, same green eyes, same cream belly and paws, same darker orange stripes, same thick dark brown outline and soft painted cel shading, now lying flat on its belly on the floor, very tired after a party, chin on the floor, half closed eyes, a red cone shaped paper party hat with white dots hangs crooked over one ear, some small colourful paper confetti on the fur, funny, full body, on a plain flat uniform light grey background, no shadow on the ground, no text."
+  },
+  {
+   "name": "keep_s",
+   "seed": 7,
+   "cut": true,
+   "names": [
+    "s_cork",
+    "s_list",
+    "s_silver",
+    "s_ticket"
+   ],
+   "prompt": "Sprite sheet of keepsakes. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left a champagne cork with a golden wire cap, top right a short handwritten paper list with an orange paw print at the bottom, bottom left a small lump of shiny silver metal in the shape of a heart, bottom right an old photo in a small silver frame showing two dancing people from behind. Cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "ui_wax",
+   "seed": 8,
+   "cut": true,
+   "prompt": "Sprite sheet for an old New Year's custom. Exactly four separate objects arranged in a two by two grid, each one alone in its own quarter with wide empty space around it, not touching each other, whole object visible, seen in three-quarter view from slightly above, on a plain flat uniform light grey background, no ground shadow, no readable text. The four objects: top left a big round white ceramic bowl full of clear light blue water with a blue rim, top right a big silver spoon with shiny melted silver metal in it, bottom left a short thick burning red candle on a small plate, bottom right one small shiny round silver metal ball. Cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  },
+  {
+   "name": "ui_clock",
+   "seed": 9,
+   "cut": true,
+   "size": "832x1216",
+   "prompt": "One single old fashioned street clock: a dark green cast iron pole with an ornate foot, on top one very big round clock with a golden rim and a completely empty plain cream white clock face without any numbers and without any hands. Seen exactly from the front, whole object visible, alone in the middle, on a plain flat uniform light grey background, no shadow on the ground, no text. Cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, rich warm colours, crisp and highly detailed."
+  }
+ ]
+}

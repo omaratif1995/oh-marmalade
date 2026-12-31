@@ -13,9 +13,19 @@ export const ROOMS = [
   { id: 'winter', name: 'The winter cabin', start: 60, end: 240, teaches: 'Everything you have learned, all mixed up.' },
 ];
 
+// The party: two levels beside the rooms, open for everybody from the start. They count for stars, but not for opening rooms.
+export const PARTY = [
+  { id: 'silvester', name: 'Silvester', things: 100, wide: 2.5, hard: 0.42, dig: 0.95, late: 20, seed: 1, hours: [21 * 60, 24 * 60 - 1], teaches: 'The clock runs while you tidy up. When the terrace is clean, it is midnight.',
+    kinds: 'partyhat bubbly flute blower popper sparkler skyrocket luckypig clover horseshoe ladybird tophat bowtie partymask discoball krapfen microphone fondue icebucket partycake speaker',
+    mix: { name: 1, riddle: 0.4, tag: 0.5, color: 0.3, twin: 0.15 } },
+  { id: 'newyear', name: 'New Year', things: 138, wide: 3, hard: 0.56, dig: 1.05, late: 30, seed: 1, blankets: 1, quiz: true, hours: [9 * 60, 12 * 60], teaches: 'Everybody had a wonderful time. You can tell. They come back for breakfast at twelve.',
+    kinds: 'partyhat bubbly flute blower popper luckypig clover horseshoe tophat krapfen pretzel fondue discoball icebucket partycake thermos woolhat scarf mitten socks slippers snowman sled',
+    mix: { name: 0.9, riddle: 0.45, tag: 0.5, color: 0.3, shadow: 0.3, peek: 0.2, twin: 0.3, list: 0.2 } },
+];
+
 // The rooms grow while you play: how wide each level is, in screens. Swipe to look around.
 // WIDEST = how wide the picture of the room is. A narrower level shows the middle of it.
-export const WIDEST = { kitchen: 2, living: 2.5, playroom: 2.5, garden: 3, beach: 3, winter: 3 };
+export const WIDEST = { kitchen: 2, living: 2.5, playroom: 2.5, garden: 3, beach: 3, winter: 3, silvester: 3, newyear: 3 };
 export const WIDE = {
   kitchen: [1, 1, 1, 1.5, 1.5, 1.75, 1.75, 2],
   living: [1, 1.5, 1.5, 1.5, 2, 2, 2, 2.5],
@@ -26,6 +36,8 @@ export const WIDE = {
 };
 // In the corners of the widest rooms the floor begins further down: [x in the picture, where the floor begins]
 const CORNERS = { kitchen: [[0, 385], [39, 326], [180, 300], [650, 300], [746, 332], [786, 368]], living: [[0, 379], [145, 310], [852, 301], [938, 335], [982, 330]], beach: [[0, 385], [155, 301], [1014, 295], [1179, 385]] };
+// on the terrace things lie in front of the bench and the tables
+CORNERS.silvester = CORNERS.newyear = [[0, 334], [105, 346], [165, 306], [220, 292], [250, 318], [385, 320], [430, 298], [900, 296], [985, 300], [1065, 322], [1137, 312], [1179, 300]];
 // where things may lie, in points of the stage (852 high, 393 for every screen)
 function floor(room, wide) {
   const cut = (WIDEST[room] - wide) / 2 * STAGE_W;
@@ -49,6 +61,8 @@ const WALLS = {
   playroom: [[675, 186, 50], [330, 212, 52], [395, 212, 50], [620, 186, 50], [730, 186, 50], [640, 243, 44], [705, 243, 44], [820, 247, 52], [640, 281, 32], [705, 281, 32], [95, 208, 48], [880, 248, 52], [45, 208, 48], [940, 250, 52], [45, 266, 34], [103, 257, 34], [50, 304, 32], [105, 293, 32]],
   garden: [[560, 212, 52], [680, 212, 52], [450, 212, 52], [620, 212, 50], [505, 212, 50], [735, 212, 50], [535, 183, 38], [650, 183, 38], [370, 211, 52], [835, 219, 50], [310, 211, 52], [900, 147, 38], [950, 104, 36], [250, 211, 52], [965, 219, 50], [190, 211, 52], [950, 147, 38], [130, 211, 50], [1030, 219, 50], [880, 104, 36], [1000, 147, 38], [900, 219, 48], [480, 268, 34], [640, 268, 34], [560, 268, 34]],
   beach: [[575, 243, 52], [685, 243, 52], [465, 243, 52], [630, 243, 50], [520, 243, 50], [740, 91, 36], [835, 243, 52], [360, 243, 52], [790, 91, 36], [775, 243, 50], [410, 243, 50], [895, 243, 52], [300, 243, 52], [530, 177, 34], [640, 177, 34], [955, 243, 52], [240, 243, 52], [180, 243, 50], [1000, 243, 48], [120, 88, 36], [1060, 92, 36], [70, 85, 36], [1010, 94, 36], [175, 93, 36]],
+  silvester: [[750, 199, 48], [300, 219, 50], [840, 199, 48], [378, 219, 50], [545, 181, 36], [795, 199, 48], [340, 219, 50], [930, 199, 48], [262, 219, 48], [705, 199, 46], [885, 199, 48], [500, 181, 36], [1005, 220, 48], [588, 181, 34], [518, 290, 50], [1045, 221, 48], [180, 238, 44], [137, 251, 44], [1085, 221, 48], [1122, 220, 48], [90, 262, 44]],
+  newyear: [[750, 199, 48], [300, 219, 50], [840, 199, 48], [378, 219, 50], [545, 181, 36], [795, 199, 48], [340, 219, 50], [930, 199, 48], [262, 219, 48], [705, 199, 46], [885, 199, 48], [500, 181, 36], [1005, 220, 48], [588, 181, 34], [518, 290, 50], [1045, 221, 48], [180, 238, 44], [137, 251, 44], [1085, 221, 48], [1122, 220, 48], [90, 262, 44]],
   winter: [[620, 153, 40], [545, 262, 46], [715, 262, 46], [415, 230, 50], [795, 243, 50], [570, 153, 40], [670, 153, 40], [850, 243, 50], [360, 233, 50], [905, 243, 50], [305, 236, 50], [520, 153, 38], [720, 153, 38], [462, 227, 46], [240, 244, 50], [1015, 232, 52], [195, 246, 50], [1080, 232, 52], [140, 249, 50], [985, 60, 38], [1030, 60, 38], [1050, 122, 34], [85, 252, 48]],
 };
 export function placesFor(l) {
@@ -122,7 +136,20 @@ function choose(out, room, from, guests, rng) {
   out.classes = list; out.kinds = list.length;
 }
 
+const CLOCK = [646, 208, 26];                             // on the terrace: middle and radius of its face (art/tools/build_ui.py: clock)
+function special(S) {
+  const out = shape(S.id, S.things, S.hard, S.dig, S.wide);
+  out.classes = S.kinds.split(' '); out.kinds = out.classes.length;
+  out.counts = [2, Math.ceil(S.things / out.kinds * 1.7)];
+  out.rules.mix = { ...S.mix }; out.rules.need = [2, 4];
+  const cut = (WIDEST[S.id] - S.wide) / 2 * STAGE_W;
+  return Object.assign(out, { id: S.id + '-1', room: S.id, n: 1, special: true, title: TITLES[S.id][0], seed: `marmalade/${S.id}/${S.seed}`, cat: false, blankets: S.blankets || 0, night: false, quiz: !!S.quiz, late: S.late,
+    clock: [CLOCK[0] - cut, CLOCK[1], CLOCK[2]], hours: S.hours });
+}
+
 export function level(room, n) {
+  const party = PARTY.find((x) => x.id === room);
+  if (party) return special(party);
   const r = ROOMS.findIndex((x) => x.id === room), R = ROOMS[r];
   const things = Math.round(lerp(R.start, R.end, CLIMB[n - 1]));
   const hard = Math.min(1, r * 0.11 + CLIMB[n - 1] * 0.42 + (r > 0 ? 0.08 : 0));
@@ -149,7 +176,7 @@ export function level(room, n) {
 const PAIRS = 'glasses-sunglasses mitten-ovenglove donut-swimring candle-lantern sunhat-woolhat basket-bucket milk-bottle basket-logbasket stool-ladder shoppingbag-sack suitcase-coolbox flowerpot-firtree'.split(' ').map((p) => p.split('-'));
 const alike = (k, list) => PAIRS.some(([a, b]) => (k === a && list.includes(b)) || (k === b && list.includes(a)));
 
-export const allLevels = () => ROOMS.flatMap((r) => Array.from({ length: LEVELS }, (_, i) => level(r.id, i + 1)));
+export const allLevels = () => ROOMS.flatMap((r) => Array.from({ length: LEVELS }, (_, i) => level(r.id, i + 1))).concat(PARTY.map((x) => level(x.id, 1)));
 
 // One new mess every day, the same for everybody. Every weekday has its own flavour.
 const WEEK = [

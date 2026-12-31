@@ -1,6 +1,6 @@
 // Made by tools_make_sw.py from sw.template.js. Do not edit sw.js by hand.
 // Keeps the game on the phone, so it opens at once and works without internet.
-const VERSION = '22cce820b4';
+const VERSION = '0297833b79';
 const CODE_CACHE = `marmalade-code-${VERSION}`;
 const MEDIA_CACHE = 'marmalade-media';
 const CODE = [
@@ -12,10 +12,13 @@ const CODE = [
  "./js/audio.js",
  "./js/catalog.js",
  "./js/engine.js",
+ "./js/fireworks.js",
  "./js/levels.js",
  "./js/link.js",
  "./js/main.js",
  "./js/scene.js",
+ "./js/show.js",
+ "./js/silvester.js",
  "./js/store.js",
  "./js/story.js",
  "./js/version.js"
@@ -27,12 +30,14 @@ const MEDIA = {
  "./assets/atlas/extras_s.webp": "13fad22e",
  "./assets/atlas/garden.webp": "473484df",
  "./assets/atlas/garden_s.webp": "404e6410",
- "./assets/atlas/keep.webp": "529d2b1a",
- "./assets/atlas/keep_s.webp": "2ad0134a",
+ "./assets/atlas/keep.webp": "e3f7227e",
+ "./assets/atlas/keep_s.webp": "af0a40ea",
  "./assets/atlas/kitchen.webp": "5d9d4b18",
  "./assets/atlas/kitchen_s.webp": "899979f1",
  "./assets/atlas/living.webp": "b6fd494a",
  "./assets/atlas/living_s.webp": "2ba8e2d9",
+ "./assets/atlas/party.webp": "4ce65174",
+ "./assets/atlas/party_s.webp": "3fd4354d",
  "./assets/atlas/playroom.webp": "73f50526",
  "./assets/atlas/playroom_s.webp": "da2da44d",
  "./assets/atlas/winter.webp": "5e8bd459",
@@ -45,6 +50,8 @@ const MEDIA = {
  "./assets/cat/fit-crown.webp": "22bdb590",
  "./assets/cat/fit-flowers.webp": "725c6951",
  "./assets/cat/fit-king.webp": "ee68eca2",
+ "./assets/cat/fit-lucky.webp": "62bb11ee",
+ "./assets/cat/fit-party.webp": "1cc765bb",
  "./assets/cat/fit-reader.webp": "732657b1",
  "./assets/cat/fit-sailor.webp": "a838e564",
  "./assets/cat/fit-scarf.webp": "8788fedb",
@@ -52,17 +59,20 @@ const MEDIA = {
  "./assets/cat/fit-straw.webp": "77ecb435",
  "./assets/cat/fit-wizard.webp": "b9f7ba7c",
  "./assets/cat/happy.webp": "d5f45b47",
+ "./assets/cat/morning.webp": "19a6714e",
  "./assets/cat/peek.webp": "4e453c3b",
  "./assets/cat/point.webp": "aa1bf78e",
  "./assets/cat/push.webp": "da858d88",
  "./assets/cat/shock.webp": "dc7d6bcc",
  "./assets/cat/sit.webp": "a1980ed6",
+ "./assets/cat/sky.webp": "be74181c",
  "./assets/cat/sleep.webp": "05f784d7",
  "./assets/cat/sleep_b.webp": "14a7759c",
  "./assets/cat/sleep_c.webp": "3f1fe761",
  "./assets/cat/stretch.webp": "20d4024b",
  "./assets/cat/sweep.webp": "8ad376ee",
  "./assets/cat/thief.webp": "29505d51",
+ "./assets/cat/toast.webp": "4be1f7a6",
  "./assets/cat/walk.webp": "f3523158",
  "./assets/cat/wash.webp": "3a5d45b6",
  "./assets/icons/icon-180.png": "a1375802",
@@ -79,6 +89,8 @@ const MEDIA = {
  "./assets/rooms/garden_wide.webp": "e8f8b7bf",
  "./assets/rooms/garden_wide_small.webp": "39217ec8",
  "./assets/rooms/home.webp": "24295965",
+ "./assets/rooms/home_newyear.webp": "d0c70f07",
+ "./assets/rooms/home_silvester.webp": "3044db13",
  "./assets/rooms/home_small.webp": "71bf75b3",
  "./assets/rooms/kitchen.webp": "694e531f",
  "./assets/rooms/kitchen_small.webp": "4e7150f3",
@@ -88,10 +100,15 @@ const MEDIA = {
  "./assets/rooms/living_small.webp": "43350eb9",
  "./assets/rooms/living_wide.webp": "87bb3d5f",
  "./assets/rooms/living_wide_small.webp": "992e4d6c",
+ "./assets/rooms/newyear_wide.webp": "b99ecee6",
+ "./assets/rooms/newyear_wide_small.webp": "7a5b7872",
  "./assets/rooms/playroom.webp": "6a516261",
  "./assets/rooms/playroom_small.webp": "74e4a1a7",
  "./assets/rooms/playroom_wide.webp": "9bce0348",
  "./assets/rooms/playroom_wide_small.webp": "bf48e2ff",
+ "./assets/rooms/show.webp": "3fd3ec5a",
+ "./assets/rooms/silvester_wide.webp": "2726bcbf",
+ "./assets/rooms/silvester_wide_small.webp": "48d8bcf4",
  "./assets/rooms/winter.webp": "eef034e3",
  "./assets/rooms/winter_small.webp": "7cfc5d27",
  "./assets/rooms/winter_wide.webp": "fc4c096f",
@@ -103,9 +120,13 @@ const MEDIA = {
  "./assets/ui/crate.webp": "b20bfe28",
  "./assets/ui/cup.webp": "bb78311a",
  "./assets/ui/fish.webp": "ce4a6f41",
+ "./assets/ui/flame.webp": "0e2f031b",
+ "./assets/ui/happy.webp": "f0197617",
+ "./assets/ui/ladle.webp": "5dda074b",
  "./assets/ui/letter.webp": "ac41db0e",
  "./assets/ui/logo.webp": "ecc9bcc9",
- "./assets/ui/shelf.webp": "f667c3f1"
+ "./assets/ui/shelf.webp": "f667c3f1",
+ "./assets/ui/water.webp": "a2f48254"
 };
 
 const abs = (p) => new URL(p, self.location).href;

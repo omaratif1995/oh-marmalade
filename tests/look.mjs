@@ -3,10 +3,11 @@
 // Steps, separated by ";;":
 //   home | level <room-n> [seconds] | screen <function> [arg] | wait <ms> | js <code> | shot <name>
 //   auto <moves>       a careful player makes some moves            finish [seconds]   ... plays until the stars appear
-//   until <js>         ... plays until the expression is true
+//   until <js>         ... plays until the expression is true       almost <things>    tidies up at once until only so many things are left
 //   careless <moves>   taps things nobody asked for                 pinch [out]        zooms in (or out) with two fingers
 //   swipe <left|right> [times]      looks around in a wide room     smooth [slower]    swipes about and measures the pictures per second
 //   edge <left|right> [ms]          in the dark: carries the light to the edge of the screen and holds it there
+//   tap <css>          touches a button                              at <x>,<y>         touches this point of the screen
 //   size <w>x<h>x<dpr>[+top+bottom]   another phone                 reload             closes the game and opens it again
 // OUT = folder for the pictures, SAVE = a saved game (JSON), PACE = ms between touches
 import fs from 'node:fs';
@@ -113,6 +114,8 @@ export default async function run(page) {
     }
     if (what === 'screen') await page.evaluate(([f, a]) => { om[f](a); }, rest);
     if (what === 'wait') await page.waitForTimeout(Number(rest[0]));
+    if (what === 'tap') { const q = rest.join(' '); await page.waitForSelector(q, { timeout: 20000 }); const p = await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q); await touch(p[0], p[1]); await page.waitForTimeout(350); }
+    if (what === 'at') { const [x, y] = rest[0].split(',').map(Number); await touch(x, y); }
     if (what === 'js') log.push(await page.evaluate(rest.join(' ')));
     if (what === 'size') { const [a, top, bottom] = rest[0].split('+'); const [w, h, d] = a.split('x').map(Number); await phone(w, h, d, Number(top || 0), Number(bottom || 0)); await page.waitForTimeout(500); }
     if (what === 'auto') for (let k = 0; k < Number(rest[0]); k++) { const s = await move(); await page.waitForTimeout(['busy', 'waiting'].includes(s) ? 400 : pace); }
@@ -121,6 +124,14 @@ export default async function run(page) {
       if (i >= 0) { await bring(i); const at = await spot(i); if (at) await touch(at[0], at[1]); }
       await page.waitForTimeout(pace);
     }
+    if (what === 'almost') await page.evaluate(async (few) => {
+      const g = om.game, done = [];
+      g.openAll();
+      for (let n = 0; g.left() > few && n < 4000; n++) { const a = g.advice(); if (a.type === 'back') g.putBack(a.i); else { const r = g.tap(a.i); if (r.full && r.type === 'box') done.push(g.things[a.i].sprite); } g.openAll(); }
+      om.run.placed = [...new Set(done)].slice(0, om.run.places.length);
+      window.dispatchEvent(new Event('pagehide'));                          // the game saves itself
+      await om.play(om.level(om.lvl.room, om.lvl.n), om.save.resume);
+    }, Number(rest[0]));
     if (what === 'until') {                                             // play on until something is true, then stop at once
       const t0 = Date.now(); let last = 0;
       while (Date.now() - t0 < 60000 && !(await page.evaluate(rest.join(' ')))) { if (Date.now() - last > pace) { await move(); last = Date.now(); } await page.waitForTimeout(40); }

@@ -57,7 +57,7 @@ export class Scene {
     this.off = new Map();                    // small movements of single things: { x, y, rot, scale, glow }
     this.hidden = new Set();                 // things that are flying and not drawn in the pile
     this.decor = [];                         // things that are back in their place: { sprite, x, y, size, pop }
-    this.dim = 0; this.game = null; this.room = null; this.bgTop = -60;
+    this.dim = 0; this.clock = null; this.game = null; this.room = null; this.bgTop = -60;
     this.dirty = true; this.running = false;
     this.layout();
   }
@@ -246,6 +246,7 @@ export class Scene {
       c.setTransform(k, 0, 0, k, X, Y);
       c.imageSmoothingQuality = 'high';
       c.drawImage(im, left, top, full, h);
+      if (this.clock) this.hands(c, this.clock);
       for (const d of this.decor) this.standing(c, d, k, X, Y);
       c.setTransform(k, 0, 0, k, X, Y);
       if (this.dim > 0.004) { c.fillStyle = `rgba(38,26,54,${this.dim})`; c.fillRect(left - 100, top - 600, full + 200, h + 600); }
@@ -258,6 +259,15 @@ export class Scene {
       if (x < -110 * k || x > this.back.width + 110 * k) continue;               // not on the screen
       this.thing(c, t, o, k, X, Y, this.flat ? 0 : (1 - this.lit[i]) * SHADE);
     }
+  }
+
+  // the hands of the clock on the terrace. at = [x, y, radius], min = minutes since midnight
+  hands(c, { at: [x, y, r], min }) {
+    c.save();
+    c.translate(x, y); c.lineCap = 'round';
+    for (const [turn, long, thick] of [[min / 720, 0.5, 0.13], [min / 60, 0.76, 0.09]]) { c.save(); c.rotate(turn % 1 * Math.PI * 2); c.strokeStyle = '#4a2612'; c.lineWidth = r * thick; c.beginPath(); c.moveTo(0, r * 0.12); c.lineTo(0, -r * long); c.stroke(); c.restore(); }
+    c.fillStyle = '#e5533d'; c.beginPath(); c.arc(0, 0, r * 0.1, 0, 7); c.fill();
+    c.restore();
   }
 
   standing(c, d, k, X, Y) {

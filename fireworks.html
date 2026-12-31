@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Greeting links point here, so that the message shows a preview of its own. The page goes straight on to the game. -->
+  <title>Somebody sent you fireworks</title>
+  <meta name="description" content="Turn the sound on and light the fuse.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#060a2c">
+  <meta property="og:title" content="Somebody sent you fireworks">
+  <meta property="og:description" content="Turn the sound on and light the fuse.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://omaratif1995.github.io/oh-marmalade/assets/icons/fireworks_share.jpg">
+  <style>html { background: #060a2c; color: #fff6e3; font: 700 18px/1.5 system-ui, sans-serif; } body { display: grid; place-items: center; min-height: 90vh; } a { color: #ffd96a; }</style>
+</head>
+<body>
+  <p><a id="go" href="./">Open the fireworks</a></p>
+  <script>
+    document.getElementById('go').href = './' + location.hash;
+    location.replace('./' + location.hash);
+  </script>
+</body>
+</html>

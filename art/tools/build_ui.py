@@ -1,6 +1,6 @@
 """Rooms, cat pictures, keepsakes, boxes, logo and icons for the game.
 
-  <ComfyUI python> -s art/tools/build_ui.py [rooms] [wide] [cat] [extras] [ui] [logo] [icons]      (no words = everything)
+  <ComfyUI python> -s art/tools/build_ui.py [rooms] [wide] [cat] [extras] [ui] [logo] [icons] [silvester]      (no words = everything)
 """
 import json, math, os, sys
 import numpy as np
@@ -98,12 +98,44 @@ WIDE = {
     "garden": ["wide_garden", 3, 1.72, [(0, 658), (2048, 658)]],
     "beach": ["wide_beach", 3, 1.70, [(0, 748), (285, 594), (770, 593), (1280, 593), (1745, 580), (2048, 750)]],
     "winter": ["wide_winter", 3, 1.72, [(0, 656), (105, 640), (1335, 640), (1720, 648), (2048, 652)]],
+    "silvester": ["wide_silvester_clock", 3, 1.72, [(0, 684), (210, 684), (430, 640), (690, 640), (1010, 626), (1250, 612), (1450, 612), (1690, 646), (2048, 646)], 22],
+    "newyear": ["wide_newyear_clock", 3, 1.72, [(0, 696), (210, 696), (430, 652), (690, 652), (1010, 638), (1250, 624), (1450, 624), (1690, 658), (2048, 658)], 29],
 }
+CLOCK = (1120, 594, 208)        # the street clock on the terrace: its foot in the picture (x, y) and how high it is
+
+
+def clock():
+    """Puts the old street clock on the terrace, in the night and in the morning. The game draws its hands (js/levels.js: clock)."""
+    c = cutout("ui_clock")
+    # a shorter pole: on a phone with a notch the boxes and the shelf hide everything that is higher
+    foot = b.scale(c[700:930], c.shape[1], 130)
+    c = Image.fromarray(np.vstack([c[:525], c[695:700], foot, c[930:]]))
+    x, y, high = CLOCK
+    c = Image.fromarray(b.scale(np.asarray(c), round(c.width * high / c.height), high))
+    for name in ("wide_silvester", "wide_newyear"):
+        if not os.path.exists(raw(name)):
+            print(name, "not drawn yet")
+            continue
+        im = Image.open(raw(name)).convert("RGBA")
+        shade = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(shade).ellipse((x - 46, y - 12, x + 60, y + 12), fill=(70, 36, 10, 120))
+        im.alpha_composite(shade.filter(ImageFilter.GaussianBlur(6)))
+        im.alpha_composite(c, (x - c.width // 2, y - high))
+        im.convert("RGB").save(raw(name + "_clock"))
+    a = np.asarray(c)
+    face = (a[..., 3] > 200) & (a[..., :3].min(2) > 205)                          # the empty cream face
+    lab, n = nd.label(face)
+    size = nd.sum(face, lab, range(1, n + 1))
+    cy, cx = nd.center_of_mass(lab == 1 + int(np.argmax(size)))
+    r = math.sqrt(size.max() / math.pi)
+    print("clock face in the picture: x %.0f, y %.0f, radius %.0f" % (x - c.width // 2 + cx, y - high + cy, r))
+    print("   for js/levels.js: [%d, %d, %d]" % (round((x - c.width // 2 + cx - 1024) / 1.72 + 589.5), round(300 + (y - high + cy - 601) / 1.72), round(r / 1.72)))
 LINE = 360        # how far below the top of the picture the floor begins, in screen points (the picture is 912 high)
 
 
 def wide(sharp=2.3):
-    for room, (name, screens, px, line) in WIDE.items():
+    for room, (name, screens, px, line, *more) in WIDE.items():
+        begin = LINE + (more[0] if more else 0)                               # a fifth number moves everything down a little
         if not os.path.exists(raw(name)):
             print(name, "not drawn yet")
             continue
@@ -114,7 +146,7 @@ def wide(sharp=2.3):
         edge = np.interp(xs, *np.array(line, float).T)                       # the floor line under every column, in the picture
         edge = nd.gaussian_filter1d(edge, 8 * sharp, mode="nearest")
         mid = float(np.median(edge))
-        start = LINE + (edge - mid) / px                                      # ... and on the screen
+        start = begin + (edge - mid) / px                                      # ... and on the screen
         y = (np.arange(H) + 0.5)[:, None] / sharp
         wall = edge + (y - start) * px
         t = np.clip((y - start) / (912 - start), 0, 1)
@@ -131,7 +163,7 @@ def wide(sharp=2.3):
         save(im, "rooms/%s_wide.webp" % room, 78)
         save(im.resize((760, round(760 * H / W)), Image.LANCZOS), "rooms/%s_wide_small.webp" % room, 74)
         half = 393 * screens / 2
-        pts = [(round((x - SW / 2) / px + half), round(LINE - 60 + (v - mid) / px)) for x, v in line]
+        pts = [(round((x - SW / 2) / px + half), round(begin - 60 + (v - mid) / px)) for x, v in line]
         print("   floor line in screen points:", [q for q in pts if -40 < q[0] < 2 * half + 40])
 
 
@@ -147,6 +179,7 @@ def cat():
 def extras():
     """Keepsakes, blankets and the sleeping cat go into two sheets that work like the other objects."""
     jobs = json.load(open(os.path.join(b.HERE, "keepsakes.json")))["jobs"]
+    jobs += [j for j in json.load(open(os.path.join(b.HERE, "silvester.json")))["jobs"] if j["name"].startswith("keep_")]
     path = os.path.join(OUT, "sprites.json")
     data = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {"px": b.PX, "sprites": []}
     groups = {"keep": [], "extras": []}
@@ -202,6 +235,7 @@ def extras():
             im.thumbnail((140, 140))
             check.paste(im, (k % 8 * 150 + 5, k // 8 * 150 + 5), im)
         check.save(os.path.join(RAW, "check", group + ".png"))
+    b.arrange(data)
     json.dump(data, open(path, "w", encoding="utf-8"), separators=(",", ":"))
 
 
@@ -310,6 +344,33 @@ def icons():
     im.resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, "icons", "maskable-512.png"), optimize=True)
 
 
+def silvester():
+    """Everything for New Year's Eve that is not an object or a room: the bay with the fireworks, the snowy house, the lettering, the wax."""
+    for name, out, width in (("show", "rooms/show.webp", 1080), ("home_silvester", "rooms/home_silvester.webp", 1080), ("home_newyear", "rooms/home_newyear.webp", 1080)):
+        if not os.path.exists(raw(name)):
+            print(name, "not drawn yet")
+            continue
+        im = Image.open(raw(name)).convert("RGB")
+        if name != "show":
+            im = im.crop((6, 420, im.width, im.height))                               # the same part as the normal picture of the house
+        save(im.resize((width, round(width * im.height / im.width)), Image.LANCZOS), out, 84)
+    font = r"C:\Windows\Fonts\COOPBL.TTF"
+    a = word("Happy", 230, font, ((255, 240, 190), (255, 178, 44)), [5, -4, 4, -3, 5], [0.04, 0, 0.05, 0.01, 0.04])
+    z = word("New Year!", 230, font, ((255, 240, 190), (255, 178, 44)), [-4, 4, -3, 0, 5, -4, 3, -4, 7], [0.02, 0.05, 0, 0, 0.04, 0, 0.05, 0.01, 0])
+    im = Image.new("RGBA", (max(a.width, z.width) + 20, a.height + z.height - 60), (0, 0, 0, 0))
+    im.alpha_composite(a, ((im.width - a.width) // 2, 0))
+    im.alpha_composite(z, ((im.width - z.width) // 2, a.height - 60))
+    im = im.crop(im.getbbox())
+    save(im.resize((1000, round(1000 * im.height / im.width)), Image.LANCZOS), "ui/happy.webp", 90)
+    if os.path.exists(os.path.join(RAW, "ui_wax.mask.png")):
+        four, notes = b.cut("ui_wax")
+        print(notes)
+        for name, p, size in zip(["water", "ladle", "flame"], four, (560, 400, 300)):
+            if p is not None:
+                k = size / max(p.shape[:2])
+                save(Image.fromarray(b.scale(p, round(p.shape[1] * k), round(p.shape[0] * k))), "ui/%s.webp" % name, 88)
+
+
 PHONES = [(375, 667, 2), (375, 812, 3), (390, 844, 3), (393, 852, 3), (402, 874, 3), (414, 896, 2), (414, 896, 3), (420, 912, 3), (428, 926, 3), (430, 932, 3), (440, 956, 3)]
 
 
@@ -362,7 +423,42 @@ def share():
     print("share.jpg %d KB" % (os.path.getsize(os.path.join(OUT, "icons", "share.jpg")) // 1024))
 
 
+def fireworks_share():
+    """The card that appears when somebody sends fireworks. sky_a and sky_b are real moments of the show, saved from its canvas."""
+    W, H = 1200, 630
+    im = Image.open(os.path.join(OUT, "rooms", "silvester_wide.webp")).convert("RGB")
+    k = im.width / 1179                                                              # picture points per screen point
+    im = im.crop((round(190 * k), 0, round(990 * k), round(420 * k))).resize((W, H), Image.LANCZOS)
+    big = im.resize((W * 3, H * 3), Image.LANCZOS)                                    # one minute to twelve
+    d, (cx, cy) = ImageDraw.Draw(big), ((646 - 190) * 4.5, (208 + 60) * 4.5)
+    for turn, long, thick in ((-0.5, 60, 17), (-6, 88, 12)):
+        a = math.radians(turn - 90)
+        d.line((cx, cy, cx + math.cos(a) * long, cy + math.sin(a) * long), fill=(74, 38, 18), width=thick)
+    d.ellipse((cx - 12, cy - 12, cx + 12, cy + 12), fill=(229, 83, 61))
+    im = big.resize((W, H), Image.LANCZOS)
+    p = np.asarray(im).astype(np.float32) / 255
+    for name, x, y, wide, flip in (("sky_a", -70, -120, 660, False), ("sky_b", 560, -140, 700, True)):
+        f = Image.open(raw(name)).convert("RGBA").crop((0, 150, 786, 860))
+        f = f.transpose(Image.FLIP_LEFT_RIGHT) if flip else f
+        f = np.asarray(f.resize((wide, round(710 * wide / 786)), Image.LANCZOS)).astype(np.float32) / 255
+        f = f[..., :3] * f[..., 3:]
+        y0, x0 = max(0, y), max(0, x)
+        part = f[y0 - y:, x0 - x:][:H - y0, :W - x0]
+        fade = np.clip((250 - np.arange(part.shape[0]))[:, None, None] / 60, 0, 1)      # nothing in front of the terrace
+        q = p[y0:y0 + part.shape[0], x0:x0 + part.shape[1]]
+        q[:] = 1 - (1 - q) * (1 - (part * fade).clip(0, 1))
+    im = Image.fromarray((p.clip(0, 1) * 255).round().astype(np.uint8)).convert("RGBA")
+    c = Image.open(os.path.join(OUT, "cat", "toast.webp")).convert("RGBA")
+    c = c.resize((round(c.width * 430 / c.height), 430), Image.LANCZOS)
+    im.alpha_composite(c, (820, 180))
+    h = Image.open(os.path.join(OUT, "ui", "happy.webp")).convert("RGBA")
+    h = h.resize((720, round(720 * h.height / h.width)), Image.LANCZOS)
+    im.alpha_composite(h, (54, 330))
+    im.convert("RGB").save(os.path.join(OUT, "icons", "fireworks_share.jpg"), quality=86, optimize=True)
+    print("fireworks_share.jpg %d KB" % (os.path.getsize(os.path.join(OUT, "icons", "fireworks_share.jpg")) // 1024))
+
+
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["rooms", "wide", "cat", "extras", "ui", "logo", "icons", "splash", "share"]
+    what = sys.argv[1:] or ["rooms", "clock", "wide", "cat", "extras", "ui", "logo", "icons", "splash", "share", "silvester", "fireworks_share"]
     for w in what:
         globals()[w]()

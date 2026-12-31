@@ -4,7 +4,7 @@ const KEY = 'marmalade1';
 const blank = () => ({
   v: 1, stars: {}, best: {}, tries: {}, keep: [], outfit: 'plain', newOutfits: [], seen: {},
   sound: true, music: true, nudge: true, daily: { last: '', streak: 0, best: 0, log: {} }, resume: null, played: 0,
-  treats: 3, fed: 0, letter: null, from: '',
+  treats: 3, fed: 0, letter: null, from: '', parked: null, party: null, card: null,
 });
 
 function read() {

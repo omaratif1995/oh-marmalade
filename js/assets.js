@@ -41,7 +41,7 @@ export function tidyMemory(rooms) {
   const wanted = new Set([...rooms, 'extras', 'keep'].flatMap((r) => [`atlas/${r}.webp`, `atlas/${r}_s.webp`]));
   for (const name of Object.keys(pics)) if (name.startsWith('atlas/') && !wanted.has(name)) drop(name);
 }
-export function onlyRoom(room) { for (const name of Object.keys(pics)) if (name.startsWith('rooms/') && name !== room && name !== 'rooms/home.webp') drop(name); }
+export function onlyRoom(room) { for (const name of Object.keys(pics)) if (name.startsWith('rooms/') && name !== room && !name.startsWith('rooms/home') && name !== 'rooms/show.webp') drop(name); }
 
 // Draw one thing in the middle of a small canvas. look: 'full' | 'shadow'
 export function icon(canvas, sprite, size, look = 'full', tone = '#4a2a16') {

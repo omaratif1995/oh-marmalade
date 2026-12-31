@@ -210,7 +210,7 @@ img { display: block; -webkit-user-drag: none; pointer-events: none; }
 .letter { background: #fffaf0; background-image: linear-gradient(rgba(63, 158, 143, .16) .1rem, transparent .1rem); background-size: 100% 3rem; background-position: 0 1.600rem; text-align: left; font-family: var(--hand); font-size: 1.900rem; line-height: 3rem; }
 .letter .sign { text-align: right; } .letter .btn { font-family: var(--round); }
 .win { background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; }
-.win .cat { height: 19rem; margin: 0 auto -1.700rem; animation: jump .8s ease-in-out infinite; transform-origin: 50% 100%; } .win .cat img { height: 100%; margin: 0 auto; }
+.win .cat { height: 19rem; margin: 0 auto -1.700rem; animation: jump .8s ease-in-out infinite; transform-origin: 50% 100%; } .win .cat img { height: 100%; margin: 0 auto; } .win.full .cat { height: 12.500rem; }
 @keyframes jump { 0%, 100% { transform: scale(1.03, .97); } 40% { transform: translateY(-1.200rem) scale(.98, 1.03); } }
 .win .body { background: var(--cream); border: .3rem solid var(--ink); border-radius: 2.600rem; box-shadow: 0 .6rem 0 var(--ink); padding: 2.200rem 1.800rem 1.800rem; }
 .goals { display: grid; gap: .7rem; margin: 1.300rem 0 .4rem; text-align: left; }
@@ -232,6 +232,42 @@ img { display: block; -webkit-user-drag: none; pointer-events: none; }
 .switch.on i { background: var(--green); } .switch.on i::after { transform: translateX(2.200rem); }
 .steps { text-align: left; display: grid; gap: .9rem; margin: 1.200rem 0; font-weight: 700; line-height: 1.300; } .steps li { list-style: none; display: flex; gap: 1rem; align-items: center; } .steps b { flex: none; width: 2.800rem; height: 2.800rem; line-height: 2.400rem; border-radius: 50%; background: var(--teal); border: .2rem solid var(--ink); color: #fff; text-align: center; }
 .fine { font-size: 1.200rem; opacity: .75; margin-top: 1.200rem; line-height: 1.400; font-weight: 600; }
+
+/* ---------- New Year's Eve: the bay, the fireworks and their picture on the water. The stage stands on the bottom edge: 85.2rem is its top ---------- */
+#show { background: #060a2c; overflow: hidden; z-index: 46; }
+#show .bay { position: absolute; left: 0; right: 0; bottom: 0; height: 91.200rem; background: url(../assets/rooms/show.webp) center bottom / 100% auto no-repeat; }
+#show canvas { position: absolute; left: 0; } #show .sky { top: 0; width: 100%; height: 100%; touch-action: none; }
+/* the houses on both shores do not get wet */
+#show .water { bottom: 12.500rem; width: 100%; height: 31.100rem; transform: scaleY(-1); opacity: .46; clip-path: polygon(0 0, 100% 0, 100% 73%, 78% 78%, 66% 84%, 66% 100%, 36% 100%, 36% 84%, 24% 78%, 0 72%); }
+#show .watcher { position: absolute; left: 50%; bottom: 9.700rem; width: 13.400rem; margin-left: -6.100rem; transform-origin: 50% 100%; animation: breathe 3.200s ease-in-out infinite; } #show .watcher img { width: 100%; } #show .watcher:active img { transform: scale(1.04, .97); }
+#show .dial { position: absolute; left: 50%; top: calc(var(--safe-top) + 6rem); width: 16.800rem; margin-left: -8.400rem; transition: transform .35s, opacity .35s; filter: drop-shadow(0 .6rem 1.200rem rgba(0, 0, 0, .5)); pointer-events: none; } #show .dial.off { transform: scale(1.700); opacity: 0; }
+#show .count { position: absolute; left: 0; right: 0; top: calc(var(--safe-top) + 23.500rem); text-align: center; pointer-events: none; }
+#show .count b { display: inline-block; font-size: 13rem; line-height: 1; font-weight: 900; color: #ffd96a; -webkit-text-stroke: 1.200rem var(--ink); paint-order: stroke fill; animation: number 1s cubic-bezier(.2, 1.200, .4, 1) forwards; } #show .count b.last { font-size: 16rem; color: #fff; }
+@keyframes number { 0% { transform: scale(2.200); opacity: 0; } 22% { transform: scale(1); opacity: 1; } 78% { transform: scale(1); opacity: 1; } 100% { transform: scale(.7); opacity: 0; } }
+#show .happy { position: absolute; left: 6%; width: 88%; top: calc(var(--safe-top) + 4.500rem); transition: transform .7s cubic-bezier(.3, 1.500, .5, 1), opacity .3s; } #show .happy.off { transform: scale(.2) rotate(-8deg); opacity: 0; }
+#show .line { position: absolute; left: 2.600rem; right: 2.600rem; bottom: 30.500rem; text-align: center; color: #fff6e3; font-size: 1.700rem; font-weight: 800; line-height: 1.350; text-shadow: 0 .1rem .3rem #060a2c, 0 0 1.200rem #060a2c, 0 0 2.400rem #060a2c; transition: opacity .8s; pointer-events: none; } #show .line.off { opacity: 0; }
+#show .btn.on { position: absolute; left: 2rem; right: 2rem; bottom: calc(var(--safe-bottom) + 1.500rem); transition: transform .4s cubic-bezier(.3, 1.300, .5, 1), opacity .3s; } #show .btn.on.off { transform: translateY(12rem); opacity: 0; pointer-events: none; }
+.veil.clear { background: none; place-items: end center; padding-bottom: calc(var(--safe-bottom) + 1.500rem); }
+.veil.clear .card { max-height: 60%; } .veil.clear .omen { max-height: none; overflow: visible; padding-top: 1.200rem; }
+
+/* the party on the first page and what is in it */
+#home .event { position: absolute; left: 1.600rem; right: 1.600rem; top: calc(var(--safe-top) + 18.600rem); height: 8.600rem; border-radius: 2rem; border: .28rem solid var(--ink); box-shadow: 0 .45rem 0 var(--ink); background: linear-gradient(115deg, #2a2f86, #6b3fa0 62%, #b04a8f); color: #fff; text-align: left; padding: 0 1.200rem 0 10.200rem; transition: transform .09s; } #home .event:active { transform: translateY(.3rem); }
+#home .event img { position: absolute; left: .8rem; bottom: 0; height: 10.600rem; } #home .event b { display: block; font-size: 1.900rem; line-height: 1.150; font-weight: 900; } #home .event small { display: block; font-size: 1.300rem; font-weight: 700; opacity: .95; margin-bottom: .2rem; font-variant-numeric: tabular-nums; }
+#home .event .dot { right: -.4rem; top: -.8rem; font-size: 1.200rem; }
+#home.party { background-color: #aab6d8; } #home.party .mail { top: calc(var(--safe-top) + 30.500rem); } #home.party .cat img { height: auto; }
+#home .sparks { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.room.event2 { background-position: center 40%; }
+.wish { display: grid; gap: .2rem; margin: 1.800rem 0 .6rem; } .wish .btn { width: 100%; margin-top: 1rem; }
+.luck { display: flex; gap: 1.200rem; align-items: center; background: #fffdf6; border: .2rem solid var(--ink); border-radius: 1.200rem; padding: 1rem 1.300rem 1rem 1rem; margin-top: 1.200rem; box-shadow: 0 .3rem 0 rgba(74, 38, 18, .55); } .luck canvas { flex: none; width: 6.400rem; height: 6.400rem; } .luck p { font-family: var(--hand); font-size: 1.420rem; line-height: 1.300; margin-top: .3rem; }
+.pour { position: relative; height: 21rem; margin: -.4rem 0 .6rem; }
+.pour .bowl { position: absolute; left: 50%; bottom: 0; width: 23rem; margin-left: -11.500rem; } .pour .flame { position: absolute; left: .4rem; bottom: .6rem; height: 7.500rem; animation: breathe 1.100s ease-in-out infinite; transform-origin: 50% 100%; }
+.pour .ladle { position: absolute; left: 50%; top: 0; width: 12rem; margin-left: 1.200rem; transform-origin: 20% 60%; transition: transform .5s cubic-bezier(.3, 1.100, .5, 1), opacity .5s; }
+.pour .stream { position: absolute; left: 50%; top: 6.400rem; width: .9rem; height: 0; margin-left: -.2rem; border-radius: 1rem; background: linear-gradient(90deg, #8e9ab5, #f4f8ff 45%, #a9b4cc); } .pour canvas { position: absolute; left: 50%; top: 2.600rem; width: 13rem; height: 13rem; margin-left: -6.500rem; opacity: 0; }
+.pour.go .ladle { transform: translate(-2.400rem, -2.200rem) rotate(-34deg); } .pour.go .stream { animation: stream 1.500s .35s forwards; }
+@keyframes stream { 0% { height: 0; } 16% { height: 3.900rem; opacity: 1; } 80% { height: 3.900rem; top: 6.400rem; opacity: 1; } 100% { height: .8rem; top: 9.500rem; opacity: 0; } }
+.pour.done .ladle { opacity: 0; transform: translate(4rem, -4rem) rotate(-34deg); } .pour.done canvas { animation: cast 1.500s cubic-bezier(.2, 1.100, .4, 1) forwards, bobbing 3s 1.500s ease-in-out infinite; }
+@keyframes cast { 0% { transform: translateY(5rem) scale(.25) rotate(-50deg); opacity: 0; } 30% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes bobbing { 50% { transform: translateY(-.5rem) rotate(3deg); } }
 
 #wait { position: absolute; inset: 0; z-index: 90; background: #f3c9a0; display: grid; place-content: center; justify-items: center; gap: 1.400rem; font-weight: 800; font-size: 1.700rem; transition: opacity .4s, visibility .4s; } #wait.away { opacity: 0; } #wait img { width: 11rem; border-radius: 2.600rem; animation: breathe 1.600s ease-in-out infinite; }
 #news { position: fixed; z-index: 99; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + 1.200rem); background: var(--ink); color: #fff; border-radius: 2rem; padding: .8rem .8rem .8rem 1.800rem; display: flex; gap: 1.200rem; align-items: center; font-weight: 700; font-size: 1.500rem; white-space: nowrap; } #news button { background: var(--orange); border-radius: 1.400rem; padding: .8rem 1.500rem; font-weight: 900; color: #fff; }

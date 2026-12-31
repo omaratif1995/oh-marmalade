@@ -168,6 +168,12 @@ def pack(sizes, width):
     return pos, y + row
 
 
+def arrange(data):
+    """Saved games know a picture by its number. So the old ones keep their places, and what came with the party stands at the end."""
+    order = {k[0]: i + (2000 if name == "party" else 0) for i, (name, k) in enumerate((name, k) for name, r in ROOMS.items() for k in r)}
+    data["sprites"].sort(key=lambda q: (3000 if q["c"].startswith("s_") else order.get(q["c"], 1000), q["c"], q["v"]))
+
+
 def main():
     only = sys.argv[1].split(",") if len(sys.argv) > 1 else list(ROOMS)
     path = os.path.join(ROOT, "assets", "sprites.json")
@@ -233,8 +239,7 @@ def main():
         check.save(os.path.join(RAW, "check", room + ".png"))
         kb = os.path.getsize(os.path.join(ROOT, "assets", "atlas", room + ".webp")) // 1024
         print("%s: %d pictures, sheet 2048x%d, %d KB. %s" % (room, len(items), height, kb, "; ".join(notes) or "all fine"))
-    order = {k[0]: i for i, k in enumerate(k for r in ROOMS.values() for k in r)}
-    data["sprites"].sort(key=lambda q: (order.get(q["c"], 1000), q["c"], q["v"]))
+    arrange(data)
     json.dump(data, open(path, "w", encoding="utf-8"), separators=(",", ":"))
     print("sprites.json %d KB, %d pictures" % (os.path.getsize(path) // 1024, len(data["sprites"])))
 

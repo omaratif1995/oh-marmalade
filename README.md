@@ -33,6 +33,15 @@ own kind of mess, from Riddle Monday to Big Sunday. Fish biscuits earned in the 
 **A letter inside the game:** Settings, *Hide a letter for someone*, makes a link that carries a personal letter. It appears after the
 first level. The letter is only inside the link, behind the "#": it is never uploaded.
 
+**Silvester.** From 27 December to 6 January the house stands in the snow, and there is a party. The first level is New Year's Eve on
+the terrace: the clock runs while you tidy up, and when the terrace is clean it is midnight. Then come a countdown and fireworks over the
+bay. A tap sends up a rocket, a moving finger draws with light. After that you pour silver into cold water and read what the new year
+brings. The second level, the morning after, opens on New Year's Day. When the game is open at the real midnight, it counts down by itself.
+The party stays in the list of rooms all year.
+
+**Fireworks to send:** on the page of the party, *Send fireworks to somebody* makes a link with a countdown, fireworks and your own words.
+Like the letter, the words are only inside the link.
+
 ## Fair play
 
 Many games of this kind ask for things that lie hidden at the bottom of the pile, so the shelf fills up and an advert is the only way
@@ -50,9 +59,10 @@ out. This one makes three promises:
 |---|---|
 | `js/engine.js` | the rules: the pile, the boxes, the fair dealer. No page needed |
 | `js/levels.js` | rooms, how wide and how full every level is, difficulty, daily mess |
-| `js/catalog.js` | names, groups and riddles of the 114 kinds of objects |
+| `js/catalog.js` | names, groups and riddles of the 136 kinds of objects |
 | `js/story.js` | keepsakes, titles, outfits, tricks |
-| `js/link.js` | the letter, and the stars that travel along when an iPhone adds the game to its home screen |
+| `js/silvester.js`, `js/show.js`, `js/fireworks.js` | the party: its calendar and texts, the countdown over the bay, the fireworks |
+| `js/link.js`, `fireworks.html` | the letter, the greeting (with its own preview), and the stars that travel along when an iPhone adds the game to its home screen |
 | `js/scene.js`, `js/main.js`, `js/audio.js` | drawing, game flow, sound (all of it made live from notes) |
 | `art/` | how the pictures are made, see `art/README.md` |
 | `tests/` | fairness test, local server, iPhone pictures |

@@ -1,4 +1,4 @@
-"""Every object in the game: 114 kinds in six rooms, four designs each. One picture per kind is made from this list.
+"""Every object in the game: 114 kinds in six rooms and 22 for Silvester, four designs each. One picture per kind is made from this list.
 
 (id, what the picture shows, four designs, size of the longest side on the screen in points)
 """
@@ -141,9 +141,36 @@ WINTER = [
     ("logbasket", "big round baskets full of cut firewood logs", "a brown wicker basket with firewood; a red metal bucket with firewood; a dark grey metal bucket with firewood; a white wicker basket with firewood", 118),
 ]
 
+# Silvester and New Year's Day. Everything on their two levels is new, only a few winter things come to visit.
+PARTY = [
+    ("partyhat", "cone shaped paper party hats with a fluffy pompom on the tip", "a red party hat with white dots; a blue party hat with yellow stars; a yellow party hat with orange stripes; a green party hat with a pink pompom", 70),
+    ("bubbly", "champagne bottles standing upright, with a cork and golden foil around the neck, and a plain label with one golden star", "a dark green champagne bottle; a pink champagne bottle; a blue champagne bottle; a golden champagne bottle", 98),
+    ("flute", "tall champagne glasses full of sparkling bubbles", "a glass with golden yellow champagne; a glass with pink champagne and a strawberry on the rim; a glass with a blue drink and a slice of lemon on the rim; a glass with a green drink and a mint leaf", 74),
+    ("blower", "party blowers: a small plastic mouthpiece with a long curled up striped paper tongue", "a red and white striped party blower; a blue and yellow striped party blower; a green and white striped party blower; a purple and pink striped party blower", 64),
+    ("popper", "party poppers: a cone shaped cardboard tube lying diagonally, with curly colourful paper streamers coming out of its open end", "a red party popper with white dots; a blue party popper with stars; a yellow party popper with stripes; a green party popper with dots", 76),
+    ("sparkler", "burning sparklers: one thick straight dark metal stick held diagonally, with one big round bright star shaped burst of glowing sparks at the upper end", "a sparkler with golden yellow sparks; a sparkler with red sparks; a sparkler with blue sparks; a sparkler with green sparks", 80),
+    ("skyrocket", "small paper firework rockets, each with a pointed cone tip, a round cardboard tube and one long thin wooden stick below, standing diagonally", "a red firework rocket with yellow stars; a blue firework rocket with white stripes; a green firework rocket with golden stars; a purple firework rocket with pink stripes", 92),
+    ("luckypig", "cute smiling little pigs, standing", "a pink pig with a green four-leaf clover in its mouth; a pink pig with a small black top hat; a shiny golden pig; a pink pig with a big red bow around the neck", 64),
+    ("clover", "lucky four-leaf clovers in small flower pots: one short green stem with exactly four big green heart shaped leaves that form a cross, one leaf up, one leaf down, one leaf left, one leaf right", "a green four-leaf clover in a red pot; a green four-leaf clover in a blue pot; a green four-leaf clover in a yellow pot; a green four-leaf clover in a purple pot", 66),
+    ("horseshoe", "lucky iron horseshoes in the shape of the capital letter U, standing upright, the two ends point up and there is a wide gap between them at the top, with small dark nail holes and a small ribbon bow at the bottom of the U", "a golden U shaped horseshoe with a red bow; a silver U shaped horseshoe with a blue bow; a copper brown U shaped horseshoe with a green bow; a red U shaped horseshoe with a golden bow", 62),
+    ("ladybird", "cute smiling ladybirds with round spotted wings", "a red ladybird with black dots; a yellow ladybird with black dots; an orange ladybird with black dots; a pink ladybird with purple dots", 54),
+    ("tophat", "tall cylinder top hats", "a black top hat with a red ribbon; a blue top hat with a silver ribbon; a purple top hat with a golden ribbon; a white top hat with a pink ribbon", 72),
+    ("bowtie", "big bow ties", "a red bow tie with white dots; a blue striped bow tie; a shiny golden yellow bow tie; a green tartan bow tie", 62),
+    ("partymask", "masquerade eye masks with two eye holes and big feathers", "a golden mask with red feathers; a blue mask with white feathers; a purple mask with green feathers; a pink mask with yellow feathers", 80),
+    ("discoball", "shiny disco balls made of small square mirror tiles, with a small hook on top", "a silver disco ball; a golden disco ball; a pink disco ball; a blue disco ball", 66),
+    ("krapfen", "sweet round buns like small balls, every bun has a smooth completely closed top without any hole and a pale ring around its middle", "a golden brown round bun covered with white powdered sugar and one small dot of red jam on top; a golden brown round bun with a smooth dark chocolate cap; a golden brown round bun with a smooth pink icing cap and colourful sprinkles; a golden brown round bun with a smooth white icing cap and one cherry on top", 56),
+    ("pretzel", "big soft pretzels", "a golden brown pretzel with white salt; a pretzel with white sugar glaze and almonds; a pretzel dipped in dark chocolate; a pretzel with pink glaze and colourful sprinkles", 70),
+    ("microphone", "retro stage microphones with a big round metal grille and a short handle, lying diagonally", "a red microphone; a blue microphone; a golden microphone; a pink microphone", 74),
+    ("fondue", "round cheese fondue pots full of melted yellow cheese, with one wooden handle and two long forks with bread cubes", "a red fondue pot; a blue fondue pot; a green fondue pot; an orange fondue pot", 86),
+    # the big ones: they lie on the small ones
+    ("icebucket", "big round metal ice buckets with two ring handles, full of ice cubes, with one champagne bottle sticking out", "a silver ice bucket; a golden ice bucket; a red ice bucket; a blue ice bucket", 122),
+    ("partycake", "big party cakes with three round tiers and one burning sparkler on top", "a pink cake with white cream; a blue cake with white stars; a dark chocolate cake with cherries; a white cake with golden stars", 132),
+    ("speaker", "big party loudspeakers: a cube with a round loudspeaker in front and one round glowing lamp on top", "a red loudspeaker; a blue loudspeaker; a green loudspeaker; a purple loudspeaker", 124),
+]
+
 BIG = 112         # from this size on a thing counts as big: there are only a few of each, and their pictures are kept a little smaller
 
-ROOMS = {"kitchen": KITCHEN, "living": LIVING, "playroom": PLAYROOM, "garden": GARDEN, "beach": BEACH, "winter": WINTER}
+ROOMS = {"kitchen": KITCHEN, "living": LIVING, "playroom": PLAYROOM, "garden": GARDEN, "beach": BEACH, "winter": WINTER, "party": PARTY}
 
 STYLE = ("cozy storybook mobile game art, chunky rounded shapes, clean thick dark brown outline, soft painted cel shading, "
          "warm light from the upper left, rich warm saturated colours, crisp and highly detailed")
